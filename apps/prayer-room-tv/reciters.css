@@ -76,3 +76,29 @@
   .reciter-grid { grid-template-columns: 1fr; }
   .reciter-picker h2 { font-size: 1.85rem; }
 }
+
+/* Keep the face framed against the Haram panorama and the name on its own dark field. */
+.artist-portrait {
+  position: absolute;
+  pointer-events: none;
+  top: -.15rem;
+  right: 9.8%;
+  bottom: -.38rem;
+  width: 12rem;
+  background: var(--imam-portrait) center 28% / cover no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 49% 56% at 50% 41%, #000 48%, #000d 64%, transparent 100%);
+  mask-image: radial-gradient(ellipse 49% 56% at 50% 41%, #000 48%, #000d 64%, transparent 100%);
+}
+.reciter-choice.has-portrait { grid-template-columns: 1.65rem 1.16fr 1fr; }
+.reciter-avatar {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 35%;
+  background: #262323;
+}
+@media (max-width: 700px) {
+  .artist-portrait { top: 1rem; right: 0; bottom: 0; width: 43%; }
+  .artist-credit { max-width: 72%; }
+}

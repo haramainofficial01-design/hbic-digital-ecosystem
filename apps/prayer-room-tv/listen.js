@@ -79,6 +79,10 @@
   function focusEntry(entry) {
     if (current === entry) return;
     current = entry;
+    var portraitLayer = el("artist-portrait");
+    portraitLayer.hidden = entry !== artist || !artist.portrait;
+    if (portraitLayer.hidden) portraitLayer.style.removeProperty("--imam-portrait");
+    else portraitLayer.style.setProperty("--imam-portrait", 'url("' + artist.portrait + '")');
     var previous = scenes[sceneIndex];
     sceneIndex = 1 - sceneIndex;
     setArt(scenes[sceneIndex], entry);

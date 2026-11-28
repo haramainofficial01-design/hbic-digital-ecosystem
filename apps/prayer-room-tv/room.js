@@ -18,6 +18,7 @@
       group: entry[3],
       audioRoot: "https://cdn.mp3quran.net/audio/" + entry[4],
       surahs: entry[5].split(","),
+      portrait: entry[6] ? "art/reciters/" + entry[6] : "",
       art: madinah ? "madinah-blue" : other ? "mushaf-gold" : "shuraim-makkah",
       position: madinah ? "50% 63%" : other ? "63% 53%" : "61% 53%",
       homeCover: madinah ? "madinah.webp" : other ? "mushaf-stand.webp" : "art/shuraim-makkah.webp",
@@ -764,6 +765,17 @@
       nameArabic.textContent = entry.arabic;
       nameArabic.lang = "ar";
       nameArabic.dir = "rtl";
+      if (entry.portrait) {
+        var photo = document.createElement("img");
+        photo.src = entry.portrait;
+        photo.alt = "";
+        photo.width = 52;
+        photo.height = 52;
+        photo.decoding = "async";
+        photo.className = "reciter-avatar";
+        button.classList.add("has-portrait");
+        button.appendChild(photo);
+      }
       button.append(name, nameArabic);
       button.onclick = function () {
         selectReciter(entry, true);
