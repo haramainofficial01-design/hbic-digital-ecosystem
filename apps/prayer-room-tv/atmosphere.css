@@ -135,3 +135,36 @@
 .ambient .brand span {
   font-size: 0.68rem;
 }
+
+/* Focus on the TV travels a couple of physical raster pixels. Photo and text
+   return to an integer position and never stay on a scaled or 3D layer. */
+html.samsung-tv :is(.channel,.tile,.remembrance,.app-link):is(:focus-visible,:hover),
+html.samsung-tv .app-link:hover .app-art {
+  filter: none;
+}
+html.samsung-tv .channel:focus-visible::before,
+html.samsung-tv .channel::before,
+html.samsung-tv .listen-sleeve {
+  transition: none;
+  transform: none;
+}
+html.samsung-tv :is(.screen:not([hidden]),.full-record:not([hidden]) .record-main) {
+  animation: none;
+}
+html.samsung-tv .artist-scene i { transition: none; }
+html.samsung-tv :is(.channel,.tile,.app-link,.remembrance):focus-visible {
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.samsung-tv :is(.channel,.tile,.remembrance,.app-link) {
+    transition: transform 145ms cubic-bezier(.19,.76,.26,1);
+  }
+  html.samsung-tv :is(.channel,.tile,.remembrance,.app-link):focus-visible {
+    transform: translateY(-2px);
+  }
+  /* Fade one text group on entry. Keep the wallpaper and full TV canvas static. */
+  html.samsung-tv :is(.home:not([hidden]) .hero-copy,.listening-room:not([hidden]) .artist-credit,.full-record:not([hidden]) .record-info) {
+    animation: samsung-title-enter 155ms ease-out;
+  }
+  @keyframes samsung-title-enter { from { opacity: .79; } to { opacity: 1; } }
+}

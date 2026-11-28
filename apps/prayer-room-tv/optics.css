@@ -339,3 +339,51 @@ a:focus-visible {
     display: none;
   }
 }
+
+/* Samsung's TV browser can repaint the full page behind a small backdrop filter.
+   Paint the lens directly with translucent colour, a bevel and two reflected edges. */
+html.samsung-tv :is(.glass, .analog, .quiet, .play-mark, .drawer, .primary-transport) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.samsung-tv .tabs::before,
+html.samsung-tv .icon-button.glass::before,
+html.samsung-tv .analog::after,
+html.samsung-tv .tabs::after {
+  content: none;
+  display: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.samsung-tv .schedule .dates::before { filter: none; }
+html.samsung-tv {
+  --optic-depth: linear-gradient(153deg, rgb(245 249 245 / 16%), transparent 37% 76%, rgb(204 222 233 / 11%));
+  --optic-edges: inset 0 1px 0 rgb(255 254 241 / 59%), inset 0 -1px 0 rgb(223 231 240 / 24%), 0 2px 5px rgb(2 6 9 / 28%);
+}
+html.samsung-tv .tabs.glass {
+  --optic-base: rgb(12 17 21 / 68%);
+  --optic-light: radial-gradient(ellipse at 27% -45%, rgb(255 247 226 / 35%), transparent 72%);
+  border-color: rgb(234 236 229 / 28%);
+}
+html.samsung-tv .play-mark,
+html.samsung-tv .icon-button.glass,
+html.samsung-tv .record-transport .primary-transport {
+  --optic-base: rgb(17 23 28 / 67%);
+  --optic-light: radial-gradient(ellipse at var(--optic-x, 28%) -22%, rgb(255 251 232 / 35%), transparent 72%);
+}
+html.samsung-tv .analog::before {
+  /* The thin asymmetric bezel reflects light around the dial. No composited mask. */
+  padding: 0;
+  border: max(1.5px, calc(var(--dial-size) * .006)) solid;
+  border-color: #dfc8a9 #937866 #ceac95 #a99582;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+}
+html.samsung-tv .analog {
+  box-shadow: inset 0 -1px 0 rgb(255 241 217 / 21%), 0 3px 10px rgb(2 6 10 / 34%);
+}
+html.samsung-tv :is(a,button):focus-visible {
+  outline: max(3px,.14rem) solid #fff6dd;
+  outline-offset: max(3px,.18rem);
+}

@@ -48,12 +48,14 @@
       page: broadcaster + "quran",
       channel: "UCos52azQNBgW63_9uDJoPDA",
       stream: broadcastSource + "saudi_quran/hls_roku/index.m3u8",
+      preferred: "saudi_quran-avc1_600000=2-mp4a_145600_ara=3.m3u8",
     },
     madinah: {
       title: "Madinah · المسجد النبوي",
       page: broadcaster + "sunna",
       channel: "UCROKYPep-UuODNwyipe6JMw",
       stream: broadcastSource + "saudi_sunnah/hls_roku/index.m3u8",
+      preferred: "saudi_sunnah-avc1_600000=2-mp4a_145600_ara=3.m3u8",
     },
     morning: { title: "Morning adhkar", id: "fD4uDIoCn3M" },
     evening: { title: "Evening adhkar", id: "rQnNno3Do60" },
@@ -581,6 +583,7 @@
     video.controls = true;
     video.playsInline = true;
     video.preload = "none";
+    var nativeFallback = false;
     video.setAttribute("aria-label", source.title);
     streamVideo = video;
     videoHost.appendChild(video);
@@ -608,18 +611,35 @@
       );
     }
     broadcastButton.onclick = tryPlay;
-    video.addEventListener("error", error);
+    video.addEventListener("error", function () {
+      if (request !== watchRequest) return;
+      if (nativeFallback) {
+        nativeFallback = false;
+        video.src = source.stream;
+        tryPlay();
+      } else error();
+    });
+    function updateQuality() {
+      if (request !== watchRequest || video.paused) return;
+      var quality = video.videoHeight > 0
+        ? " · " + video.videoWidth + " × " + video.videoHeight
+        : "";
+      write("watch-status", "Live broadcast" + quality);
+    }
+    video.addEventListener("resize", updateQuality);
     video.addEventListener("playing", function () {
       if (request !== watchRequest) return;
       clearTimeout(streamTimeout);
       broadcastButton.hidden = true;
       if (document.activeElement === broadcastButton)
         byId("close-watch").focus();
-      write("watch-status", "Live broadcast");
+      nativeFallback = false;
+      updateQuality();
     });
     streamTimeout = setTimeout(error, 16000);
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = source.stream;
+      nativeFallback = true;
+      video.src = new URL(source.preferred, source.stream).href;
       tryPlay();
       return;
     }
@@ -634,7 +654,7 @@
           enableWorker: false,
           maxBufferLength: 12,
           backBufferLength: 6,
-          capLevelToPlayerSize: true,
+          startLevel: 1,
         });
         streamPlayer.on(Hls.Events.MANIFEST_PARSED, tryPlay);
         streamPlayer.on(Hls.Events.ERROR, function (_, detail) {

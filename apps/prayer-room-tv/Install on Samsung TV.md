@@ -7,7 +7,7 @@
 3. Open **Settings → All Settings → Advanced Features → Start Screen Option**. Turn **Start with Smart Hub Home** off. If offered, turn **Autorun Samsung TV Plus** off and **Autorun Last App** on.
 4. Return to the Internet app with Prayer Room showing. Press **Power** once to put the TV in standby; turn it back on. If it opens Prayer Room, leave Prayer Room open before switching the TV off each night.
 
-Samsung's manual makes last-app startup dependent on the TV and the app. A bookmark stays saved, but some firmware opens the browser start page or Smart Hub after standby. Use the HDMI setup below for a dedicated display. If your router changes the Mac’s address, reserve its current address in the router’s DHCP settings to keep the same bookmark.
+Samsung's manual makes last-app startup dependent on the TV and the app. The remote’s Home button opens Samsung Smart Hub. If Prayer Room offers **Add to Home**, move it to the first position in the Apps row. A bookmark stays saved, but some firmware opens the browser start page or Smart Hub after standby. Use the HDMI setup below for a dedicated display. If your router changes the Mac’s address, reserve its current address in the router’s DHCP settings to keep the same bookmark.
 
 ## Permanent display through HDMI
 

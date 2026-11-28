@@ -9,8 +9,10 @@ Live video
 Saudi Broadcasting Authority’s Qur’an TV and Sunnah TV, delivered by Globecast.
 Official Makkah page: https://aloula.sba.sa/live/quran
 Official Madinah page: https://aloula.sba.sa/live/sunna
-The built-in streams are standard definition. The dashboard renders at 4K in a
-compatible browser. Samsung can scale the interface of a packaged TV app.
+The built-in feeds currently offer up to 480 × 384. Prayer Room prefers that
+variant and links to the broadcaster’s own player. The dashboard renders at
+4K in a compatible browser. The Samsung TV app uses Samsung’s 1920 × 1080
+interface and the TV scales it to the panel.
 
 Qur’an and reminders
 Sheikh Saud Al-Shuraim audio: https://www.mp3quran.net/ar/shur

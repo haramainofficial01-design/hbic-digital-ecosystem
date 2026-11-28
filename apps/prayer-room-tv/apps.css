@@ -1,0 +1,47 @@
+.app-dock {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 1.12rem;
+  row-gap: .85rem;
+}
+#view-apps .collection-title { margin-bottom: 1.1rem; }
+#view-apps .collection-title h1 { font-size: 3.65rem; line-height: 1; }
+#view-apps .app-art {
+  height: clamp(5.5rem, 16vh, 9.8rem);
+  border-radius: .86rem;
+  border-color: rgb(255 246 224 / 16%);
+  background:
+    radial-gradient(ellipse at 20% -20%, rgb(252 242 201 / 31%), transparent 75%),
+    linear-gradient(145deg, transparent 30%, rgb(10 12 17 / 45%)),
+    var(--tile-color, #294035);
+  box-shadow: inset 0 1px 0 rgb(255 247 220 / 30%);
+}
+#view-apps .app-art::after {
+  opacity: .21;
+  background-size: auto 125%;
+  background-position: right -17% center;
+}
+#view-apps .app-art .icon { width: 3.1rem; height: 3.1rem; }
+.app-caption {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem .5rem;
+  justify-content: space-between;
+  padding: 0 .18rem;
+  width: 100%;
+}
+.app-caption strong { margin: 0; }
+.app-caption small { color: #d9d2c8; font-size: .67rem; }
+#view-apps .apps-note { margin-top: 1.04rem; }
+.youtube { --tile-color: #742d32; }
+.primevideo { --tile-color: #17506b; }
+.netflix { --tile-color: #652127; }
+.disneyplus { --tile-color: #2b3a76; }
+.appletv { --tile-color: #4d4e5c; }
+.spotify { --tile-color: #225744; }
+.plex { --tile-color: #5a4146; }
+
+@media (max-width: 700px) {
+  .app-dock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #view-apps .collection-title h1 { font-size: 2.65rem; }
+}
