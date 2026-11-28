@@ -15,6 +15,9 @@ variant and links to the broadcaster’s own player. The dashboard renders at
 interface and the TV scales it to the panel.
 
 Qur’an and reminders
+Haramain imam recordings use the Hafs Murattal catalogue from MP3Quran.
+https://www.mp3quran.net/api/v3/reciters?language=eng
+
 Sheikh Saud Al-Shuraim audio: https://www.mp3quran.net/ar/shur
 Ahmad Al Nufais audio: https://www.mp3quran.net/ar/nufais
 Morning and evening adhkar, ruqyah, and Alfba’iyyat use linked reciter uploads.

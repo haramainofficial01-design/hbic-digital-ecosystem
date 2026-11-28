@@ -8,28 +8,21 @@
   var endpoint = "https://hbic.ca/api/display";
   var adhanSource =
     "https://hbic.ca/audio/adhan_madinah_marwan_qassas_short.mp3";
-  var reciters = [
-    {
-      id: "saud-shuraim",
-      title: "Sheikh Saud Al-Shuraim",
-      arabic: "الشيخ سعود الشريم",
-      art: "shuraim-makkah",
-      position: "61% 53%",
-      homeCover: "art/shuraim-makkah.webp",
-      page: "https://www.mp3quran.net/ar/shur",
-      audioRoot: "https://cdn.mp3quran.net/audio/saud-shuraim/r1/",
-    },
-    {
-      id: "ahmad-nufais",
-      title: "Ahmad Al Nufais",
-      arabic: "أحمد النفيس",
-      art: "mushaf-gold",
-      position: "63% 53%",
-      homeCover: "mushaf-stand.webp",
-      page: "https://www.mp3quran.net/ar/nufais",
-      audioRoot: "https://cdn.mp3quran.net/audio/ahmad-nufais/r1/",
-    },
-  ];
+  var reciters = window.PrayerRoomReciters.map(function (entry) {
+    var madinah = entry[3] === "madinah";
+    var other = entry[3] === "other";
+    return {
+      id: entry[0],
+      title: entry[1],
+      arabic: entry[2],
+      group: entry[3],
+      audioRoot: "https://cdn.mp3quran.net/audio/" + entry[4],
+      surahs: entry[5].split(","),
+      art: madinah ? "madinah-blue" : other ? "mushaf-gold" : "shuraim-makkah",
+      position: madinah ? "50% 63%" : other ? "63% 53%" : "61% 53%",
+      homeCover: madinah ? "madinah.webp" : other ? "mushaf-stand.webp" : "art/shuraim-makkah.webp",
+    };
+  });
   var savedReciter = store("prayer-room-reciter");
   var artist = reciters.find(function (reciter) { return reciter.id === savedReciter; }) || reciters[0];
 
@@ -38,6 +31,8 @@
     { arabic: "سورة البقرة", name: "Al-Baqarah", path: "002.mp3" },
     { arabic: "سورة يس", name: "Ya-Sin", path: "036.mp3" },
     { arabic: "سورة الملك", name: "Al-Mulk", path: "067.mp3" },
+    { arabic: "سورة الفاتحة", name: "Al-Fatihah", path: "001.mp3" },
+    { arabic: "سورة الرحمن", name: "Ar-Rahman", path: "055.mp3" },
   ];
 
   var broadcaster = "https://aloula.sba.sa/live/";
@@ -116,6 +111,7 @@
     scheduleKey = "";
   var recitation = byId("recitation"),
     adhan = byId("adhan");
+  var reciterPicker = byId("reciter-picker");
   var settings = byId("options"),
     player = byId("player"),
     watch = byId("watch-player");
@@ -512,6 +508,7 @@
   }
 
   function openDrawer(drawer, trigger, first, backup) {
+    reciterPicker.hidden = drawer !== reciterPicker;
     player.hidden = drawer !== player;
     settings.hidden = drawer !== settings;
     watch.hidden = drawer !== watch;
@@ -722,9 +719,12 @@
     home.style.setProperty("--reciter-cover", 'url("' + artist.homeCover + '")');
     document.querySelector(".record-by").textContent = artist.title;
     document.querySelector(".record-reciter").textContent = artist.arabic;
-    document.querySelector(".collection-footer a").href = artist.page;
-    var alternate = reciters.find(function (entry) { return entry !== artist; });
-    byId("change-reciter").setAttribute("aria-label", "Change reciter to " + alternate.title);
+    var available = tracks.filter(function (track) {
+      return artist.surahs.includes(String(Number(track.path.slice(0, 3))));
+    }).slice(0, 4);
+    tracks.forEach(function (track) {
+      trackButtons[track.path].hidden = !available.includes(track);
+    });
     if (announce) {
       store("prayer-room-reciter", artist.id);
       byId("reciter-status").textContent = artist.title + " selected";
@@ -737,9 +737,71 @@
   document.addEventListener("prayer-room-artist-ready", function () {
     document.dispatchEvent(new CustomEvent("prayer-room-reciter", {detail: artist}));
   });
-  byId("change-reciter").onclick = function () {
-    selectReciter(artist === reciters[0] ? reciters[1] : reciters[0], true);
+  var reciterPageSize = 8;
+  var reciterGroup = artist.group;
+  var reciterPage = 0;
+  var reciterGroupButtons = reciterPicker.querySelectorAll("[data-reciter-group]");
+  var reciterOptions = byId("reciter-options");
+  var prevReciters = byId("reciter-prev");
+  var nextReciters = byId("reciter-next");
+
+  function renderReciters() {
+    var entries = reciters.filter(function (entry) { return entry.group === reciterGroup; });
+    var pages = Math.ceil(entries.length / reciterPageSize);
+    var start = reciterPage * reciterPageSize;
+    Array.prototype.forEach.call(reciterGroupButtons, function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.reciterGroup === reciterGroup));
+    });
+    reciterOptions.textContent = "";
+    entries.slice(start, start + reciterPageSize).forEach(function (entry) {
+      var button = document.createElement("button");
+      var name = document.createElement("strong");
+      var nameArabic = document.createElement("span");
+      button.type = "button";
+      button.className = "reciter-choice";
+      button.setAttribute("aria-pressed", String(entry === artist));
+      name.textContent = entry.title;
+      nameArabic.textContent = entry.arabic;
+      nameArabic.lang = "ar";
+      nameArabic.dir = "rtl";
+      button.append(name, nameArabic);
+      button.onclick = function () {
+        selectReciter(entry, true);
+        closeDrawer(reciterPicker);
+      };
+      reciterOptions.appendChild(button);
+    });
+    byId("reciter-pages").hidden = pages <= 1;
+    write("reciter-page", String(reciterPage + 1) + " / " + pages);
+    prevReciters.disabled = reciterPage === 0;
+    nextReciters.disabled = reciterPage >= pages - 1;
+  }
+
+  Array.prototype.forEach.call(reciterGroupButtons, function (button) {
+    button.onclick = function () {
+      reciterGroup = button.dataset.reciterGroup;
+      reciterPage = 0;
+      renderReciters();
+    };
+  });
+  prevReciters.onclick = function () {
+    reciterPage--;
+    renderReciters();
+    if (prevReciters.disabled) nextReciters.focus();
   };
+  nextReciters.onclick = function () {
+    reciterPage++;
+    renderReciters();
+    if (nextReciters.disabled) prevReciters.focus();
+  };
+  byId("change-reciter").onclick = function () {
+    reciterGroup = artist.group;
+    reciterPage = Math.floor(reciters.filter(function (entry) { return entry.group === reciterGroup; }).indexOf(artist) / reciterPageSize);
+    renderReciters();
+    openDrawer(reciterPicker, this, reciterOptions.querySelector('[aria-pressed="true"]') || reciterOptions.firstElementChild);
+  };
+  byId("close-reciters").onclick = function () { closeDrawer(reciterPicker); };
+
   function showResume() {
     var resume = byId("resume");
     var path = store(progressKey(artist, "last-track"));
@@ -807,7 +869,7 @@
       recitation,
       function () {
         if (request !== trackRequest) return;
-        write("track-status", "MP3Quran");
+        write("track-status", "");
         audioState();
       },
       function () {
@@ -960,7 +1022,9 @@
         ? watch
         : !player.hidden
           ? player
-          : null;
+          : !reciterPicker.hidden
+            ? reciterPicker
+            : null;
     if ((key === 27 || key === 10009) && drawer) {
       event.preventDefault();
       closeDrawer(drawer);
@@ -971,7 +1035,7 @@
       var controls = Array.prototype.filter.call(
         drawer.querySelectorAll("button, a[href]"),
         function (button) {
-          return !button.hidden && !button.disabled;
+          return button.getClientRects().length && !button.disabled;
         },
       );
       if (controls.length) {

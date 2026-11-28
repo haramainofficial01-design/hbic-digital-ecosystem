@@ -38,7 +38,7 @@ Home shows the next Calgary prayer and its countdown. After adhan, the
 countdown runs to the published iqamah and then moves to the next prayer.
 Select HBIC app beside the schedule for the Masjid Bilal app page.
 
-Choose Listen for recitations, adhkar and ruqyah. Sheikh Saud Al-Shuraim is the initial reciter. Choose Change reciter to hear Ahmad Al Nufais. Each reciter has a separate listening position. Use the
+Choose Listen for recitations, adhkar and ruqyah. Sheikh Saud Al-Shuraim is the initial reciter. Open Reciters to choose an imam from Makkah or Madinah, or Ahmad Al Nufais. Each reciter has a separate listening position. Use the
 direction keys to browse the photographic covers. Play a surah to open
 Now Playing, with pause, 15-second skip and resume. Back returns to the shelf.
 

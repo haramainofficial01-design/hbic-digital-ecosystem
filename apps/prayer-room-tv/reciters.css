@@ -1,0 +1,78 @@
+.reciter-picker {
+  width: min(87vw, 51rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+}
+.reciter-picker h2 {
+  font: 600 2.35rem/1 "Cormorant Garamond", Georgia, serif;
+}
+.reciter-groups {
+  display: flex;
+  width: fit-content;
+  gap: .18rem;
+  background: #0c12199c;
+  border-radius: 2.5rem;
+  border: 1px solid #e9e4da31;
+  padding: .18rem;
+  margin: .82rem 0;
+}
+.reciter-groups button {
+  min-height: 1.95rem;
+  padding: .27rem .84rem;
+  border-radius: 2.5rem;
+  color: var(--ink);
+  font-size: .9rem;
+}
+.reciter-groups button[aria-pressed="true"] {
+  color: #1a1713;
+  background: linear-gradient(160deg, #fff9ec, #e2d6bd);
+}
+.reciter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .38rem .65rem;
+}
+.reciter-choice {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: .38rem;
+  position: relative;
+  width: 100%;
+  min-height: 2.85rem;
+  padding: .34rem .72rem;
+  text-align: left;
+  line-height: 1.17;
+  color: var(--ink);
+  border-radius: .62rem;
+  box-shadow: inset 0 -1px #fff5d921;
+}
+.reciter-choice[aria-pressed="true"] {
+  background: linear-gradient(145deg, #c8a76d42, #e0cca627 48%, #ffffff06);
+  box-shadow: inset 0 1px #f3d7a251, inset 0 -1px #f3d7a229;
+}
+.reciter-choice strong { font-size: .88rem; font-weight: 650; }
+.reciter-choice span {
+  font: 400 1.1rem/1.15 Amiri, serif;
+  color: #f7e6c8;
+  justify-self: end;
+  text-align: right;
+}
+.reciter-pages {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .54rem;
+  margin-top: .65rem;
+}
+.reciter-pages button { min-width: 1.7rem; min-height: 1.7rem; padding: 0; font-size: 1.23rem; }
+.reciter-pages button:disabled { opacity: .32; }
+#reciter-page { color: #ded6c9; font-size: .71rem; font-variant-numeric: tabular-nums; }
+#apps-launch-note:empty, #stage-detail:empty, .record-secondary:has(#track-status:empty) { display: none; }
+
+@media (max-width: 700px) {
+  .reciter-picker { width: 92vw; padding: 1rem; }
+  .reciter-grid { grid-template-columns: 1fr; }
+  .reciter-picker h2 { font-size: 1.85rem; }
+}

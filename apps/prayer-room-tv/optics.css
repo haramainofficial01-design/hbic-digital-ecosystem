@@ -387,3 +387,102 @@ html.samsung-tv :is(a,button):focus-visible {
   outline: max(3px,.14rem) solid #fff6dd;
   outline-offset: max(3px,.18rem);
 }
+
+/* Keep one piece of smoked glass under the navigation. Its inset lens can
+   follow remote focus independently of the page that is currently open. */
+@supports selector(:has(:focus-visible)) {
+  html.samsung-tv .tabs.glass {
+    --lens-inset: .22rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    padding: var(--lens-inset);
+  }
+  html.samsung-tv .ambient .tabs.glass { display: none; }
+  html.samsung-tv [data-view="listen"] .tabs { --selected-slot: 100%; }
+  html.samsung-tv [data-view="apps"] .tabs { --selected-slot: 200%; }
+  html.samsung-tv .tabs:has(#nav-home:focus-visible) { --focus-slot: 0%; }
+  html.samsung-tv .tabs:has(#nav-listen:focus-visible) { --focus-slot: 100%; }
+  html.samsung-tv .tabs:has(#nav-apps:focus-visible) { --focus-slot: 200%; }
+
+  html.samsung-tv .tabs.glass::before,
+  html.samsung-tv .tabs.glass::after {
+    content: "";
+    display: block;
+    position: absolute;
+    left: var(--lens-inset);
+    right: auto;
+    width: calc((100% - var(--lens-inset) * 2) / 3);
+    padding: 0;
+    pointer-events: none;
+    -webkit-mask: none;
+    mask: none;
+    transform: translateX(var(--focus-slot, var(--selected-slot, 0%)));
+  }
+  html.samsung-tv .tabs.glass::before {
+    top: var(--lens-inset);
+    bottom: var(--lens-inset);
+    background: linear-gradient(165deg, rgb(233 237 237 / 28%), rgb(166 181 194 / 13%) 63%, rgb(213 218 220 / 20%)), #293038;
+    box-shadow: inset 0 0 0 1px rgb(250 242 224 / 25%), inset 0 -1px 0 rgb(242 232 218 / 35%);
+  }
+  html.samsung-tv .tabs.glass::after {
+    top: var(--lens-inset);
+    bottom: auto;
+    height: 2px;
+    border: 0;
+    background: linear-gradient(90deg, transparent 16%, rgb(255 250 232 / 80%) 39%, rgb(242 247 255 / 54%) 54%, transparent 82%);
+  }
+  html.samsung-tv .tabs.glass button,
+  html.samsung-tv .tabs.glass button:is([aria-current], :focus-visible, :hover) {
+    justify-content: center;
+    background: transparent;
+    box-shadow: none;
+    color: #fbf7ee;
+  }
+  html.samsung-tv .tabs.glass:has(button:focus-visible) {
+    outline: 1px solid rgb(255 248 224 / 68%);
+    outline-offset: 2px;
+  }
+  html.samsung-tv .tabs.glass button:focus-visible { outline: none; }
+  html.samsung-tv .tabs button[aria-current]::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - .26rem);
+    bottom: .17rem;
+    width: .52rem;
+    height: 2px;
+    border-radius: 3px;
+    background: #e9d9b4;
+    opacity: 0;
+  }
+  html.samsung-tv .tabs:has(button:focus-visible:not([aria-current])) [aria-current]::after { opacity: 1; }
+}
+
+/* Catch light at the upper edge of small controls. The narrow highlight can
+   move over a stationary surface without filtering the image behind it. */
+html.samsung-tv :is(.play-mark, .icon-button.glass, .primary-transport) {
+  position: relative;
+}
+html.samsung-tv :is(.play-mark, .icon-button.glass, .primary-transport)::after {
+  content: "";
+  position: absolute;
+  top: 6%;
+  left: 20%;
+  width: 47%;
+  height: max(1px, .07rem);
+  border-radius: 100%;
+  background: linear-gradient(90deg, transparent, #fff8e3 48%, transparent);
+  opacity: .36;
+  pointer-events: none;
+}
+html.samsung-tv .channel:focus-visible .play-mark::after,
+html.samsung-tv :is(.icon-button.glass, .primary-transport):focus-visible::after { opacity: .9; }
+html.samsung-tv.solid .tabs.glass::before { background: #454c53; }
+html.samsung-tv.solid :is(.play-mark, .icon-button.glass, .primary-transport, .tabs.glass)::after { display: none; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html.samsung-tv .tabs.glass::before { background: #454c53; }
+  html.samsung-tv :is(.play-mark, .icon-button.glass, .primary-transport, .tabs.glass)::after { display: none; }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  html.samsung-tv .tabs.glass button:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+}

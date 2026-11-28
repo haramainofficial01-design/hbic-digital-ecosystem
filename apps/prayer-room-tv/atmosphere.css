@@ -157,14 +157,30 @@ html.samsung-tv :is(.channel,.tile,.app-link,.remembrance):focus-visible {
 }
 @media (prefers-reduced-motion: no-preference) {
   html.samsung-tv :is(.channel,.tile,.remembrance,.app-link) {
-    transition: transform 145ms cubic-bezier(.19,.76,.26,1);
+    transition: transform 210ms cubic-bezier(.22,.76,.26,1);
   }
   html.samsung-tv :is(.channel,.tile,.remembrance,.app-link):focus-visible {
     transform: translateY(-2px);
   }
+  /* Only move the lens and its top reflection. They can reverse partway
+     through a remote repeat, without starting another animation timeline. */
+  html.samsung-tv .tabs.glass::before {
+    transition: transform 245ms cubic-bezier(.22,.75,.25,1);
+  }
+  html.samsung-tv .tabs.glass::after {
+    transition: transform 290ms cubic-bezier(.22,.75,.25,1);
+  }
+  html.samsung-tv :is(.play-mark, .icon-button.glass, .primary-transport)::after {
+    transform: translateX(-12%);
+    transition: transform 230ms ease-out, opacity 210ms ease-out;
+  }
+  html.samsung-tv .channel:focus-visible .play-mark::after,
+  html.samsung-tv :is(.icon-button.glass, .primary-transport):focus-visible::after {
+    transform: translateX(24%);
+  }
   /* Fade one text group on entry. Keep the wallpaper and full TV canvas static. */
   html.samsung-tv :is(.home:not([hidden]) .hero-copy,.listening-room:not([hidden]) .artist-credit,.full-record:not([hidden]) .record-info) {
-    animation: samsung-title-enter 155ms ease-out;
+    animation: samsung-title-enter 225ms ease-out;
   }
-  @keyframes samsung-title-enter { from { opacity: .79; } to { opacity: 1; } }
+  @keyframes samsung-title-enter { from { opacity: .8; } to { opacity: 1; } }
 }

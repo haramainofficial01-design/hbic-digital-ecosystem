@@ -9,6 +9,18 @@
   if (!screen || !el("stage-arabic") || !el("record-duration")) return;
   var artist;
   var editions = {
+    "Al-Fatihah": {
+      arabic: "سورة الفاتحة",
+      art: "window-mushaf",
+      position: "52% 51%",
+      number: "1",
+    },
+    "Ar-Rahman": {
+      arabic: "سورة الرحمن",
+      art: "prayer-window",
+      position: "50% 51%",
+      number: "55",
+    },
     "Al-Kahf": {
       arabic: "سورة الكهف",
       art: "mushaf-sunlight",
@@ -74,7 +86,7 @@
     previous.classList.remove("is-visible");
     el("stage-arabic").textContent = entry.arabic;
     el("stage-english").textContent = entry.title;
-    el("stage-detail").textContent = entry === artist ? "Qur’an recitation" : entry.credit || artist.title;
+    el("stage-detail").textContent = entry === artist ? "" : entry.credit || artist.title;
   }
   function attachFocus(button, entry) {
     button.addEventListener("focus", function () {

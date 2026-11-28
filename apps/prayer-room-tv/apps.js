@@ -19,7 +19,6 @@
   };
   var tiles = document.querySelectorAll("[data-app-service]");
   var note = document.getElementById("apps-launch-note");
-  note.textContent = "Open a TV app or its website. Press Home for Samsung Apps.";
 
   function openWebsite(url) {
     try {
