@@ -3,6 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      /* The launch screen remains legible while shared stylesheets load. */
+      .baytos-startup {
+        position: fixed;
+        inset: 0;
+        z-index: 99;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: #101113;
+        color: #f5f2ea;
+      }
+      .startup-lockup {
+        display: grid;
+        justify-items: center;
+        gap: .38rem;
+        width: min(16rem, 82vw);
+        padding: 1rem;
+      }
+      .startup-symbol { width: 5.8rem; height: 5.8rem; }
+      .startup-wordmark { width: 11.25rem; height: auto; }
+      .baytos-startup[hidden] { display: none; }
+    </style>
     <script>
       if (/\bTizen\b/i.test(navigator.userAgent)) {
         document.documentElement.classList.add("samsung-tv");
@@ -10,31 +33,31 @@
       }
     </script>
     <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
-    <meta name="baytos-version" content="1.6.1" />
+    <meta name="baytos-version" content="1.6.2" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#101113" />
     <meta name="color-scheme" content="dark" />
     <title>BaytOS · Shafiq Family</title>
-    <link rel="stylesheet" href="room.css?v=16" />
-    <link rel="stylesheet" href="listen.css?v=16" />
-    <link rel="stylesheet" href="atmosphere.css?v=16" />
-    <link rel="stylesheet" href="family.css?v=16" />
-    <link rel="stylesheet" href="optics.css?v=16" />
-    <link rel="stylesheet" href="apps.css?v=16" />
-    <link rel="stylesheet" href="reciters.css?v=16" />
-    <link rel="stylesheet" href="surah-library.css?v=16" />
-    <link rel="stylesheet" href="preferences.css?v=16" />
-    <link rel="stylesheet" href="player.css?v=16" />
-    <link rel="stylesheet" href="brand.css?v=16" />
-    <script defer src="boot.js?v=16"></script>
-    <script defer src="reciters.js?v=16"></script>
-    <script defer src="surah-data.js?v=16"></script>
-    <script defer src="surah-library.js?v=16"></script>
-    <script defer src="preferences.js?v=16"></script>
-    <script defer src="room.js?v=16"></script>
-    <script defer src="apps.js?v=16"></script>
-    <script defer src="listen.js?v=16"></script>
-    <script defer src="atmosphere.js?v=16"></script>
+    <link rel="stylesheet" href="room.css?v=17" />
+    <link rel="stylesheet" href="listen.css?v=17" />
+    <link rel="stylesheet" href="atmosphere.css?v=17" />
+    <link rel="stylesheet" href="family.css?v=17" />
+    <link rel="stylesheet" href="optics.css?v=17" />
+    <link rel="stylesheet" href="apps.css?v=17" />
+    <link rel="stylesheet" href="reciters.css?v=17" />
+    <link rel="stylesheet" href="surah-library.css?v=17" />
+    <link rel="stylesheet" href="preferences.css?v=17" />
+    <link rel="stylesheet" href="player.css?v=17" />
+    <link rel="stylesheet" href="brand.css?v=17" />
+    <script defer src="boot.js?v=17"></script>
+    <script defer src="reciters.js?v=17"></script>
+    <script defer src="surah-data.js?v=17"></script>
+    <script defer src="surah-library.js?v=17"></script>
+    <script defer src="preferences.js?v=17"></script>
+    <script defer src="room.js?v=17"></script>
+    <script defer src="apps.js?v=17"></script>
+    <script defer src="listen.js?v=17"></script>
+    <script defer src="atmosphere.js?v=17"></script>
   </head>
   <body data-view="home">
     <section id="startup" class="baytos-startup" aria-label="BaytOS startup" hidden>

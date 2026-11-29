@@ -1,22 +1,3 @@
-.baytos-startup {
-  position: fixed;
-  inset: 0;
-  z-index: 99;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: #101113;
-  color: #f5f2ea;
-}
-.startup-lockup {
-  display: grid;
-  justify-items: center;
-  gap: .38rem;
-  width: min(16rem, 82vw);
-  padding: 1rem;
-}
-.startup-symbol { width: 5.8rem; height: 5.8rem; }
-.startup-wordmark { width: 11.25rem; height: auto; }
 .startup-arabic {
   font: 400 1.47rem/1.24 "Noto Naskh", serif;
   color: #d8c5a5;
