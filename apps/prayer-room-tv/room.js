@@ -27,14 +27,9 @@
   var savedReciter = store("prayer-room-reciter");
   var artist = reciters.find(function (reciter) { return reciter.id === savedReciter; }) || reciters[0];
 
-  var tracks = [
-    { arabic: "سورة الكهف", name: "Al-Kahf", path: "018.mp3" },
-    { arabic: "سورة البقرة", name: "Al-Baqarah", path: "002.mp3" },
-    { arabic: "سورة يس", name: "Ya-Sin", path: "036.mp3" },
-    { arabic: "سورة الملك", name: "Al-Mulk", path: "067.mp3" },
-    { arabic: "سورة الفاتحة", name: "Al-Fatihah", path: "001.mp3" },
-    { arabic: "سورة الرحمن", name: "Ar-Rahman", path: "055.mp3" },
-  ];
+  var allSurahs = window.PrayerRoomSurahs;
+  var tracks = [18, 2, 36, 67, 1, 55].map(function (number) { return allSurahs[number - 1]; });
+  var preferences = window.PrayerRoomPreferences;
 
   var broadcaster = "https://aloula.sba.sa/live/";
   var broadcastSource = "https://cdn-globecast.akamaized.net/live/eds/";
@@ -61,6 +56,8 @@
   var reminders = [
     "تقبّل الله منكم صالح الأعمال",
     "جعل الله أوقاتكم عامرةً بذكره",
+    "اللهم أعنّا على ذكرك وشكرك وحسن عبادتك",
+    "سبحان الله والحمد لله والله أكبر",
     "رزقكم الله السكينة والطمأنينة",
   ];
 
@@ -73,6 +70,7 @@
   };
   var sections = ["home", "listen", "apps"];
   var activeView = "home";
+  var lastViewFocus = {};
   function setView(view) {
     activeView = view;
     document.body.dataset.view = view;
@@ -82,9 +80,14 @@
       if (section === view) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
     });
-    byId("nav-" + view).focus();
     window.scrollTo(0, 0);
+    var last = lastViewFocus[view];
+    if (interactive(last)) last.focus();
+    else byId("nav-" + view).focus();
   }
+  document.addEventListener("focusin", function (event) {
+    if (byId("view-" + activeView).contains(event.target)) lastViewFocus[activeView] = event.target;
+  });
   sections.forEach(function (view) {
     byId("nav-" + view).onclick = function () {
       setView(view);
@@ -137,7 +140,9 @@
     lastEvent = "",
     lastTick = Date.now(),
     enableRequest = 0;
-  var previousFocus, previousFocusFallback;
+  var drawers = [];
+  var focusSelector = 'button:not([tabindex="-1"]), a[href], input:not([type=hidden])';
+  var queue = byId("queue");
   var gregorian, time, wallDate, publishedOffset, clockMinute, scheduleRetry;
 
   function store(key, value) {
@@ -260,15 +265,18 @@
     var friday = /^Fri/i.test(dateLabel);
     var fridayPrompt = byId("friday-note");
     if (fridayPrompt) fridayPrompt.hidden = !friday;
-    var day = wall
-      ? wall.getUTCDate()
-      : Number((dateLabel.match(/\d{1,2}/) || [0])[0]);
-    write(
-      "arabic-reminder",
-      friday
-        ? "جمعة مباركة، تقبّل الله طاعاتكم"
-        : reminders[day % reminders.length],
-    );
+    var interval = Math.floor(now.getTime() / 300000);
+    var message = friday && interval % 5 === 0
+      ? "تقبّل الله منكم صالح الأعمال"
+      : reminders[interval % reminders.length];
+    var reminder = byId("arabic-reminder");
+    if (reminder.textContent !== message) {
+      reminder.textContent = message;
+      if (reminder.animate && preferences.get("motion") !== "reduced" &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        reminder.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 420 });
+      }
+    }
   }
 
   var countdownTarget = 0;
@@ -512,30 +520,40 @@
     checkAdhan(now);
   }
 
-  function openDrawer(drawer, trigger, first, backup) {
-    reciterPicker.hidden = drawer !== reciterPicker;
-    player.hidden = drawer !== player;
-    settings.hidden = drawer !== settings;
-    watch.hidden = drawer !== watch;
-    byId("settings").setAttribute("aria-expanded", String(!settings.hidden));
-    previousFocus = trigger;
-    previousFocusFallback = backup;
-    byId("scrim").hidden = false;
+  function dialogState() {
+    var drawer = drawers.length && drawers[drawers.length - 1].drawer;
+    miniPlayer.inert = Boolean(drawer);
+    byId("scrim").hidden = !drawer;
+    byId("settings").setAttribute("aria-expanded", String(drawer === settings));
+    document.querySelector(".top").inert = Boolean(drawer);
+    sections.forEach(function (view) { byId("view-" + view).inert = Boolean(drawer); });
     audioState();
-    first.focus();
+  }
+  function interactive(element) {
+    return element && element.getClientRects().length && !element.disabled;
+  }
+  function openDrawer(drawer, trigger, first, backup) {
+    var last = drawers[drawers.length - 1];
+    if (last && last.drawer === drawer) return;
+    if (last) last.drawer.hidden = true;
+    drawers.push({ drawer: drawer, trigger: trigger, backup: backup });
+    drawer.hidden = false;
+    dialogState();
+    if (interactive(first)) first.focus();
   }
   function closeDrawer(drawer) {
+    var last = drawers[drawers.length - 1];
+    if (!last || last.drawer !== drawer) return;
+    drawers.pop();
     drawer.hidden = true;
-    byId("scrim").hidden = true;
-    byId("settings").setAttribute("aria-expanded", "false");
     if (drawer === player) rememberTrack();
     if (drawer === watch) stopVideo();
-    audioState();
-    var target =
-      previousFocus && previousFocus.getClientRects().length
-        ? previousFocus
-        : previousFocusFallback;
-    if (target) target.focus();
+    var parent = drawers[drawers.length - 1];
+    if (parent) parent.drawer.hidden = false;
+    dialogState();
+    var target = interactive(last.trigger) ? last.trigger : last.backup;
+    if (interactive(target)) target.focus();
+    else if (!parent) byId("nav-" + activeView).focus();
   }
 
   function stopVideo() {
@@ -728,6 +746,8 @@
       byId("reciter-status").textContent = artist.title + " selected";
     }
     showResume();
+    if (surahLibrary) surahLibrary.refresh();
+    refreshFavorite();
     document.dispatchEvent(new CustomEvent("prayer-room-reciter", {detail: artist}));
   }
   // The listening screen shares the same selected artist without an extra
@@ -803,25 +823,29 @@
     renderReciters();
     if (nextReciters.disabled) prevReciters.focus();
   };
-  byId("change-reciter").onclick = function () {
+  function openReciters(trigger) {
     reciterGroup = artist.group;
     reciterPage = Math.floor(reciters.filter(function (entry) { return entry.group === reciterGroup; }).indexOf(artist) / reciterPageSize);
     renderReciters();
-    openDrawer(reciterPicker, this, reciterOptions.querySelector('[aria-pressed="true"]') || reciterOptions.firstElementChild);
-  };
+    openDrawer(reciterPicker, trigger, reciterOptions.querySelector('[aria-pressed="true"]') || reciterOptions.firstElementChild);
+  }
+  byId("change-reciter").onclick = function () { openReciters(this); };
+  document.addEventListener("prayer-room-open-reciters", function (event) {
+    openReciters(event.detail.trigger);
+  });
   byId("close-reciters").onclick = function () { closeDrawer(reciterPicker); };
 
+  function trackByPath(path, reciter) {
+    return window.prayerRoomSurahsFor(reciter.id).find(function (track) { return track.path === path; });
+  }
   function showResume() {
-    var resume = byId("resume");
-    var path = store(progressKey(artist, "last-track"));
-    var item = tracks.find(function (track) { return track.path === path; });
-    resume.hidden = !item;
-    if (item) {
-      resume.textContent = "Continue " + item.name;
-      resume.onclick = function () {
-        chooseTrack(item, this, trackButtons[item.path]);
-      };
-    }
+    var item = trackByPath(store(progressKey(artist, "last-track")), artist);
+    var first = tracks.find(function (track) { return !trackButtons[track.path].hidden; });
+    first = first || window.prayerRoomSurahsFor(artist.id)[0];
+    var heroPlay = byId("hero-play");
+    heroPlay.disabled = !first;
+    heroPlay.textContent = item ? "Continue listening" : "Play";
+    heroPlay.onclick = item || first ? function () { chooseTrack(item || first, this); } : null;
   }
   function rememberTrack() {
     var position = Math.floor(recitation.currentTime);
@@ -833,31 +857,86 @@
       showResume();
     }
   }
-  function chooseTrack(track, trigger, backup) {
-    if (track === selectedTrack && artist === trackArtist && !recitation.ended) {
-      openDrawer(player, trigger, playerToggle, backup);
-      if (recitation.paused) startTrack();
-      return;
-    }
+  var favoriteButton = byId("favorite-reciter");
+  function refreshFavorite() {
+    var saved = store("prayer-room-favorite-reciter") === artist.id;
+    favoriteButton.setAttribute("aria-pressed", String(saved));
+    favoriteButton.setAttribute("aria-label", (saved ? "Remove " : "Favorite ") + artist.title);
+  }
+  favoriteButton.onclick = function () {
+    var saved = this.getAttribute("aria-pressed") === "true";
+    store("prayer-room-favorite-reciter", saved ? "" : artist.id);
+    refreshFavorite();
+  };
+
+  var recent = [];
+  try {
+    var savedRecent = JSON.parse(store("prayer-room-recent"));
+    if (Array.isArray(savedRecent)) recent = savedRecent.filter(function (item) {
+      return item && typeof item.reciter === "string" && typeof item.path === "string";
+    }).slice(0, 6);
+  } catch (_) { /* A corrupt list can be rebuilt by playing a recording. */ }
+
+  function renderRecent() {
+    var list = byId("recent-tracks");
+    list.textContent = "";
+    recent.forEach(function (entry) {
+      var reciter = reciters.find(function (item) { return item.id === entry.reciter; });
+      var track = reciter && trackByPath(entry.path, reciter);
+      if (!track) return;
+      var button = document.createElement("button");
+      var title = document.createElement("strong");
+      var credit = document.createElement("span");
+      button.className = "recent-track";
+      button.type = "button";
+      title.textContent = track.name;
+      credit.textContent = reciter.title;
+      button.append(title, credit);
+      button.onclick = function () { chooseTrack(track, button, byId("all-surahs"), reciter); };
+      list.appendChild(button);
+    });
+    byId("recent-shelf").hidden = !list.children.length;
+  }
+  function recordRecent() {
+    var first = recent[0];
+    if (first && first.reciter === trackArtist.id && first.path === selectedTrack.path) return;
+    recent = recent.filter(function (item) {
+      return item.reciter !== trackArtist.id || item.path !== selectedTrack.path;
+    });
+    recent.unshift({ reciter: trackArtist.id, path: selectedTrack.path });
+    recent = recent.slice(0, 6);
+    store("prayer-room-recent", JSON.stringify(recent));
+    renderRecent();
+  }
+  function loadTrack(track, reciter, resume) {
     rememberTrack();
-    trackArtist = artist;
+    trackArtist = reciter;
     selectedTrack = track;
-    pendingPosition = Number(store(progressKey(trackArtist, "position-" + track.path))) || 0;
+    pendingPosition = resume ? Number(store(progressKey(reciter, "position-" + track.path))) || 0 : 0;
     lastSavedPosition = -1;
     write("track-title", track.name);
+    write("track-arabic", track.arabic);
     document.querySelector(".record-by").textContent = trackArtist.title;
     document.querySelector(".record-reciter").textContent = trackArtist.arabic;
     write("mini-title", track.name);
+    write("mini-arabic", track.arabic);
+    miniPlayer.style.setProperty("--mini-cover", 'url("' + reciter.homeCover + '")');
+    player.style.setProperty("--player-scene", 'url("' + (reciter.group === "madinah" ? "madinah.webp" : "makkah.webp") + '")');
     miniOpen.setAttribute("aria-label", "Open Now Playing, " + track.name + ", " + trackArtist.title);
     if (navigator.mediaSession && typeof MediaMetadata !== "undefined") {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.name,
-        artist: trackArtist.title,
-      });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: track.name, artist: trackArtist.title, album: "Qur’an recitation" });
     }
     recitation.src = trackArtist.audioRoot + track.path;
-    openDrawer(player, trigger, playerToggle, backup);
+    document.dispatchEvent(new CustomEvent("prayer-room-track", { detail: track }));
+    renderQueue();
     startTrack();
+  }
+  function chooseTrack(track, trigger, backup, reciter) {
+    reciter = reciter || artist;
+    openDrawer(player, trigger, playerToggle, backup);
+    if (selectedTrack && track.path === selectedTrack.path && reciter === trackArtist && !recitation.ended) {
+      if (recitation.paused) startTrack();
+    } else loadTrack(track, reciter, true);
   }
   recitation.addEventListener("loadedmetadata", function () {
     if (!selectedTrack || !recitation.currentSrc.endsWith("/" + selectedTrack.path)) return;
@@ -865,6 +944,102 @@
       recitation.currentTime = pendingPosition;
     pendingPosition = 0;
   });
+
+  function queueTracks() {
+    return window.prayerRoomSurahsFor(trackArtist.id);
+  }
+  function adjacentTrack(offset, wrap) {
+    if (!selectedTrack) return;
+    var ordered = queueTracks();
+    var index = ordered.findIndex(function (track) { return track.path === selectedTrack.path; }) + offset;
+    if (wrap) index = (index + ordered.length) % ordered.length;
+    return ordered[index];
+  }
+  function stepTrack(offset) {
+    var next = adjacentTrack(offset, preferences.get("repeat") === "all");
+    if (next) loadTrack(next, trackArtist, false);
+  }
+  function renderQueue() {
+    if (!selectedTrack) return;
+    var ordered = queueTracks();
+    var index = ordered.findIndex(function (track) { return track.path === selectedTrack.path; });
+    var upcoming = ordered.slice(index + 1, index + 13);
+    var list = byId("queue-list");
+    write("queue-reciter", trackArtist.title);
+    list.textContent = "";
+    upcoming.forEach(function (track) {
+      var item = document.createElement("li");
+      var button = document.createElement("button");
+      var name = document.createElement("strong");
+      var arabic = document.createElement("span");
+      button.type = "button";
+      name.textContent = track.name;
+      arabic.textContent = track.arabic;
+      arabic.lang = "ar";
+      arabic.dir = "rtl";
+      button.append(name, arabic);
+      button.onclick = function () {
+        closeDrawer(queue);
+        loadTrack(track, trackArtist, false);
+      };
+      item.appendChild(button);
+      list.appendChild(item);
+    });
+    byId("queue-end").hidden = Boolean(upcoming.length);
+    byId("previous-track").disabled = !adjacentTrack(-1, preferences.get("repeat") === "all");
+    byId("next-track").disabled = !adjacentTrack(1, preferences.get("repeat") === "all");
+    byId("mini-next").disabled = byId("next-track").disabled;
+  }
+  byId("player-queue").onclick = function () {
+    renderQueue();
+    openDrawer(queue, this, byId("close-queue"));
+  };
+  byId("close-queue").onclick = function () { closeDrawer(queue); };
+  byId("previous-track").onclick = function () { stepTrack(-1); };
+  byId("next-track").onclick = function () { stepTrack(1); };
+
+  var repeatModes = ["off", "one", "all"];
+  var repeatButton = byId("player-repeat");
+  function renderRepeat() {
+    var mode = preferences.get("repeat");
+    repeatButton.textContent = { off: "Repeat off", one: "Repeat surah", all: "Repeat all" }[mode];
+    repeatButton.setAttribute("aria-pressed", String(mode !== "off"));
+  }
+  repeatButton.onclick = function () {
+    var position = repeatModes.indexOf(preferences.get("repeat"));
+    preferences.set("repeat", repeatModes[(position + 1) % repeatModes.length]);
+  };
+  document.addEventListener("prayer-room-preferences", function (event) {
+    if (event.detail.key !== "repeat") return;
+    renderRepeat();
+    if (queue.hidden) renderQueue();
+  });
+  var sleepMinutes = 0;
+  var sleepTimer;
+  byId("sleep-timer").onclick = function () {
+    var options = [0, 15, 30, 60];
+    sleepMinutes = options[(options.indexOf(sleepMinutes) + 1) % options.length];
+    clearTimeout(sleepTimer);
+    write("sleep-timer", sleepMinutes ? "Sleep in " + sleepMinutes + " min" : "Sleep timer");
+    if (sleepMinutes) {
+      sleepTimer = setTimeout(function () {
+        sleepMinutes = 0;
+        write("sleep-timer", "Sleep timer");
+        trackRequest++;
+        recitation.pause();
+        write("track-status", "");
+      }, sleepMinutes * 60000);
+    }
+  };
+  var surahLibrary = window.createPrayerRoomSurahLibrary({
+    showDialog: openDrawer, closeDialog: closeDrawer,
+    getArtist: function () { return artist; },
+    play: function (track) {
+      closeDrawer(surahLibrary.drawer);
+      chooseTrack(track, byId("all-surahs"));
+    },
+  });
+  byId("all-surahs").onclick = function () { surahLibrary.open(this); };
 
   function audioState() {
     var paused = recitation.paused;
@@ -874,23 +1049,36 @@
     playerToggle.dataset.state = state;
     miniToggle.setAttribute("aria-label", label + " recitation");
     miniToggle.dataset.state = state;
-    miniPlayer.hidden = !selectedTrack || !player.hidden;
+    miniPlayer.hidden = !selectedTrack || Boolean(drawers.length);
+    document.body.classList.toggle("has-mini-player", !miniPlayer.hidden);
     if (navigator.mediaSession) {
       navigator.mediaSession.playbackState = selectedTrack && !recitation.ended ? (paused ? "paused" : "playing") : "none";
     }
   }
+  var progress = byId("progress");
+  function timestamp(seconds) {
+    var rounded = Math.max(0, Math.floor(seconds));
+    return Math.floor(rounded / 60) + ":" + ("0" + (rounded % 60)).slice(-2);
+  }
   function updateProgress() {
     var duration = recitation.duration;
     var position = recitation.currentTime || 0;
-    byId("progress").max = isFinite(duration) && duration > 0 ? duration : 1;
-    byId("progress").value = position;
-    var seconds = Math.floor(position % 60);
-    var elapsed = Math.floor(position / 60) + ":" + ("0" + seconds).slice(-2);
+    var seekable = isFinite(duration) && duration >= 1;
+    progress.disabled = !seekable;
+    progress.max = seekable ? Math.ceil(duration) : 1;
+    progress.value = Math.floor(position);
+    progress.style.setProperty("--played", (seekable ? Math.min(100, 100 * position / duration) : 0) + "%");
+    var elapsed = timestamp(position);
     if (byId("elapsed").textContent !== elapsed) {
       write("elapsed", elapsed);
       if (Math.floor(position) % 10 === 0) rememberTrack();
     }
+    var remaining = seekable ? "−" + timestamp(duration - position) : "—";
+    if (byId("remaining").textContent !== remaining) write("remaining", remaining);
   }
+  progress.addEventListener("input", function () {
+    if (!progress.disabled) recitation.currentTime = Math.min(Number(progress.value), recitation.duration);
+  });
   recitation.addEventListener("timeupdate", updateProgress);
   recitation.addEventListener("durationchange", updateProgress);
   recitation.addEventListener("emptied", updateProgress);
@@ -916,11 +1104,25 @@
     audioState();
     rememberTrack();
   });
-  recitation.addEventListener("playing", audioState);
+  recitation.addEventListener("playing", function () {
+    audioState();
+    if (selectedTrack) recordRecent();
+  });
   recitation.addEventListener("ended", function () {
     if (selectedTrack) store(progressKey(trackArtist, "position-" + selectedTrack.path), 0);
     store(progressKey(trackArtist, "last-track"), "");
     showResume();
+    var repeat = preferences.get("repeat");
+    var next = adjacentTrack(1, repeat === "all");
+    if (repeat === "one") {
+      recitation.currentTime = 0;
+      startTrack();
+      return;
+    }
+    if (next && (preferences.get("autoplay") || repeat === "all")) {
+      loadTrack(next, trackArtist, false);
+      return;
+    }
     write("track-status", "Finished");
     audioState();
   });
@@ -938,10 +1140,23 @@
   miniOpen.onclick = function () {
     openDrawer(player, this, playerToggle, byId("nav-" + activeView));
   };
+  byId("mini-next").onclick = function () { stepTrack(1); };
+  byId("mini-close").onclick = function () {
+    rememberTrack();
+    trackRequest++;
+    recitation.pause();
+    recitation.removeAttribute("src");
+    recitation.load();
+    selectedTrack = null;
+    audioState();
+    byId("nav-" + activeView).focus();
+  };
   if (navigator.mediaSession) {
     try {
       navigator.mediaSession.setActionHandler("play", function () { if (selectedTrack && recitation.paused) startTrack(); });
       navigator.mediaSession.setActionHandler("pause", function () { recitation.pause(); });
+      navigator.mediaSession.setActionHandler("previoustrack", function () { stepTrack(-1); });
+      navigator.mediaSession.setActionHandler("nexttrack", function () { stepTrack(1); });
     } catch (_) {
       // A device may expose metadata without supporting media controls.
     }
@@ -955,9 +1170,10 @@
   byId("close-player").onclick = function () {
     closeDrawer(player);
   };
-  byId("settings").onclick = function () {
-    openDrawer(settings, this, byId("arm-adhan"));
-  };
+  function openSettings(trigger) {
+    openDrawer(settings, trigger, byId("settings-language") || byId("arm-adhan"));
+  }
+  byId("settings").onclick = function () { openSettings(this); };
   byId("close-settings").onclick = function () {
     closeDrawer(settings);
   };
@@ -984,6 +1200,21 @@
       },
     );
   };
+  ["app-quran", "home-quran", "app-listen", "app-adhkar", "home-adhkar", "app-settings"].forEach(function (id) {
+    var shortcut = byId(id);
+    if (!shortcut) return;
+    shortcut.onclick = function () {
+      if (id === "app-settings") {
+        openSettings(shortcut);
+      } else if (id.endsWith("-quran")) {
+        surahLibrary.open(shortcut);
+      } else {
+        setView("listen");
+        if (id.endsWith("-adhkar")) byId("morning").focus();
+        else byId("hero-play").focus();
+      }
+    };
+  });
   byId("fullscreen").onclick = function () {
     var root = document.documentElement;
     var enter = root.requestFullscreen || root.webkitRequestFullscreen;
@@ -1023,10 +1254,12 @@
   });
 
   selectReciter(artist, false);
+  renderRepeat();
+  renderRecent();
   audioState();
 
   function moveFocus(key, area) {
-    var candidates = area.querySelectorAll("button, a[href]");
+    var candidates = area.querySelectorAll(focusSelector);
     var current = document.activeElement;
     var rect = current.getBoundingClientRect();
     var x = (rect.left + rect.right) / 2,
@@ -1062,15 +1295,15 @@
 
   document.addEventListener("keydown", function (event) {
     var key = event.keyCode;
-    var drawer = !settings.hidden
-      ? settings
-      : !watch.hidden
-        ? watch
-        : !player.hidden
-          ? player
-          : !reciterPicker.hidden
-            ? reciterPicker
-            : null;
+    var currentDrawer = drawers[drawers.length - 1];
+    var drawer = currentDrawer && currentDrawer.drawer;
+    var focused = document.activeElement;
+    if (focused === progress && (key === 37 || key === 39)) {
+      event.preventDefault();
+      if (!progress.disabled && focused === progress) recitation.currentTime = Math.max(0,
+        Math.min(recitation.currentTime + (key === 37 ? -5 : 5), recitation.duration));
+      return;
+    }
     if ((key === 27 || key === 10009) && drawer) {
       event.preventDefault();
       closeDrawer(drawer);
@@ -1079,7 +1312,7 @@
       setView("home");
     } else if (key === 9 && drawer) {
       var controls = Array.prototype.filter.call(
-        drawer.querySelectorAll("button, a[href]"),
+        drawer.querySelectorAll(focusSelector),
         function (button) {
           return button.getClientRects().length && !button.disabled;
         },
@@ -1088,12 +1321,16 @@
         var at = controls.indexOf(document.activeElement);
         event.preventDefault();
         controls[
-          (at + (event.shiftKey ? -1 : 1) + controls.length) % controls.length
+          at === -1 ? (event.shiftKey ? controls.length - 1 : 0) :
+            (at + (event.shiftKey ? -1 : 1) + controls.length) % controls.length
         ].focus();
       }
     } else if (key >= 37 && key <= 40) {
       event.preventDefault();
-      if (document.activeElement === document.body) byId("makkah").focus();
+      if (focused === document.body) {
+        var first = drawer ? Array.prototype.find.call(drawer.querySelectorAll(focusSelector), interactive) : byId("nav-" + activeView);
+        if (first) first.focus();
+      }
       else moveFocus(key, drawer || document);
     }
   });

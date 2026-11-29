@@ -1,20 +1,26 @@
-body[data-view="listen"] { background: #0d1012; }
-.listening-room { isolation: isolate; }
+body[data-view="listen"] { background: #111518; }
+.listening-room {
+  --listen-night: #111518;
+  --listen-radius: .72rem;
+  --shelf-gap: 1rem;
+  isolation: isolate;
+}
 body[data-view="listen"] .top { position: relative; z-index: 1; }
 body[data-view="listen"] .scenery { visibility: hidden; }
+
 .artist-stage {
   position: relative;
-  height: 31.2vh;
-  min-height: 9.25rem;
   display: flex;
   align-items: center;
+  height: 32.8vh;
+  min-height: 10rem;
 }
 .artist-scene {
   position: absolute;
-  inset: -7rem calc(50% - 50vw) -2.5rem;
+  inset: -6rem calc(50% - 50vw) -2.35rem;
   z-index: -1;
   overflow: hidden;
-  background: #14191d;
+  background: var(--listen-night);
   pointer-events: none;
 }
 .artist-scene i, .artist-scene::after { position: absolute; inset: 0; }
@@ -26,11 +32,53 @@ body[data-view="listen"] .scenery { visibility: hidden; }
 .artist-scene::after {
   content: "";
   background:
-    linear-gradient(0deg, #0d1012 1%, rgba(13,16,18,.84) 10%, transparent 36%),
-    radial-gradient(ellipse 56% 130% at 8% 69%, rgba(6,9,12,.94), rgba(7,10,13,.70) 55%, transparent 100%),
-    linear-gradient(180deg, rgba(5,8,12,.64), transparent 42%);
+    linear-gradient(0deg, var(--listen-night) 0%, #111518e8 12%, #11151883 28%, transparent 50%),
+    linear-gradient(90deg, #15181cf7 1%, #161a1ee8 21%, #161a1e98 43%, #161a1e21 67%, #11171b43 100%),
+    linear-gradient(180deg, #0b10168a, transparent 39%);
 }
-.artist-credit { position: relative; padding-top: .44rem; max-width: 80%; }
+.artist-portrait {
+  position: absolute;
+  inset: -.3rem 6.4% -1.25rem auto;
+  width: min(31vw, 50vh);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(0deg, transparent, #000 32%);
+  mask-image: linear-gradient(0deg, transparent, #000 32%);
+}
+.artist-portrait:not([data-reciter="saud-shuraim"]) {
+  -webkit-mask-image: linear-gradient(0deg, transparent, #000 29% 82%, transparent 100%);
+  mask-image: linear-gradient(0deg, transparent, #000 29% 82%, transparent 100%);
+}
+.artist-portrait::before {
+  position: absolute;
+  content: "";
+  inset: 1.25rem 0 0;
+  background: var(--imam-portrait) center var(--imam-position, 26%) / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 77%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 77%, transparent);
+}
+/* Hand-traced from the original Shuraim photograph. The matte follows the
+   fabric contour while the outer layer blends the shoulders into the scene. */
+.artist-portrait[data-reciter="saud-shuraim"]::before {
+  inset: -3.2vh auto auto 50%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  transform: translateX(-50%);
+  background-position: center;
+  --portrait-matte: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 375 500'%3E%3Cpath d='M0 504V249C17 224 48 213 84 205C86 175 89 142 97 112C109 69 138 44 173 42C211 36 237 49 260 70C276 82 283 98 293 119L291 208C291 222 302 229 311 241C338 275 350 321 361 371L377 410V504Z'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--portrait-matte);
+  mask-image: var(--portrait-matte);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100%;
+  mask-size: 100%;
+}
+.artist-credit {
+  position: relative;
+  width: max-content;
+  max-width: 58%;
+  padding-bottom: .55rem;
+}
 #stage-arabic, #record-arabic, #library .arabic {
   font-family: "Aref Ruqaa", Amiri, serif;
   font-weight: 700;
@@ -40,72 +88,207 @@ body[data-view="listen"] .scenery { visibility: hidden; }
 #stage-arabic {
   width: max-content;
   max-width: 100%;
-  font-size: 3.38rem;
-  line-height: 1.45;
-  color: #fae8c8;
+  font-family: Amiri, "Noto Naskh", serif;
+  font-size: 3.55rem;
+  font-weight: 400;
+  line-height: 1.22;
+  color: #fff6e6;
 }
 #stage-english, .record-info #track-title {
   font-family: "Cormorant Garamond", Georgia, serif;
   font-weight: 600;
-  letter-spacing: -.025em;
-  text-wrap: balance;
+  letter-spacing: -.022em;
 }
-#stage-english { font-size: 2.52rem; line-height: 1.07; }
-#stage-detail { margin-top: .45rem; color: #e4e4df; font-size: .91rem; }
-.listening-heading { position: relative; flex-wrap: wrap; justify-content: flex-end; gap: .55rem; }
+#stage-english {
+  font-size: 2.68rem;
+  line-height: 1.08;
+  text-shadow: 0 .08em .38em #07070899;
+}
+#stage-detail { margin-top: .42rem; color: #e6e0d8; font-size: .9rem; }
+.artist-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-top: .7rem;
+}
+.artist-actions .quiet,
+.listening-heading .quiet {
+  min-height: 2.08rem;
+  gap: .34rem;
+  padding-block: .32rem;
+  font-size: .87rem;
+}
+.artist-actions svg, .listening-heading svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+#favorite-reciter {
+  min-width: 2.08rem;
+  padding-inline: .32rem;
+}
+#favorite-reciter svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+#favorite-reciter[aria-pressed="true"] svg { fill: currentColor; }
+
+.listening-heading {
+  position: relative;
+  gap: .42rem;
+  margin-bottom: .56rem;
+}
 .listening-heading h2 { margin-right: auto; }
-.listening-heading #friday-note { font-size: .86rem; color: var(--sand); }
-.listening-heading .quiet { min-height: 1.9rem; padding-block: .33rem; font-size: .84rem; }
-.sr-only { position: absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-.listening-room .library { gap: 1rem; }
+.listening-heading #friday-note { font-size: .84rem; color: #f4dbb4; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.listening-room .library { gap: var(--shelf-gap); }
 #library .tile {
-  display: block; position: relative; min-height: 0;
-  padding: 0; border: 0; border-radius: .82rem;
-  background: transparent; overflow: visible; box-shadow: none;
+  position: relative;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--listen-radius);
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
 }
 #library .tile::after { content: none; }
 .listen-sleeve {
-  position: relative; isolation: isolate; overflow: hidden;
-  display: flex; align-items: flex-end;
-  height: 16.9vh; min-height: 5.7rem; border-radius: .82rem;
-  background: var(--record-photo) var(--record-position) / cover;
-  box-shadow: 0 .2rem .65rem #03050866;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  height: 18vh;
+  min-height: 5.8rem;
+  border-radius: var(--listen-radius);
+  background: #292827 var(--record-photo) var(--record-position) / cover no-repeat;
 }
 .listen-sleeve::before, .record-sleeve::before {
-  content: ""; position: absolute; inset: 0; z-index:-1; pointer-events: none;
-  background: radial-gradient(ellipse 106% 102% at 0 110%, rgba(2,5,8,.94), rgba(2,5,8,.55) 48%, transparent 78%),
-    linear-gradient(0deg, rgba(3,6,10,.43), transparent 47%);
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 101% 111% at 0 116%, #09090bd9, #09090b70 49%, transparent 92%),
+    linear-gradient(0deg, #09090b67, transparent 53%);
 }
 #library .tile .arabic {
-  margin: 0; padding: 0 .79rem .33rem; font-size: 1.82rem;
-  line-height: 1.54; color: #fff5e6;
-  text-shadow: 0 .06em .22em rgba(0,0,0,.5);
+  margin: 0;
+  padding: 0 .66rem .38rem;
+  font-size: 1.8rem;
+  line-height: 1.45;
+  color: #fff7e9;
+  text-shadow: 0 .06em .16em #080609;
 }
 .library-caption {
-  display: flex; align-items: baseline; justify-content: space-between;
-  padding: .44rem .05rem .08rem; gap: .3rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .28rem;
+  padding: .41rem 0 .04rem;
 }
-#library .english { font-weight: 600; font-size: 1.03rem; margin: 0; }
-#library .surah-number { font-size: .81rem; color: #c9cbd0; }
-.remembrance-heading { margin-top: 1.05rem; }
-.remembrance-shelf { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+#library .english { margin: 0; font-size: 1.04rem; font-weight: 650; }
+#library .surah-number { color: #ddd8cf; font-size: .81rem; font-weight: 500; }
+#library .tile:focus-visible { outline: none; }
+#library .tile:focus-visible .listen-sleeve {
+  outline: .14rem solid #fff1d6;
+  outline-offset: .12rem;
+  box-shadow: 0 .27rem .72rem #03050966;
+}
+.remembrance-heading { margin-top: 1.38rem; }
+.remembrance-shelf {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: var(--shelf-gap);
+}
 .remembrance {
-  display: flex; align-items: center; gap: .83rem; text-align: left;
-  padding: .16rem .05rem .16rem 0; border-radius: .76rem;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 15vh;
+  min-height: 4.9rem;
+  padding: .3rem .6rem .3rem 47%;
+  border-radius: var(--listen-radius);
+  background: #1a1d20;
+  text-align: left;
 }
 .devotional-photo {
-  width: 5.5rem; height: 3.65rem; flex: none; border-radius: .65rem;
-  background: var(--record-photo) var(--record-position) / cover;
+  position: absolute;
+  inset: 0 25% 0 0;
+  z-index: -1;
+  background: var(--record-photo) var(--record-position) / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, #000 38%, #000a 67%, transparent);
+  mask-image: linear-gradient(90deg, #000 38%, #000a 67%, transparent);
 }
-.devotional-label { display: grid; justify-items: start; }
+.devotional-label {
+  display: grid;
+  justify-items: start;
+  gap: .01rem;
+  width: 100%;
+}
 .devotional-label span {
-  font: 400 1.36rem/1.5 Amiri, serif;
-  letter-spacing: normal; color: #f8e5c9;
+  font: 700 1.55rem/1.38 "Aref Ruqaa", Amiri, serif;
+  letter-spacing: normal;
+  text-align: left;
+  color: #fff5e3;
 }
-.devotional-label strong { font-size: .93rem; font-weight: 550; }
+.devotional-label strong { color: #f0ece4; font-size: .98rem; font-weight: 560; }
+.remembrance:focus-visible { outline: .14rem solid #fff1d6; outline-offset: .12rem; }
+.remembrance:focus-visible .devotional-photo { box-shadow: none; }
 .collection-footer a { color: #d2d4d5; }
-#library .tile:focus-visible .listen-sleeve, .remembrance:focus-visible .devotional-photo {
-  box-shadow: inset 0 .06rem 0 #fff9, 0 .45rem 1rem #06080a60;
+
+/* List recently started recordings on demand below the main shelves. */
+.recent-shelf { margin-top: 1.32rem; }
+.recent-shelf h2 { margin-bottom: .5rem; }
+.recent-tracks {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: .42rem .9rem;
+}
+.recent-track {
+  display: grid;
+  gap: .12rem;
+  min-height: 2.7rem;
+  padding: .34rem .54rem;
+  border-radius: .52rem;
+  text-align: left;
+  box-shadow: inset 0 -1px #f3e7d82d;
+}
+.recent-track strong { font-size: .96rem; font-weight: 650; }
+.recent-track span { color: #ded5c8; font-size: .79rem; }
+@media (max-width: 760px) {
+  .recent-tracks { grid-template-columns: 1fr; }
+}
+
+.record-sleeve[data-generic-cover] {
+  background:
+    radial-gradient(ellipse at 68% 16%, #c3a16425, transparent 62%),
+    linear-gradient(145deg, #352d26, #1b2424 64%, #132020);
+}
+.record-sleeve[data-generic-cover]::after {
+  position: absolute;
+  content: "";
+  inset: 7%;
+  z-index: -1;
+  opacity: .58;
+  background: url("binding.svg") center top / auto 88% no-repeat;
 }
 .full-record.drawer {
   inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
@@ -113,18 +296,7 @@ body[data-view="listen"] .scenery { visibility: hidden; }
   background: #15191b; box-shadow: none; overflow: auto;
   isolation: isolate; backdrop-filter:none;
 }
-/* Each recording carries three low-luminance tones sampled from its sleeve. */
-.full-record { --cover-edge: #22262a; --cover-mid: #4d4034; --cover-light: #7b6148; }
-.full-record[data-edition="2"] { --cover-edge: #20252a; --cover-mid: #4b353b; --cover-light: #806651; }
-.full-record[data-edition="36"] { --cover-edge: #252028; --cover-mid: #493b31; --cover-light: #937547; }
-.full-record[data-edition="67"] { --cover-edge: #171c2a; --cover-mid: #3c3242; --cover-light: #66516a; }
-.record-atmosphere {
-  position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(ellipse 62% 106% at 12% 35%, var(--cover-light), transparent 85%),
-    radial-gradient(ellipse 74% 110% at 57% 112%, var(--cover-mid), transparent 80%),
-    linear-gradient(110deg, var(--cover-mid), var(--cover-edge) 63%, #12161b);
-}
+.record-atmosphere { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .record-edges { display:flex; align-items:center; justify-content:space-between; }
 .record-edges > span { font-size:1rem; font-weight:550; color:#f0ece6; }
 .record-close { width:2.27rem; height:2.27rem; border-radius:50%; padding:0; }
@@ -189,24 +361,32 @@ body[data-view="listen"] .scenery { visibility: hidden; }
   @keyframes record-in { from{opacity:.82; transform:translateY(.25rem)} to{opacity:1; transform:none} }
 }
 @media(max-width:760px) {
-  .artist-stage { height:13.2rem; min-height:0; }
-  .artist-credit { padding:0; max-width:100%; }
-  #stage-arabic {font-size:2.1rem;}
-  #stage-english {font-size:1.88rem;}
-  #stage-detail {font-size:.88rem;}
-  .artist-scene {top:0;}
-  .listening-heading {justify-content:flex-start;gap:.5rem;}
-  .listening-heading h2 {margin-right:auto;}
-  .listening-heading #resume {font-size:.80rem;}
-  .listening-room .library {gap:.8rem;}
-  .listen-sleeve {height:7.2rem;min-height:0;}
-  #library .tile .arabic {font-size:1.45rem; padding-inline:.56rem;}
-  #library .english {font-size:.88rem;}
-  #library .surah-number {font-size:.74rem;}
-  .remembrance-heading {margin-top:1.25rem;}
-  .remembrance-shelf {grid-template-columns:1fr;gap:.4rem;}
-  .devotional-photo {width:4.7rem;height:3.35rem;}
-  .devotional-label span {font-size:1.16rem;}
+  .artist-stage { height: 13rem; min-height: 0; }
+  .artist-credit { max-width: 59%; padding: 0; }
+  #stage-arabic { font-size: 2.08rem; line-height: 1.23; }
+  #stage-english { font-size: 1.81rem; }
+  #stage-detail { font-size: .88rem; }
+  .artist-scene { top: -2.8rem; bottom: -1.1rem; }
+  .artist-portrait { inset: .25rem -1% -.3rem auto; width: min(47vw, 15rem); }
+  .artist-portrait[data-reciter="saud-shuraim"]::before { top: .35rem; }
+  .artist-scene::after {
+    background:
+      linear-gradient(0deg, var(--listen-night), transparent 55%),
+      linear-gradient(90deg, #15181cf7, #15181cc2 38%, #15181c24 83%),
+      linear-gradient(180deg, var(--listen-night), transparent 35%);
+  }
+  .listening-heading { flex-wrap: wrap; justify-content: flex-end; }
+  .listening-heading h2 { flex: 1 0 auto; }
+  .listening-heading #resume { font-size: .8rem; }
+  .listening-room { --shelf-gap: .75rem; }
+  .listen-sleeve { height: 7.2rem; min-height: 0; }
+  #library .tile .arabic { font-size: 1.45rem; padding-inline: .54rem; }
+  #library .english { font-size: .89rem; }
+  #library .surah-number { font-size: .72rem; }
+  .remembrance-heading { margin-top: 1.08rem; }
+  .remembrance-shelf { grid-template-columns: 1fr; gap: .52rem; }
+  .remembrance { min-height: 4.65rem; height: auto; }
+  .devotional-label span { font-size: 1.24rem; }
   .full-record.drawer {padding:3.5vh 5%;}
   .record-main {min-height:0;grid-template-columns:1fr;gap:1.05rem;padding:1rem 0;}
   .record-sleeve {width:min(84vw,38vh);margin:auto;padding:.75rem .85rem;}

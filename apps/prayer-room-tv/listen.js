@@ -7,7 +7,6 @@
     player = el("player"),
     audio = el("recitation");
   if (!screen || !el("stage-arabic") || !el("record-duration")) return;
-  var artist;
   var editions = {
     "Al-Fatihah": {
       arabic: "سورة الفاتحة",
@@ -48,20 +47,14 @@
   };
   var devotions = {
     morning: {
-      arabic: "أذكار الصباح",
-      title: "Morning adhkar",
       art: "prayer-window",
       position: "54% 53%",
     },
     evening: {
-      arabic: "أذكار المساء",
-      title: "Evening adhkar",
       art: "blue-hour-minarets",
       position: "55% 54%",
     },
     ruqyah: {
-      arabic: "الرُّقية الشرعية",
-      title: "Ruqyah",
       art: "window-mushaf",
       position: "55% 48%",
     },
@@ -69,36 +62,37 @@
   function setArt(node, entry) {
     node.style.setProperty(
       "--record-photo",
-      'url("art/' + entry.art + '.webp")',
+      'url("' + (entry.photo || "art/" + entry.art + ".webp") + '")',
     );
     node.style.setProperty("--record-position", entry.position);
   }
-  var current,
-    sceneIndex = 0,
-    scenes = screen.querySelectorAll(".artist-scene i");
-  function focusEntry(entry) {
-    if (current === entry) return;
-    current = entry;
-    var portraitLayer = el("artist-portrait");
-    portraitLayer.hidden = entry !== artist || !artist.portrait;
-    if (portraitLayer.hidden) portraitLayer.style.removeProperty("--imam-portrait");
-    else portraitLayer.style.setProperty("--imam-portrait", 'url("' + artist.portrait + '")');
-    var previous = scenes[sceneIndex];
-    sceneIndex = 1 - sceneIndex;
-    setArt(scenes[sceneIndex], entry);
-    scenes[sceneIndex].classList.add("is-visible");
-    previous.classList.remove("is-visible");
-    el("stage-arabic").textContent = entry.arabic;
-    el("stage-english").textContent = entry.title;
-    el("stage-detail").textContent = entry === artist ? "" : entry.credit || artist.title;
-  }
-  function attachFocus(button, entry) {
-    button.addEventListener("focus", function () {
-      focusEntry(entry);
-    });
-    button.addEventListener("pointerenter", function (event) {
-      if (event.pointerType === "mouse") focusEntry(entry);
-    });
+  var activeScene = 0;
+  var scenes = screen.querySelectorAll(".artist-scene i");
+  var portrait = el("artist-portrait");
+  var sceneArt;
+  function showArtist(artist) {
+    if (sceneArt !== artist.art) {
+      var next = 1 - activeScene;
+      setArt(scenes[next], artist.group === "madinah"
+        ? { photo: "madinah.webp", position: "50% 55%" }
+        : artist);
+      scenes[next].classList.add("is-visible");
+      scenes[activeScene].classList.remove("is-visible");
+      activeScene = next;
+      sceneArt = artist.art;
+    }
+
+    portrait.dataset.reciter = artist.id;
+    portrait.hidden = !artist.portrait;
+    if (artist.portrait) {
+      portrait.style.setProperty("--imam-portrait", 'url("' + artist.portrait + '")');
+    } else {
+      portrait.style.removeProperty("--imam-portrait");
+    }
+    el("stage-arabic").textContent = artist.arabic;
+    el("stage-english").textContent = artist.title;
+    var detail = el("stage-detail");
+    if (detail) detail.textContent = "";
   }
   Array.prototype.forEach.call(
     el("library").querySelectorAll(".tile"),
@@ -106,7 +100,6 @@
       var english = button.querySelector(".english"),
         entry = editions[english.textContent];
       if (!entry) return;
-      entry.title = english.textContent;
       var jacket = document.createElement("span");
       jacket.className = "listen-sleeve";
       setArt(jacket, entry);
@@ -123,36 +116,47 @@
       caption.appendChild(number);
       button.appendChild(jacket);
       button.appendChild(caption);
-      attachFocus(button, entry);
     },
   );
   Object.keys(devotions).forEach(function (key) {
-    var button = el(key),
-      entry = devotions[key];
-    entry.credit = "Ahmad Al Nufais";
-    setArt(button, entry);
-    attachFocus(button, entry);
-  });
-  [el("nav-listen"), el("change-reciter")].forEach(function (button) {
-    button.addEventListener("focus", function () { focusEntry(artist); });
+    setArt(el(key), devotions[key]);
   });
   document.addEventListener("prayer-room-reciter", function (event) {
-    artist = event.detail;
-    focusEntry(artist);
+    showArtist(event.detail);
   });
   document.dispatchEvent(new Event("prayer-room-artist-ready"));
-  var lastTrack = "";
-  function updateTrack() {
-    var title = el("track-title").textContent,
-      entry = editions[title];
-    if (!entry || lastTrack === title) return;
-    lastTrack = title;
-    player.dataset.edition = entry.number;
-    setArt(player, entry);
-    el("record-arabic").textContent = entry.arabic;
-    el("record-number").textContent = "Surah " + entry.number;
+
+  var sleeve = player.querySelector(".record-sleeve");
+  var lastTrackName = "";
+  function setTrackArtwork(track) {
+    var title = track.name;
+    if (!title || title === lastTrackName) return;
+    var edition = editions[title];
+    var number = (edition && edition.number) || track.number;
+    if (!number && track.path && /^\d{3}\.mp3$/.test(track.path)) {
+      number = Number(track.path.slice(0, 3));
+    }
+    if (edition) {
+      setArt(player, edition);
+      sleeve.removeAttribute("data-generic-cover");
+    } else {
+      player.style.removeProperty("--record-photo");
+      player.style.removeProperty("--record-position");
+      sleeve.setAttribute("data-generic-cover", "");
+    }
+    if (number) player.dataset.edition = number;
+    else delete player.dataset.edition;
+    el("record-arabic").textContent = (edition && edition.arabic) || track.arabic || "";
+    el("record-number").textContent = number ? "Surah " + number : "";
+    lastTrackName = title;
   }
-  new MutationObserver(updateTrack).observe(el("track-title"), {
+  document.addEventListener("prayer-room-track", function (event) {
+    setTrackArtwork(event.detail);
+  });
+  new MutationObserver(function () {
+    var name = el("track-title").textContent;
+    if (editions[name]) setTrackArtwork({name: name});
+  }).observe(el("track-title"), {
     childList: true,
     characterData: true,
     subtree: true,

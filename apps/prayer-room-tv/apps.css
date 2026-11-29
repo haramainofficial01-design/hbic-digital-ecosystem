@@ -1,47 +1,248 @@
-.app-dock {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: 1.12rem;
-  row-gap: .85rem;
+body[data-view="apps"] {
+  --night: #111518;
 }
-#view-apps .collection-title { margin-bottom: 1.1rem; }
-#view-apps .collection-title h1 { font-size: 3.65rem; line-height: 1; }
-#view-apps .app-art {
-  height: clamp(5.5rem, 16vh, 9.8rem);
-  border-radius: .86rem;
-  border-color: rgb(255 246 224 / 16%);
+body[data-view="apps"] .scenery {
+  height: 89vh;
+}
+body[data-view="apps"] .scenery img {
+  object-position: 50% 76%;
+}
+body[data-view="apps"] .scenery::after {
   background:
-    radial-gradient(ellipse at 20% -20%, rgb(252 242 201 / 31%), transparent 75%),
-    linear-gradient(145deg, transparent 30%, rgb(10 12 17 / 45%)),
-    var(--tile-color, #294035);
-  box-shadow: inset 0 1px 0 rgb(255 247 220 / 30%);
+    linear-gradient(0deg, #111518 2%, #111518ea 22%, #111518ab 49%, #10141822 100%),
+    linear-gradient(90deg, #111518c2, #11151845 42%, #11151816 70%),
+    linear-gradient(180deg, #0b101682, transparent 30%);
+}
+
+#view-apps {
+  --dock-gap: .96rem;
+  --app-radius: .73rem;
+  padding-top: 4vh;
+}
+#view-apps .collection-title {
+  margin: 0 0 .85rem;
+}
+#view-apps .collection-title h1 {
+  font-size: 3.55rem;
+  line-height: .98;
+}
+.apps-shelf {
+  margin-top: 1.1rem;
+}
+.apps-shelf h2 {
+  margin: 0 0 .54rem;
+}
+.app-dock {
+  max-width: none;
+  gap: var(--dock-gap);
+}
+.app-dock-featured {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.app-dock-more,
+.app-dock-room {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#view-apps .app-link {
+  gap: .35rem;
+  min-width: 0;
+  border-radius: var(--app-radius);
+}
+#view-apps .app-art {
+  height: clamp(6rem, 20vh, 11rem);
+  border: 0;
+  border-radius: var(--app-radius);
+  background:
+    radial-gradient(ellipse at 19% -24%, #f4e7c337, transparent 76%),
+    linear-gradient(143deg, transparent 23%, #090d174e),
+    var(--tile-color, #314346);
+  box-shadow: inset 0 1px #fff5da3d, 0 .2rem .68rem #10111652;
 }
 #view-apps .app-art::after {
-  opacity: .21;
-  background-size: auto 125%;
-  background-position: right -17% center;
+  opacity: .26;
+  background-size: auto 129%;
+  background-position: right -18% center;
 }
-#view-apps .app-art .icon { width: 3.1rem; height: 3.1rem; }
+#view-apps .app-mark {
+  display: block;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: .89rem;
+  box-shadow: 0 .3rem .67rem #08090b5e;
+}
+#view-apps .app-dock-more .app-art {
+  height: clamp(4.2rem, 12.5vh, 8rem);
+}
+#view-apps .app-dock-more .app-mark {
+  width: 3.05rem;
+  height: 3.05rem;
+  border-radius: .64rem;
+}
 .app-caption {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: .15rem .5rem;
-  justify-content: space-between;
-  padding: 0 .18rem;
+  padding: 0 .06rem;
   width: 100%;
 }
-.app-caption strong { margin: 0; }
-.app-caption small { color: #d9d2c8; font-size: .67rem; }
-#view-apps .apps-note { margin-top: 1.04rem; }
-.youtube { --tile-color: #742d32; }
-.primevideo { --tile-color: #17506b; }
-.netflix { --tile-color: #652127; }
-.disneyplus { --tile-color: #2b3a76; }
-.appletv { --tile-color: #4d4e5c; }
-.spotify { --tile-color: #225744; }
-.plex { --tile-color: #5a4146; }
-
-@media (max-width: 700px) {
-  .app-dock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #view-apps .collection-title h1 { font-size: 2.65rem; }
+.app-caption strong {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 650;
 }
+#view-apps .app-shortcut {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .55rem;
+  min-height: 7.9vh;
+  padding: .38rem .6rem;
+  background: linear-gradient(128deg, #b9b9aa28, #999caa13 67%);
+  box-shadow: inset 0 1px #fff2dc32;
+  text-align: left;
+}
+.app-shortcut .icon {
+  width: 1.7rem;
+  height: 1.7rem;
+  color: #f2d9aa;
+}
+.app-shortcut strong {
+  margin: 0;
+  font-size: .98rem;
+  font-weight: 640;
+}
+#view-apps .app-link:not(.app-shortcut):focus-visible { outline: none; }
+#view-apps .app-link:focus-visible .app-art {
+  outline: .14rem solid #fff1d6;
+  outline-offset: .12rem;
+}
+#view-apps .apps-note {
+  color: #ede5d9;
+  margin-top: .76rem;
+  font-size: .86rem;
+}
+.youtube { --tile-color: #65353a; }
+.primevideo { --tile-color: #1d4b63; }
+.netflix { --tile-color: #50262c; }
+.appletv { --tile-color: #3a3c4c; }
+.spotify { --tile-color: #22483e; }
+.disneyplus { --tile-color: #34395f; }
+.plex { --tile-color: #504037; }
+.twitch { --tile-color: #494267; }
+.youtubekids { --tile-color: #633745; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #view-apps .app-link {
+    transition: transform .22s cubic-bezier(.22,.72,.26,1);
+  }
+  #view-apps .app-link:focus-visible {
+    transform: translateY(-.11rem);
+  }
+}
+@media (max-width: 760px) {
+  #view-apps { --dock-gap: .65rem; padding-top: 1.38rem; }
+  #view-apps .collection-title h1 { font-size: 2.78rem; }
+  .app-dock-featured,
+  .app-dock-more,
+  .app-dock-room { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #view-apps .app-art { height: 7rem; }
+  #view-apps .app-dock-more .app-art { height: 4.85rem; }
+  #view-apps .app-shortcut { min-height: 3.15rem; }
+}
+
+.apps-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+}
+#apps-customizer {
+  padding: .9rem 1.15rem 1.2rem;
+  border-radius: var(--app-radius);
+  background: #14191ef0;
+  box-shadow: inset 0 1px #fff1db33;
+}
+.app-order {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .25rem 1.25rem;
+}
+.app-edit-row {
+  display: flex;
+  align-items: center;
+  gap: .32rem;
+  min-height: 2.45rem;
+  padding: .22rem .02rem .22rem .48rem;
+  box-shadow: inset 0 -1px #e9e4d525;
+}
+.app-edit-row strong {
+  min-width: 0;
+  margin-right: auto;
+  color: #fff5e5;
+  font-size: .94rem;
+  font-weight: 640;
+  overflow-wrap: anywhere;
+}
+.app-edit-control:not(.app-custom-row .app-edit-control) {
+  width: 1.83rem;
+  height: 1.83rem;
+  padding: 0;
+}
+.app-edit-control svg {
+  width: .86rem;
+  height: .86rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app-edit-control[aria-pressed="true"] svg { fill: currentColor; }
+.app-edit-control:disabled { opacity: .34; cursor: default; }
+#custom-app-form { margin: 1rem 0 .55rem; }
+#custom-app-form h2 { margin-bottom: .44rem; }
+.custom-app-fields {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) auto;
+  align-items: end;
+  gap: .55rem;
+}
+.custom-app-fields label { display: grid; gap: .24rem; font-size: .85rem; }
+.custom-app-fields input {
+  width: 100%;
+  min-height: 2rem;
+  padding: .29rem .55rem;
+  color: #fff5e4;
+  caret-color: #ffe5b6;
+  border: 1px solid #f2dfbb48;
+  border-radius: .37rem;
+  background: #0d1014;
+  font: inherit;
+}
+.custom-app-fields input:focus {
+  outline: 2px solid #fff1d6;
+  outline-offset: 2px;
+}
+#custom-app-status {
+  color: #f3dcad;
+  font-size: .82rem;
+}
+#custom-app-status:not(:empty) { margin-top: .43rem; }
+
+@media (max-width: 760px) {
+  #apps-customizer { padding: .7rem; }
+  .app-order, .custom-app-fields { grid-template-columns: 1fr; }
+  .custom-app-fields .quiet { justify-self: start; }
+}
+
+/* Service art supplies the color. The landscape surface stays quiet. */
+#view-apps .app-art {
+  background: var(--tile-color, #30363a);
+  background: color-mix(in srgb, var(--tile-color, #314346) 46%, #1a1c1f);
+  box-shadow: inset 0 1px #fffae421, 0 .24rem .62rem #0b0b0d70;
+}
+#view-apps .app-art::after { display: none; }
+#view-apps .app-mark { box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #view-apps .app-link:focus-visible { transform: translateY(-.08rem) scale(1.035); }
+}
+html[data-preference-motion="reduced"] #view-apps .app-link:focus-visible { transform: none; }
+#view-apps .app-link:focus-visible { outline-offset: .16rem; }

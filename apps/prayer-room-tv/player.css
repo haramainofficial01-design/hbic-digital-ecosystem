@@ -1,0 +1,172 @@
+/* The recording owns the screen. Use glass only where there is a control. */
+.full-record.drawer { background: #151619; }
+.record-atmosphere {
+  background:
+    linear-gradient(90deg, #171819 14%, #16181ae8 49%, #18191a5c 85%),
+    linear-gradient(0deg, #151618 3%, transparent 80%),
+    var(--player-scene) right center / cover no-repeat,
+    #171819;
+}
+.record-info .record-heading-ar {
+  width: fit-content;
+  max-width: 100%;
+  color: var(--sand);
+  text-align: left;
+  font: 700 2.85rem/1.35 "Aref Ruqaa", Amiri, serif;
+}
+.record-info #track-title {
+  font-size: 3.05rem;
+  text-wrap: balance;
+}
+.record-sleeve #record-arabic, .record-sleeve #record-number { display: none; }
+.record-sleeve { box-shadow: 0 1rem 2.6rem #0707097d; }
+.record-sleeve::before { opacity: .34; }
+.record-time #progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 1.25rem;
+  padding: 0;
+  margin: 0;
+  border-radius: .22rem;
+  background: transparent;
+}
+#progress:focus-visible {
+  outline: .12rem solid #fff6e5;
+  outline-offset: .2rem;
+}
+#progress::-webkit-slider-runnable-track {
+  height: .22rem;
+  border-radius: .22rem;
+  background: linear-gradient(to right, #f4e1bd var(--played, 0%), #ffffff3d var(--played, 0%));
+}
+#progress::-webkit-slider-thumb {
+  appearance: none;
+  width: .52rem;
+  height: .52rem;
+  margin-top: -.15rem;
+  border: 0;
+  border-radius: 50%;
+  background: #fff6e7;
+}
+#progress::-moz-range-track { height: .22rem; border-radius: .22rem; background: #ffffff3d; }
+#progress::-moz-range-progress { height: .22rem; background: #f4e1bd; }
+#progress::-moz-range-thumb { width: .55rem; height: .55rem; border: 0; background: #fff6e7; }
+.record-time > div { margin-top: 0; }
+.record-transport { gap: 1rem; margin: .9rem 0; }
+.record-transport .primary-transport { width: 3.34rem; height: 3.34rem; }
+.record-transport #restart { display:none; }
+.player-options { display: flex; flex-wrap: wrap; gap: .46rem; margin-bottom: .62rem; }
+.player-options .quiet { min-height: 1.92rem; padding: .24rem .65rem; font-size: .79rem; }
+.player-options [aria-pressed="true"] { color: var(--sand); }
+.queue-drawer { width: min(92vw, 32rem); }
+#queue-reciter { margin: .25rem 0 .85rem; }
+#queue-list { list-style: none; margin: 0; padding: 0 .2rem; }
+#queue-list li + li { border-top: 1px solid #f5ecd826; }
+#queue-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.12rem;
+  gap: 1rem;
+  padding: .26rem .55rem;
+  border-radius: .3rem;
+  text-align: left;
+}
+#queue-list strong { font-weight: 560; }
+#queue-list [lang="ar"] { font: 400 1.15rem/1.4 "Noto Naskh", serif; }
+#queue-list button:focus-visible { background: #f9e9d023; outline-offset: -.04rem; }
+body { scroll-padding-block-end: 5.3rem; }
+body.has-mini-player .room { padding-bottom: 4.4rem; }
+#mini-player {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  width: min(90vw, 22rem);
+  max-width: none;
+  gap: .4rem;
+  padding: .52rem .64rem;
+  border-radius: .9rem;
+  background: linear-gradient(145deg, #777773d4, #343537ed 47%, #444344ec);
+  box-shadow: inset 0 1px 1px #fff5df4d, 0 .62rem 1.4rem #0006;
+}
+#mini-player button {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  min-height: 1.7rem;
+  border-radius: 50%;
+}
+#mini-player button:focus-visible { outline: .1rem solid #fff3de; outline-offset: .06rem; }
+#mini-player button:disabled { opacity: .35; }
+#mini-player #mini-open {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: flex-start;
+  gap: .65rem;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  border-radius: .45rem;
+}
+.mini-cover {
+  flex: 0 0 2.25rem;
+  height: 2.25rem;
+  border-radius: .36rem;
+  background: var(--mini-cover) center / cover #262727;
+}
+.mini-text, #mini-title { min-width: 0; overflow: hidden; }
+.mini-text { display: grid; }
+#mini-arabic {
+  font: 700 1.14rem/1.15 "Aref Ruqaa", Amiri, serif;
+  justify-self: start;
+}
+#mini-player #mini-title {
+  font-size: .69rem;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#mini-close { background: #ffffff1c; }
+.ambient #mini-player { display: none; }
+.solid #mini-player { background: #303238; }
+html[data-preference-arabic-size="large"] .record-info .record-heading-ar { font-size: 3.2rem; }
+html[data-preference-arabic-size="extra-large"] .record-info .record-heading-ar { font-size: 3.5rem; }
+@media (max-width: 760px) {
+  .record-info .record-heading-ar { font-size: 1.85rem; }
+  html[data-preference-arabic-size="large"] .record-info .record-heading-ar { font-size: 2.08rem; }
+  html[data-preference-arabic-size="extra-large"] .record-info .record-heading-ar { font-size: 2.3rem; }
+  .record-transport { gap: .32rem; }
+  .record-info #track-title { font-size: 1.85rem; }
+  .record-atmosphere {
+    background: linear-gradient(0deg, #171819 26%, #18191a4d), var(--player-scene) center top / cover no-repeat, #171819;
+  }
+}
+
+.home-quick-actions { display: flex; gap: .45rem; }
+.home-quick-actions .quiet { min-height: 1.82rem; padding: .25rem .67rem; font-size: .74rem; }
+.recent-shelf { margin-top: 1.2rem; }
+.recent-shelf h2 { margin-bottom: .5rem; }
+.recent-tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem .75rem; }
+.recent-track {
+  display: grid;
+  gap: .2rem;
+  align-content: center;
+  padding: .4rem .58rem;
+  min-height: 2.7rem;
+  text-align: left;
+  border-bottom: 1px solid #faf1db35;
+  border-radius: .32rem;
+}
+.recent-track strong { font-size: .9rem; font-weight: 640; }
+.recent-track span { font-size: .74rem; color: #dbcfc3; }
+.recent-track:focus-visible { outline-offset: 0; }
+@media (max-width: 600px) {
+  .home-watch-title { flex-wrap: wrap; row-gap: .4rem; }
+  .recent-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

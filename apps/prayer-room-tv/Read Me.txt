@@ -1,10 +1,9 @@
 PRAYER ROOM TV
 Shafiq Family · Calgary, Alberta
 
-To preview on your Mac, open index.html in Chrome and press Full Screen in Settings.
-On the TV, open the Internet browser and enter http://MAC-LAN-IP:8765/ while the Mac is at that address. The Mac and TV need to be on the same Wi-Fi. The Mac needs to stay on
-while the page is served. If your TV has trouble with its browser, a Mac connected
-by HDMI provides the same dashboard.
+Open Prayer Room from Samsung’s Apps screen. The locally installed app runs on
+the TV itself. A network connection supplies fresh Calgary prayer times,
+recitations and broadcasts. On a Mac, open index.html to preview the design.
 
 Use the directional buttons and OK to navigate. Back closes Settings or the
 audio player. If your browser handles arrows itself, try its cursor mode.
@@ -20,29 +19,24 @@ You need to enable it again after reopening the page. TV browser autoplay,
 standby and power-saving behavior can prevent scheduled audio. This page does
 not wake the TV. Try the preview through your TV speakers before relying on it.
 
-The home Wi-Fi server is configured to start when you sign in on the Mac. Keep the Mac awake for TV browser access. See Install on Samsung TV.md for power-on options.
-
 The Makkah and Madinah tiles open the Saudi live channels inside Prayer Room.
 The broadcaster and YouTube links are available if a feed cannot play. Only
 one broadcast loads at a time. Adhkar and ruqyah also have YouTube viewing links.
 
-YouTube and Prime Video in the dock open their web destinations. Press the
-Samsung Home button for the installed Smart Hub apps. The themed icons belong
-to this dashboard.
-
-See Install on Samsung TV.md for the model-specific local app workflow.
-The Samsung source ZIP contains an unsigned Tizen web app. It is not a USB
-installer and needs a Samsung certificate and physical TV verification.
+Apps opens installed services when Samsung permits it and offers the service
+website otherwise. Edit apps to pin favorites, rearrange services or add a
+website shortcut. The TV app or browser handles each service’s sign-in.
 
 Home shows the next Calgary prayer and its countdown. After adhan, the
 countdown runs to the published iqamah and then moves to the next prayer.
 Select HBIC app beside the schedule for the Masjid Bilal app page.
 
-Choose Listen for recitations, adhkar and ruqyah. Sheikh Saud Al-Shuraim is the initial reciter. Open Reciters to choose an imam from Makkah or Madinah, or Ahmad Al Nufais. Each reciter has a separate listening position. Use the
-direction keys to browse the photographic covers. Play a surah to open
-Now Playing, with pause, 15-second skip and resume. Back returns to the shelf and keeps reciting. Use the control beside the clock to pause or reopen Now Playing. Samsung pauses apps when they are hidden by Smart Hub or another TV app.
+Choose Listen for recitations, adhkar and ruqyah. Open Reciters to select a
+voice or Browse surahs to search the selected recording edition by name or
+number. Now Playing provides a seek bar, repeat, a queue and a sleep timer.
+Back opens the mini-player and keeps the recitation playing across Prayer
+Room’s screens. Samsung pauses the application when it leaves the foreground.
 
-Home enters ambient mode after two idle minutes. Select Enter ambient mode
-in Settings for immediate access. The first remote press returns to navigation.
-Reduce transparency in Settings for stronger contrast. Device Reduce Motion
-settings suppress focus motion.
+Home shows a short rotating Arabic reminder alongside the Calgary analog
+clock. In Settings, choose an ambient delay, adjust Arabic text size, or
+reduce motion and transparency.

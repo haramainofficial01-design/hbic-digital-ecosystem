@@ -1,0 +1,32 @@
+Official service icons supplied to the Apple App Store by the named publishers.
+Original 512 × 512 artwork converted to WebP for display. Service marks are
+shown for identification and are owned by their respective providers.
+
+
+
+youtube.webp — Google
+https://apps.apple.com/ca/app/youtube/id544007664?uo=4
+
+primevideo.webp — AMZN Mobile LLC
+https://apps.apple.com/ca/app/amazon-prime-video/id545519333?uo=4
+
+netflix.webp — Netflix, Inc.
+https://apps.apple.com/ca/app/netflix/id363590051?uo=4
+
+appletv.webp — Apple
+https://apps.apple.com/ca/app/apple-tv/id1174078549?uo=4
+
+spotify.webp — Spotify
+https://apps.apple.com/ca/app/spotify-new-music-and-podcasts/id324684580?uo=4
+
+disneyplus.webp — Disney
+https://apps.apple.com/ca/app/disney/id1446075923?uo=4
+
+plex.webp — Plex Inc.
+https://apps.apple.com/ca/app/plex-discover-movies-shows/id383457673?uo=4
+
+twitch.webp — Twitch Interactive, Inc.
+https://apps.apple.com/ca/app/twitch-live-streaming/id460177396?uo=4
+
+youtubekids.webp — Google
+https://apps.apple.com/ca/app/youtube-kids/id936971630?uo=4

@@ -1,0 +1,231 @@
+#options.preferences {
+  width: min(88vw, 46rem);
+  max-height: 86vh;
+  padding: 1.5rem 1.72rem 1.16rem;
+  scrollbar-width: thin;
+  scrollbar-color: #cfc5ae6e transparent;
+}
+
+.preferences .drawer-heading {
+  margin-bottom: 1.05rem;
+}
+
+.preferences .drawer-heading h2 {
+  color: #fdf6e9;
+  font: 600 2.35rem / 1 Cormorant Garamond, Georgia, serif;
+  letter-spacing: -0.025em;
+}
+
+.preferences-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.65rem;
+}
+
+.preferences-column {
+  min-width: 0;
+}
+
+.preference-group + .preference-group {
+  margin-top: 1.32rem;
+}
+
+.preference-heading {
+  margin: 0 0 0.4rem;
+  color: #e9cc9e;
+  font-size: 0.79rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.preference-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.72rem;
+  min-height: 2.44rem;
+  padding: 0.37rem 0;
+  border-top: 1px solid #f7e9d119;
+}
+
+.preference-copy {
+  min-width: 0;
+}
+
+.preference-label,
+.preference-detail {
+  display: block;
+}
+
+.preference-label {
+  color: #f5eee3;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.preferences .preference-detail {
+  margin: 0.19rem 0 0;
+  color: #c7c6bc;
+  font-size: 0.71rem;
+  line-height: 1.34;
+}
+
+.preferences .quiet {
+  min-height: max(1.7rem, 44px);
+  border-radius: 2rem;
+  font-weight: 650;
+}
+
+.preferences .preference-control {
+  max-width: 10rem;
+  min-width: 3.1rem;
+  gap: 0.33rem;
+  margin: 0;
+  padding: 0.32rem 0.63rem;
+  color: #ebe0cc;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.preferences .preference-control[aria-pressed="true"] {
+  color: #201d17;
+}
+
+.preference-chevron {
+  width: 0.29rem;
+  height: 0.29rem;
+  flex: 0 0 auto;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.86;
+}
+
+.preferences #settings-reciter {
+  max-width: 12rem;
+  overflow-wrap: normal;
+}
+
+.preferences #settings-reciter .preference-chevron {
+  margin-left: 0.14rem;
+}
+
+.preferences-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.94rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid #f7e9d119;
+}
+
+/* Keep both languages readable while choosing which heading leads. */
+html[data-preference-language="english"] .prayer-title #next-ar {
+  order: 1;
+  color: #e5ccaa;
+}
+
+html[data-preference-language="english"] .artist-credit {
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-preference-language="english"] #stage-english {
+  order: -1;
+}
+
+html[data-preference-language="english"] #stage-arabic {
+  color: #e5ccaa;
+}
+
+html[data-preference-language="arabic"] #next-name,
+html[data-preference-language="arabic"] #stage-english,
+html[data-preference-language="arabic"] #track-title {
+  color: #e2d6c2;
+}
+
+html[data-preference-language="arabic"] :is(#stage-arabic, #record-arabic, #next-ar) {
+  color: #fff7e9;
+  text-shadow: 0 0.1em 0.5em #13100cbb;
+}
+
+html[data-preference-arabic-size="large"] {
+  --arabic-growth: 1.12;
+}
+
+html[data-preference-arabic-size="extra-large"] {
+  --arabic-growth: 1.23;
+}
+
+html[data-preference-arabic-size]:not([data-preference-arabic-size="standard"]) .prayer-title #next-ar {
+  font-size: calc(4.25rem * var(--arabic-growth));
+}
+
+html[data-preference-arabic-size]:not([data-preference-arabic-size="standard"]) .ambient .prayer-title #next-ar {
+  font-size: calc(6.4rem * var(--arabic-growth));
+}
+
+html[data-preference-arabic-size]:not([data-preference-arabic-size="standard"]) #stage-arabic {
+  font-size: calc(3.38rem * var(--arabic-growth));
+  line-height: 1.24;
+}
+
+html[data-preference-arabic-size]:not([data-preference-arabic-size="standard"]) #record-arabic {
+  font-size: calc(3.18rem * var(--arabic-growth));
+}
+
+html[data-preference-arabic-size]:not([data-preference-arabic-size="standard"]) #library .tile .arabic {
+  font-size: calc(1.82rem * var(--arabic-growth));
+  line-height: 1.38;
+}
+
+html[data-preference-motion="reduced"] *,
+html[data-preference-motion="reduced"] *::before,
+html[data-preference-motion="reduced"] *::after {
+  scroll-behavior: auto !important;
+  transition-duration: 0.001ms !important;
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+@media (max-width: 950px) {
+  .preferences-layout {
+    gap: 1.1rem;
+  }
+}
+
+@media (max-width: 760px) {
+  #options.preferences {
+    padding: 1rem 1.06rem;
+  }
+
+  .preferences-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .preferences #settings-reciter {
+    max-width: 10rem;
+  }
+
+  html[data-preference-arabic-size]:not([data-preference-arabic-size="standard"]) .prayer-title #next-ar {
+    font-size: calc(3.12rem * var(--arabic-growth));
+  }
+
+  html[data-preference-arabic-size]:not([data-preference-arabic-size="standard"]) .ambient .prayer-title #next-ar {
+    font-size: calc(3.5rem * var(--arabic-growth));
+  }
+
+  html[data-preference-arabic-size]:not([data-preference-arabic-size="standard"]) #stage-arabic {
+    font-size: calc(2.3rem * var(--arabic-growth));
+  }
+
+  html[data-preference-arabic-size]:not([data-preference-arabic-size="standard"]) #record-arabic {
+    font-size: calc(2rem * var(--arabic-growth));
+  }
+
+  html[data-preference-arabic-size]:not([data-preference-arabic-size="standard"]) #library .tile .arabic {
+    font-size: calc(1.45rem * var(--arabic-growth));
+  }
+}

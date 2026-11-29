@@ -1,104 +1,130 @@
-.reciter-picker {
-  width: min(87vw, 51rem);
-  max-height: calc(100dvh - 2rem);
-  padding: 1.25rem 1.5rem;
+.drawer.reciter-picker {
+  width: min(85vw, 49rem);
+  max-height: calc(100vh - 3rem);
+  max-height: calc(100dvh - 3rem);
+  padding: 1.5rem 1.6rem 1.3rem;
   overflow-y: auto;
+  --optic-base: #1b2028f5;
+  --optic-light: radial-gradient(ellipse 75% 90% at 18% 0%, #a4b7cb27, transparent 82%);
 }
 .reciter-picker h2 {
-  font: 600 2.35rem/1 "Cormorant Garamond", Georgia, serif;
+  font: 600 2.4rem/1 "Cormorant Garamond", Georgia, serif;
 }
 .reciter-groups {
-  display: flex;
-  width: fit-content;
-  gap: .18rem;
-  background: #0c12199c;
-  border-radius: 2.5rem;
-  border: 1px solid #e9e4da31;
-  padding: .18rem;
-  margin: .82rem 0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: min(100%, 14.2rem);
+  margin: 1.08rem 0 .94rem;
+  padding: .13rem;
+  border-radius: 2rem;
+  background: linear-gradient(154deg, #c9d6dd13, #11151c71);
+  box-shadow: inset 0 1px #e8eced32, inset 0 -1px #201f22ad;
 }
 .reciter-groups button {
-  min-height: 1.95rem;
-  padding: .27rem .84rem;
-  border-radius: 2.5rem;
-  color: var(--ink);
-  font-size: .9rem;
+  position: relative;
+  min-height: 2.02rem;
+  padding: .32rem .62rem;
+  border-radius: 2rem;
+  color: #eeeae5;
+  font-size: .87rem;
+  font-weight: 620;
 }
 .reciter-groups button[aria-pressed="true"] {
-  color: #1a1713;
-  background: linear-gradient(160deg, #fff9ec, #e2d6bd);
+  color: #fff8ec;
+  background: linear-gradient(150deg, #ebe8dc44, #a8a9ae26);
+  box-shadow: inset 0 1px #e9e6d87d, inset 0 -1px #e4dbd13a;
+}
+@supports selector(:has([aria-pressed="true"])) {
+  .reciter-groups::before {
+    position: absolute;
+    content: "";
+    inset: .13rem auto .13rem .13rem;
+    z-index: -1;
+    width: calc((100% - .26rem) / 3);
+    border-radius: 2rem;
+    background: linear-gradient(150deg, #ebe8dc44, #a8a9ae26);
+    box-shadow: inset 0 1px #e9e6d87d, inset 0 -1px #e4dbd13a;
+    transform: translateX(var(--group-slide, 0%));
+  }
+  .reciter-groups:has([data-reciter-group="madinah"][aria-pressed="true"]) { --group-slide: 100%; }
+  .reciter-groups:has([data-reciter-group="other"][aria-pressed="true"]) { --group-slide: 200%; }
+  .reciter-groups button[aria-pressed="true"] { background: none; box-shadow: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .reciter-groups::before { transition: transform .24s cubic-bezier(.18,.72,.26,1); }
+  }
 }
 .reciter-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: .38rem .65rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .32rem .76rem;
 }
 .reciter-choice {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  align-items: center;
-  gap: .38rem;
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .83fr);
+  align-items: center;
+  gap: .48rem;
   width: 100%;
-  min-height: 2.85rem;
-  padding: .34rem .72rem;
-  text-align: left;
+  min-height: 3.43rem;
+  padding: .35rem 1.43rem .35rem .52rem;
+  border-radius: .66rem;
+  color: #fff8ee;
   line-height: 1.17;
-  color: var(--ink);
-  border-radius: .62rem;
-  box-shadow: inset 0 -1px #fff5d921;
+  text-align: left;
+  box-shadow: inset 0 -1px #f0e6da19;
 }
 .reciter-choice[aria-pressed="true"] {
-  background: linear-gradient(145deg, #c8a76d42, #e0cca627 48%, #ffffff06);
-  box-shadow: inset 0 1px #f3d7a251, inset 0 -1px #f3d7a229;
+  background: #ddc8a31c;
+  box-shadow: inset 0 1px #f8ddb440, inset 0 -1px #f8ddb41c;
 }
-.reciter-choice strong { font-size: .88rem; font-weight: 650; }
+.reciter-choice[aria-pressed="true"]::after {
+  position: absolute;
+  content: "";
+  top: 50%;
+  right: .54rem;
+  width: .55rem;
+  height: .28rem;
+  border: solid #f6d8a5;
+  border-width: 0 0 .08rem .08rem;
+  transform: translateY(-62%) rotate(-47deg);
+}
+.reciter-choice strong { font-size: .93rem; font-weight: 650; overflow-wrap: anywhere; }
 .reciter-choice span {
-  font: 400 1.1rem/1.15 Amiri, serif;
-  color: #f7e6c8;
   justify-self: end;
+  color: #f6e8d5;
+  font: 400 1.17rem/1.18 Amiri, serif;
   text-align: right;
+}
+.reciter-choice.has-portrait {
+  grid-template-columns: 2.31rem minmax(0, 1fr) minmax(0, .83fr);
+}
+.reciter-avatar {
+  width: 2.31rem;
+  height: 2.31rem;
+  border-radius: .55rem;
+  object-fit: cover;
+  object-position: 50% 30%;
+  background: #22242a;
 }
 .reciter-pages {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: .54rem;
-  margin-top: .65rem;
+  gap: .5rem;
+  margin-top: .83rem;
 }
-.reciter-pages button { min-width: 1.7rem; min-height: 1.7rem; padding: 0; font-size: 1.23rem; }
-.reciter-pages button:disabled { opacity: .32; }
-#reciter-page { color: #ded6c9; font-size: .71rem; font-variant-numeric: tabular-nums; }
-#apps-launch-note:empty, #stage-detail:empty, .record-secondary:has(#track-status:empty) { display: none; }
+.reciter-pages button { min-width: 1.96rem; min-height: 1.96rem; padding: 0; font-size: 1.3rem; }
+.reciter-pages button:disabled { opacity: .36; }
+#reciter-page { color: #dcd4c9; font-size: .8rem; font-variant-numeric: tabular-nums; }
+#apps-launch-note:empty,
+#stage-detail:empty,
+.record-secondary:has(#track-status:empty) { display: none; }
 
-@media (max-width: 700px) {
-  .reciter-picker { width: 92vw; padding: 1rem; }
+@media (max-width: 760px) {
+  .drawer.reciter-picker { width: 92vw; padding: 1.05rem; }
   .reciter-grid { grid-template-columns: 1fr; }
-  .reciter-picker h2 { font-size: 1.85rem; }
-}
-
-/* Keep the face framed against the Haram panorama and the name on its own dark field. */
-.artist-portrait {
-  position: absolute;
-  pointer-events: none;
-  top: -.15rem;
-  right: 9.8%;
-  bottom: -.38rem;
-  width: 12rem;
-  background: var(--imam-portrait) center 28% / cover no-repeat;
-  -webkit-mask-image: radial-gradient(ellipse 49% 56% at 50% 41%, #000 48%, #000d 64%, transparent 100%);
-  mask-image: radial-gradient(ellipse 49% 56% at 50% 41%, #000 48%, #000d 64%, transparent 100%);
-}
-.reciter-choice.has-portrait { grid-template-columns: 1.65rem 1.16fr 1fr; }
-.reciter-avatar {
-  width: 1.65rem;
-  height: 1.65rem;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: 50% 35%;
-  background: #262323;
-}
-@media (max-width: 700px) {
-  .artist-portrait { top: 1rem; right: 0; bottom: 0; width: 43%; }
-  .artist-credit { max-width: 72%; }
+  .reciter-picker h2 { font-size: 1.95rem; }
 }

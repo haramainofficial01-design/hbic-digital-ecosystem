@@ -26,8 +26,9 @@
   }
   function reset() {
     clearTimeout(timer);
-    if (!body.classList.contains("ambient") && eligible())
-      timer = setTimeout(enter, 120000);
+    var delay = window.PrayerRoomPreferences.get("ambientDelay");
+    if (delay && !body.classList.contains("ambient") && eligible())
+      timer = setTimeout(enter, delay * 1000);
   }
   function wake() {
     body.classList.remove("ambient");
@@ -104,6 +105,9 @@
     attributeFilter: ["hidden"],
   });
   document.addEventListener("visibilitychange", reset);
+  document.addEventListener("prayer-room-preferences", function (event) {
+    if (event.detail.key === "ambientDelay") reset();
+  });
   [get("recitation"), get("adhan")].forEach(function (player) {
     ["playing", "pause", "ended"].forEach(function (event) {
       player.addEventListener(event, reset);
