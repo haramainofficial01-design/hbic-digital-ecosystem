@@ -124,14 +124,6 @@ html.samsung-tv :is(.channel,.tile,.app-link,.remembrance):focus-visible {
   html.samsung-tv :is(.channel,.tile,.remembrance,.app-link):focus-visible {
     transform: translateY(-2px);
   }
-  /* Only move the lens and its top reflection. They can reverse partway
-     through a remote repeat, without starting another animation timeline. */
-  html.samsung-tv .tabs.glass::before {
-    transition: transform 245ms cubic-bezier(.22,.75,.25,1);
-  }
-  html.samsung-tv .tabs.glass::after {
-    transition: transform 290ms cubic-bezier(.22,.75,.25,1);
-  }
   html.samsung-tv :is(.play-mark, .icon-button.glass, .primary-transport)::after {
     transform: translateX(-12%);
     transition: transform 230ms ease-out, opacity 210ms ease-out;

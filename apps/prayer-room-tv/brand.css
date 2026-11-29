@@ -12,11 +12,11 @@
   display: grid;
   justify-items: center;
   gap: .38rem;
-  width: min(14rem, 74vw);
+  width: min(16rem, 82vw);
   padding: 1rem;
 }
-.startup-symbol { width: 5.1rem; height: 5.1rem; }
-.startup-wordmark { width: 9.5rem; height: auto; }
+.startup-symbol { width: 5.8rem; height: 5.8rem; }
+.startup-wordmark { width: 11.25rem; height: auto; }
 .startup-arabic {
   font: 400 1.47rem/1.24 "Noto Naskh", serif;
   color: #d8c5a5;
@@ -116,4 +116,97 @@
 }
 @media (min-width: 2400px) {
   html:not(.samsung-tv) .channel.makkah::before { background-image: url("art/kaaba-live.webp"); }
+}
+
+/* Use the same selection track in the browser and on the TV. Keeping focus
+   on the button itself keeps it independent of the selected page. */
+.room .top .tabs.glass {
+  --nav-inset: .18rem;
+  --nav-selection: 0%;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  width: max-content;
+  padding: var(--nav-inset);
+  border: 1px solid #f4f7fa25;
+  background: linear-gradient(175deg, #c3c6cc22, #16191b20 65%), #151619d1;
+  box-shadow: inset 0 1px #f9f8f222, 0 .18rem .62rem #07080c36;
+}
+html:not(.samsung-tv):not(.solid) .room .top .tabs.glass {
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+}
+.room .top .tabs.glass::before, .room .top .tabs.glass::after { display: none; }
+body[data-view="listen"] .room .tabs.glass { --nav-selection: 100%; }
+body[data-view="apps"] .room .tabs.glass { --nav-selection: 200%; }
+.room .top .nav-lens {
+  position: absolute;
+  inset: var(--nav-inset) auto var(--nav-inset) var(--nav-inset);
+  width: calc((100% - 2 * var(--nav-inset)) / 3);
+  border-radius: 99px;
+  background: linear-gradient(165deg, #f7f7f44d, #c9d0d233 63%, #c3c9d72d);
+  box-shadow: inset 0 1px #fffdfb71, inset 0 -1px #f3f3fa31, 0 .1rem .22rem #080a103e;
+  transform: translateX(var(--nav-selection));
+  pointer-events: none;
+}
+.room .top .tabs.glass button {
+  justify-content: center;
+  gap: .34rem;
+  min-height: 1.78rem;
+  min-width: 3.25rem;
+  padding: .25rem .64rem;
+  border-radius: 99px;
+  color: #f6f5f2;
+  box-shadow: none;
+  background: none;
+  font-size: .85rem;
+}
+.room .top .tabs.glass button .icon { flex: none; width: .92rem; height: .92rem; }
+.room .top .tabs.glass button[aria-current] { font-weight: 720; }
+.room .top .tabs.glass button[aria-current]::after { display: none; }
+.room .top .tabs.glass button:focus-visible {
+  outline: max(2px, .086rem) solid #fff4dc;
+  outline-offset: -.065rem;
+}
+html.solid .room .top .tabs.glass { background: #202329; }
+html.solid .room .top .nav-lens { background: #464c56; }
+@media (prefers-reduced-transparency: reduce) {
+  .room .top .tabs.glass { background: #202329; backdrop-filter: none !important; }
+  .room .top .nav-lens { background: #464c56; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room .top .nav-lens { transition: transform .26s cubic-bezier(.22,.72,.28,1); }
+  .room .tabs button, .record-transport button { transition: scale .16s ease-out; }
+  .room .tabs button:active, .record-transport button:active { scale: .96; }
+}
+
+.brand .household-detail span { color: #f5efe6; font-size: .72rem; }
+.brand .brand-lockup { width: 3.05rem; }
+.brand #household-name, .brand .household-detail { text-shadow: 0 1px 7px #080912b5; }
+#clock-date, #hijri-date { font-variant-numeric: tabular-nums; }
+.home .prayer-strip > li { min-width: 0; }
+.home .prayer-strip :is(.prayer-name, strong, small) { overflow-wrap: normal; }
+#view-listen .artist-credit { text-shadow: 0 .08em .44em #0a0c0ea8; }
+#view-listen .library-caption .surah-number, .mini-text #mini-title { color: #efede5; }
+#mini-player #mini-arabic { line-height: 1.28; color: #fff5e4; }
+#mini-player button:not(:disabled):focus-visible {
+  outline: max(2px, .09rem) solid #fff4dc;
+  outline-offset: .05rem;
+}
+@media (max-width: 760px) {
+  .room .top .tabs.glass { max-width: 100%; }
+  .room .top .tabs.glass button { min-width: 0; padding-inline: .52rem; font-size: .88rem; }
+  .brand .brand-lockup { width: 2.7rem; }
+  .brand .household-detail span { font-size: .77rem; }
+}
+
+/* Keep background labels out of the Settings text on the TV's blur-free path. */
+html.samsung-tv:not(.solid) .room :is(.reciter-picker, .surah-library, .queue-drawer, #options) {
+  background: linear-gradient(143deg, #404246f5, #25272bf8 47%, #191b20fa);
+}
+@media (min-width: 1000px) and (min-height: 720px) {
+  body.has-mini-player:not(.ambient) .home .hero { height: 35vh; }
+  body.has-mini-player:not(.ambient) .home .channel { height: 18vh; }
 }
