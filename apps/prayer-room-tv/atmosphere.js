@@ -123,21 +123,4 @@
     });
   });
   reset();
-  // Change the reflection point only when focus moves. The room is static at rest.
-  var lastCenter;
-  document.addEventListener("focusin", function (event) {
-    var control = event.target.closest(
-      ".channel,.tile,.remembrance,.app-link,.tabs button,.quiet",
-    );
-    if (!control) return;
-    var box = control.getBoundingClientRect();
-    var center = box.left + box.width / 2;
-    var direction = lastCenter == null ? 0 : Math.sign(center - lastCenter);
-    control.style.setProperty(
-      "--optic-x",
-      direction < 0 ? "78%" : direction > 0 ? "22%" : "48%",
-    );
-    control.style.setProperty("--focus-tilt", direction * -0.85 + "deg");
-    lastCenter = center;
-  });
 })();

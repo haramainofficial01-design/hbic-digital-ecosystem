@@ -357,8 +357,6 @@ body[data-view="listen"] .scenery { visibility: hidden; }
 .record-info #track-status { color:#dfd9d1; margin:0; font-size:.83rem; min-height:1.4em; }
 @media(prefers-reduced-motion:no-preference) {
   .artist-scene i { transition:opacity .27s ease-out; }
-  .full-record:not([hidden]) .record-main { animation:record-in .28s cubic-bezier(.22,.7,.23,1) both; }
-  @keyframes record-in { from{opacity:.82; transform:translateY(.25rem)} to{opacity:1; transform:none} }
 }
 @media(max-width:760px) {
   .artist-stage { height: 13rem; min-height: 0; }

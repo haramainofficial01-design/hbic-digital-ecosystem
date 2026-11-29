@@ -3,13 +3,18 @@
 ## Open BaytOS at home
 
 BaytOS is installed locally on the family’s Samsung TV. To open it manually,
-press **Home → Apps → BaytOS**. If the TV offers **Add to Home**, move BaytOS
-to the beginning of the app row.
+press **Home → Apps → BaytOS**. For faster access, go to **Apps → App
+Settings → BaytOS → Add to Home** if offered, then move the tile to the first
+position. Inside BaytOS, a short **Back** press from Listen or Apps returns
+to BaytOS Home.
 
-The SmartThings routine **Open BaytOS when the Samsung TV turns on** opens
-the installed app after the TV connects. Leave the TV and SmartThings linked
-to the same home. The Mac can be off. The Samsung remote’s Home button opens
-Smart Hub.
+The SmartThings routine **Open BaytOS when the Samsung TV turns on** sends
+a single launch command two seconds after SmartThings detects power-on.
+The TV still needs time to boot and join the network, and the Mac can be off.
+If this Samsung shows **Autorun Last App** under **Settings → All Settings →
+Advanced Features → Start Screen Option**, try it with BaytOS open before
+switching off. This feature depends on the app and TV. The physical **Home**
+button opens Samsung Smart Hub.
 
 ## Mac browser preview
 

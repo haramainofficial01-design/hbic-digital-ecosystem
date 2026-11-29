@@ -511,33 +511,6 @@ body {
     background-color: #526066;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .channel,
-  .tile,
-  .app-link,
-  .quiet,
-  .icon-button {
-    transition: transform 0.18s ease-out;
-  }
-  .channel:focus-visible,
-  .tile:focus-visible,
-  .app-link:focus-visible {
-    transform: translateY(-0.1rem) scale(1.012);
-  }
-  .screen:not([hidden]) {
-    animation: arrive 0.25s ease-out;
-  }
-  @keyframes arrive {
-    from {
-      opacity: 0.78;
-      transform: translateY(0.18rem);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-}
 body:not([data-view="home"]) .scenery {
   height: 100vh;
 }

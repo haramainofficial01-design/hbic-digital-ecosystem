@@ -43,88 +43,86 @@ body[data-view="apps"] {
   aspect-ratio: 2.46;
   border: 0;
   border-radius: var(--app-radius);
-  background:
-    radial-gradient(ellipse at 19% -24%, #e2d7c820, transparent 76%),
-    linear-gradient(145deg, #ffffff07, #090d1775),
-    var(--tile-color, #30363e);
-  box-shadow: inset 0 1px #fff5da3d, 0 .2rem .68rem #10111652;
+  background: linear-gradient(155deg, #2b2d32, #222429 84%);
+  box-shadow: inset 0 1px #fff8ec20, 0 .27rem .65rem #08090d52;
 }
 #view-apps .app-art::after {
-  opacity: .13;
-  background-size: auto 129%;
-  background-position: right -18% center;
+  z-index: 1;
+  background: radial-gradient(ellipse at 50% -55%, #f0eeea55, transparent 83%);
+  opacity: 0;
+  pointer-events: none;
 }
 #view-apps .app-mark {
   display: block;
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: .89rem;
-  box-shadow: 0 .3rem .67rem #08090b5e;
-}
-#view-apps .app-dock-more .app-mark {
-  width: 3.05rem;
-  height: 3.05rem;
-  border-radius: .64rem;
+  width: clamp(2.65rem, 5vw, 3.6rem);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 19%;
 }
 .app-caption {
-  padding: 0 .06rem;
+  padding: .03rem .04rem 0;
   width: 100%;
 }
 .app-caption strong {
   margin: 0;
-  font-size: 1.02rem;
-  font-weight: 650;
+  font-size: 1.01rem;
+  font-weight: 630;
+  color: #f8f4ee;
 }
 #view-apps .app-shortcut {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: .55rem;
-  min-height: 7.9vh;
-  padding: .38rem .6rem;
-  background: linear-gradient(128deg, #b9b9aa28, #999caa13 67%);
-  box-shadow: inset 0 1px #fff2dc32;
+  gap: .59rem;
+  min-height: 7.6vh;
+  padding: .39rem .64rem;
+  background: linear-gradient(150deg, #2a2c30, #222429);
+  box-shadow: inset 0 1px #fff5e222;
   text-align: left;
 }
 .app-shortcut .icon {
-  width: 1.7rem;
-  height: 1.7rem;
-  color: #f2d9aa;
+  width: 1.61rem;
+  height: 1.61rem;
+  color: #e3cfaf;
 }
 .app-shortcut strong {
   margin: 0;
-  font-size: .98rem;
-  font-weight: 640;
+  font-size: .96rem;
+  font-weight: 630;
+  overflow-wrap: anywhere;
 }
+#view-apps .app-link:focus-visible { outline-offset: .15rem; }
 #view-apps .app-link:not(.app-shortcut):focus-visible { outline: none; }
 #view-apps .app-link:focus-visible .app-art {
-  outline: .14rem solid #fff1d6;
-  outline-offset: .12rem;
+  outline: max(2px,.1rem) solid #fff1d6;
+  outline-offset: .14rem;
 }
+#view-apps .app-link:focus-visible .app-art::after { opacity: 1; }
+#view-apps .app-shortcut:focus-visible { background: #303136; }
+#view-apps .app-edit-control:focus-visible,
+#view-apps #edit-apps:focus-visible { outline-color: #fff1d6; }
+
 #view-apps .apps-note {
   color: #ede5d9;
   margin-top: .76rem;
   font-size: .86rem;
 }
-.youtube { --tile-color: #3e3036; }
-.primevideo { --tile-color: #213340; }
-.netflix { --tile-color: #35282e; }
-.appletv { --tile-color: #37373f; }
-.spotify { --tile-color: #273833; }
-.disneyplus { --tile-color: #28363b; }
-.plex { --tile-color: #3d352e; }
-.twitch { --tile-color: #373346; }
-.youtubekids { --tile-color: #402f38; }
-
 @media (prefers-reduced-motion: no-preference) {
-  #view-apps .app-link {
+  html:not([data-preference-motion="reduced"]) #view-apps .app-link {
     transition: transform .22s cubic-bezier(.22,.72,.26,1);
   }
-  #view-apps .app-link:focus-visible {
-    transform: translateY(-.11rem);
+  html:not([data-preference-motion="reduced"]) #view-apps .app-art::after {
+    transition: opacity .18s ease-out;
+  }
+  html:not([data-preference-motion="reduced"]) #view-apps .app-link:focus-visible {
+    transform: translateY(-2px);
+  }
+  html:not([data-preference-motion="reduced"]) #view-apps .app-link:active {
+    transform: translateY(0);
   }
 }
+html[data-preference-motion="reduced"] #view-apps .app-link:focus-visible { transform: none; }
 @media (max-width: 760px) {
   #view-apps { --dock-gap: .65rem; padding-top: 1.38rem; }
   #view-apps .collection-title h1 { font-size: 2.1rem; }
@@ -219,17 +217,3 @@ body[data-view="apps"] {
   .app-order, .custom-app-fields { grid-template-columns: 1fr; }
   .custom-app-fields .quiet { justify-self: start; }
 }
-
-/* Service art supplies the color. The landscape surface stays quiet. */
-#view-apps .app-art {
-  background: var(--tile-color, #30363a);
-  background: color-mix(in srgb, var(--tile-color, #314346) 46%, #1a1c1f);
-  box-shadow: inset 0 1px #fffae421, 0 .24rem .62rem #0b0b0d70;
-}
-#view-apps .app-art::after { display: none; }
-#view-apps .app-mark { box-shadow: none; }
-@media (prefers-reduced-motion: no-preference) {
-  #view-apps .app-link:focus-visible { transform: translateY(-.08rem) scale(1.035); }
-}
-html[data-preference-motion="reduced"] #view-apps .app-link:focus-visible { transform: none; }
-#view-apps .app-link:focus-visible { outline-offset: .16rem; }

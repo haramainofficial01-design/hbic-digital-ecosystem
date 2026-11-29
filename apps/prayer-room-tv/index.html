@@ -33,31 +33,32 @@
       }
     </script>
     <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
-    <meta name="baytos-version" content="1.6.3" />
+    <meta name="baytos-version" content="1.6.4" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#101113" />
     <meta name="color-scheme" content="dark" />
     <title>BaytOS · Shafiq Family</title>
-    <link rel="stylesheet" href="room.css?v=18" />
-    <link rel="stylesheet" href="listen.css?v=18" />
-    <link rel="stylesheet" href="atmosphere.css?v=18" />
-    <link rel="stylesheet" href="family.css?v=18" />
-    <link rel="stylesheet" href="optics.css?v=18" />
-    <link rel="stylesheet" href="apps.css?v=18" />
-    <link rel="stylesheet" href="reciters.css?v=18" />
-    <link rel="stylesheet" href="surah-library.css?v=18" />
-    <link rel="stylesheet" href="preferences.css?v=18" />
-    <link rel="stylesheet" href="player.css?v=18" />
-    <link rel="stylesheet" href="brand.css?v=18" />
-    <script defer src="boot.js?v=18"></script>
-    <script defer src="reciters.js?v=18"></script>
-    <script defer src="surah-data.js?v=18"></script>
-    <script defer src="surah-library.js?v=18"></script>
-    <script defer src="preferences.js?v=18"></script>
-    <script defer src="room.js?v=18"></script>
-    <script defer src="apps.js?v=18"></script>
-    <script defer src="listen.js?v=18"></script>
-    <script defer src="atmosphere.js?v=18"></script>
+    <link rel="stylesheet" href="room.css?v=19" />
+    <link rel="stylesheet" href="listen.css?v=19" />
+    <link rel="stylesheet" href="atmosphere.css?v=19" />
+    <link rel="stylesheet" href="family.css?v=19" />
+    <link rel="stylesheet" href="optics.css?v=19" />
+    <link rel="stylesheet" href="apps.css?v=19" />
+    <link rel="stylesheet" href="reciters.css?v=19" />
+    <link rel="stylesheet" href="surah-library.css?v=19" />
+    <link rel="stylesheet" href="preferences.css?v=19" />
+    <link rel="stylesheet" href="player.css?v=19" />
+    <link rel="stylesheet" href="brand.css?v=19" />
+    <link rel="stylesheet" href="motion.css?v=19" />
+    <script defer src="boot.js?v=19"></script>
+    <script defer src="reciters.js?v=19"></script>
+    <script defer src="surah-data.js?v=19"></script>
+    <script defer src="surah-library.js?v=19"></script>
+    <script defer src="preferences.js?v=19"></script>
+    <script defer src="room.js?v=19"></script>
+    <script defer src="apps.js?v=19"></script>
+    <script defer src="listen.js?v=19"></script>
+    <script defer src="atmosphere.js?v=19"></script>
   </head>
   <body data-view="home">
     <section id="startup" class="baytos-startup" aria-label="BaytOS startup" hidden>
@@ -363,7 +364,10 @@
                   ><span class="channel-ar" lang="ar" dir="rtl"
                     >الشيخ سعود الشريم</span
                   ></span
-                ><span class="play-mark" aria-hidden="true">›</span></span
+                ><span class="play-mark" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+                </span></span
               >
             </button>
           </div>
@@ -384,7 +388,11 @@
             <p lang="ar" dir="rtl" id="stage-arabic">الشيخ سعود الشريم</p>
             <h1 id="stage-english">Sheikh Saud Al-Shuraim</h1>
             <div class="artist-actions">
-              <button id="hero-play" class="quiet" type="button">Play</button>
+              <button id="hero-play" class="quiet" type="button">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.7a.9.9 0 0 0-1.4.75v11.1a.9.9 0 0 0 1.4.75l9-5.55a.9.9 0 0 0 0-1.5Z"/>
+                </svg><span id="hero-play-label">Play</span>
+              </button>
               <button id="favorite-reciter" class="quiet" type="button" aria-label="Favorite reciter" aria-pressed="false">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9Z"/></svg>
               </button>

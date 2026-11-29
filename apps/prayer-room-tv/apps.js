@@ -299,7 +299,17 @@
   renderDock();
   renderShortcuts();
   renderRecent();
-  document.getElementById("nav-apps").addEventListener("click", refreshApps);
+  var appsTab = document.getElementById("nav-apps");
+  function prepareArtwork() {
+    defaultKeys.forEach(function (key) {
+      tiles[key].querySelector(".app-mark").loading = "eager";
+    });
+    appsTab.removeEventListener("focus", prepareArtwork);
+    appsTab.removeEventListener("pointerenter", prepareArtwork);
+  }
+  appsTab.addEventListener("focus", prepareArtwork);
+  appsTab.addEventListener("pointerenter", prepareArtwork);
+  appsTab.addEventListener("click", refreshApps);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && document.body.dataset.view === "apps") refreshApps();
   });

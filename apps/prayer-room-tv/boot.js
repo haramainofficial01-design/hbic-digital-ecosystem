@@ -18,7 +18,7 @@
       var finish = function () { startup.hidden = true; };
       startup.addEventListener("transitionend", finish, { once: true });
       // Reduced motion and interrupted transitions do not emit transitionend.
-      window.setTimeout(finish, 240);
+      window.setTimeout(finish, 180);
       return;
     }
 

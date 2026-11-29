@@ -23,7 +23,7 @@
 .startup-error p { margin-bottom: .48rem; }
 .baytos-startup.is-ready { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .baytos-startup { transition: opacity .21s ease-out; }
+  .baytos-startup { transition: opacity .15s ease-out; }
   .is-starting .startup-symbol { animation: baytos-lockup-in .24s ease-out both; }
   .is-starting .startup-wordmark, .is-starting .startup-arabic { animation: baytos-lockup-in .26s .04s ease-out both; }
   .is-starting .startup-loading::after { animation: baytos-progress 1s ease-in-out infinite alternate; }
@@ -91,15 +91,6 @@
   background: #fff5e3;
 }
 .watch-live #watch-status { margin-top: .35rem; }
-@media (prefers-reduced-motion: no-preference) {
-  .watch-live:not([hidden]) .drawer-heading,
-  .watch-live:not([hidden]) .controls { animation: baytos-lockup-in .2s ease-out both; }
-  #mini-player:not([hidden]) { animation: baytos-mini-in .22s cubic-bezier(.22,.75,.25,1) both; }
-  @keyframes baytos-mini-in {
-    from { opacity: .2; transform: translate(-50%, .35rem); }
-    to { opacity: 1; transform: translateX(-50%); }
-  }
-}
 
 .channel.makkah::before {
   background-image: url("art/kaaba-live-hd.webp");
@@ -167,12 +158,6 @@ html.solid .room .top .nav-lens { background: #464c56; }
   .room .top .tabs.glass { background: #202329; backdrop-filter: none !important; }
   .room .top .nav-lens { background: #464c56; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .room .top .nav-lens { transition: transform .26s cubic-bezier(.22,.72,.28,1); }
-  .room .tabs button, .record-transport button { transition: scale .16s ease-out; }
-  .room .tabs button:active, .record-transport button:active { scale: .96; }
-}
-
 .brand .household-detail span { color: #f5efe6; font-size: .72rem; }
 .brand .brand-lockup { width: 3.05rem; }
 .brand #household-name, .brand .household-detail { text-shadow: 0 1px 7px #080912b5; }

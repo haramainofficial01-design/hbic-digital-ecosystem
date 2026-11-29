@@ -83,6 +83,10 @@
   var activeView = "home";
   var lastViewFocus = {};
   function setView(view) {
+    if (view !== activeView) {
+      document.body.dataset.routeMotion = sections.indexOf(view) > sections.indexOf(activeView)
+        ? "forward" : "back";
+    }
     activeView = view;
     document.body.dataset.view = view;
     sections.forEach(function (section) {
@@ -902,7 +906,7 @@
     first = first || window.prayerRoomSurahsFor(artist.id)[0];
     var heroPlay = byId("hero-play");
     heroPlay.disabled = !first;
-    heroPlay.textContent = item ? "Continue listening" : "Play";
+    write("hero-play-label", item ? "Continue listening" : "Play");
     heroPlay.onclick = item || first ? function () { chooseTrack(item || first, this); } : null;
   }
   function rememberTrack() {
