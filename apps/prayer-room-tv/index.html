@@ -12,18 +12,18 @@
     <link rel="icon" href="family-crescent.svg" type="image/svg+xml" />
     <meta name="color-scheme" content="dark" />
     <title>Prayer Room · Shafiq Family</title>
-    <link rel="stylesheet" href="room.css?v=10" />
-    <link rel="stylesheet" href="listen.css?v=10" />
-    <link rel="stylesheet" href="atmosphere.css?v=10" />
-    <link rel="stylesheet" href="family.css?v=10" />
-    <link rel="stylesheet" href="optics.css?v=10" />
-    <link rel="stylesheet" href="apps.css?v=10" />
-    <link rel="stylesheet" href="reciters.css?v=10" />
-    <script defer src="reciters.js?v=10"></script>
-    <script defer src="room.js?v=10"></script>
-    <script defer src="apps.js?v=10"></script>
-    <script defer src="listen.js?v=10"></script>
-    <script defer src="atmosphere.js?v=10"></script>
+    <link rel="stylesheet" href="room.css?v=11" />
+    <link rel="stylesheet" href="listen.css?v=11" />
+    <link rel="stylesheet" href="atmosphere.css?v=11" />
+    <link rel="stylesheet" href="family.css?v=11" />
+    <link rel="stylesheet" href="optics.css?v=11" />
+    <link rel="stylesheet" href="apps.css?v=11" />
+    <link rel="stylesheet" href="reciters.css?v=11" />
+    <script defer src="reciters.js?v=11"></script>
+    <script defer src="room.js?v=11"></script>
+    <script defer src="apps.js?v=11"></script>
+    <script defer src="listen.js?v=11"></script>
+    <script defer src="atmosphere.js?v=11"></script>
   </head>
   <body data-view="home">
     <div class="scenery" aria-hidden="true">
@@ -93,6 +93,16 @@
           </button>
         </nav>
         <div class="utilities">
+          <div id="mini-player" class="mini-player glass" role="group" aria-label="Recitation" hidden>
+            <button id="mini-toggle" type="button" aria-label="Play" data-state="play">
+              <svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>
+              <svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            </button>
+            <button id="mini-open" type="button" aria-haspopup="dialog">
+              <span id="mini-title"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+            </button>
+          </div>
           <span id="wall-time"></span
           ><button
             id="settings"

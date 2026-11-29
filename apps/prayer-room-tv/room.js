@@ -110,6 +110,10 @@
     refreshing = false,
     clockKey = "",
     scheduleKey = "";
+  var miniPlayer = byId("mini-player");
+  var miniToggle = byId("mini-toggle");
+  var miniOpen = byId("mini-open");
+  var playerToggle = byId("toggle-play");
   var recitation = byId("recitation"),
     adhan = byId("adhan");
   var reciterPicker = byId("reciter-picker");
@@ -517,21 +521,16 @@
     previousFocus = trigger;
     previousFocusFallback = backup;
     byId("scrim").hidden = false;
+    audioState();
     first.focus();
   }
   function closeDrawer(drawer) {
     drawer.hidden = true;
     byId("scrim").hidden = true;
     byId("settings").setAttribute("aria-expanded", "false");
-    if (drawer === player) {
-      rememberTrack();
-      trackRequest++;
-      recitation.pause();
-      selectedTrack = null;
-      recitation.removeAttribute("src");
-      recitation.load();
-    }
+    if (drawer === player) rememberTrack();
     if (drawer === watch) stopVideo();
+    audioState();
     var target =
       previousFocus && previousFocus.getClientRects().length
         ? previousFocus
@@ -718,8 +717,6 @@
     home.querySelector("strong").textContent = artist.title;
     home.querySelector(".channel-ar").textContent = artist.arabic;
     home.style.setProperty("--reciter-cover", 'url("' + artist.homeCover + '")');
-    document.querySelector(".record-by").textContent = artist.title;
-    document.querySelector(".record-reciter").textContent = artist.arabic;
     var available = tracks.filter(function (track) {
       return artist.surahs.includes(String(Number(track.path.slice(0, 3))));
     }).slice(0, 4);
@@ -837,13 +834,29 @@
     }
   }
   function chooseTrack(track, trigger, backup) {
+    if (track === selectedTrack && artist === trackArtist && !recitation.ended) {
+      openDrawer(player, trigger, playerToggle, backup);
+      if (recitation.paused) startTrack();
+      return;
+    }
+    rememberTrack();
     trackArtist = artist;
     selectedTrack = track;
     pendingPosition = Number(store(progressKey(trackArtist, "position-" + track.path))) || 0;
     lastSavedPosition = -1;
     write("track-title", track.name);
+    document.querySelector(".record-by").textContent = trackArtist.title;
+    document.querySelector(".record-reciter").textContent = trackArtist.arabic;
+    write("mini-title", track.name);
+    miniOpen.setAttribute("aria-label", "Open Now Playing, " + track.name + ", " + trackArtist.title);
+    if (navigator.mediaSession && typeof MediaMetadata !== "undefined") {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.name,
+        artist: trackArtist.title,
+      });
+    }
     recitation.src = trackArtist.audioRoot + track.path;
-    openDrawer(player, trigger, byId("toggle-play"), backup);
+    openDrawer(player, trigger, playerToggle, backup);
     startTrack();
   }
   recitation.addEventListener("loadedmetadata", function () {
@@ -854,9 +867,17 @@
   });
 
   function audioState() {
-    var control = byId("toggle-play");
-    control.setAttribute("aria-label", recitation.paused ? "Play" : "Pause");
-    control.dataset.state = recitation.paused ? "play" : "pause";
+    var paused = recitation.paused;
+    var label = paused ? "Play" : "Pause";
+    var state = paused ? "play" : "pause";
+    playerToggle.setAttribute("aria-label", label);
+    playerToggle.dataset.state = state;
+    miniToggle.setAttribute("aria-label", label + " recitation");
+    miniToggle.dataset.state = state;
+    miniPlayer.hidden = !selectedTrack || !player.hidden;
+    if (navigator.mediaSession) {
+      navigator.mediaSession.playbackState = selectedTrack && !recitation.ended ? (paused ? "paused" : "playing") : "none";
+    }
   }
   function updateProgress() {
     var duration = recitation.duration;
@@ -907,10 +928,24 @@
     write("track-status", "Audio is unavailable. Try again shortly.");
     audioState();
   });
-  byId("toggle-play").onclick = function () {
+  function toggleAudio() {
+    if (!selectedTrack) return;
     if (recitation.paused) startTrack();
     else recitation.pause();
+  }
+  playerToggle.onclick = toggleAudio;
+  miniToggle.onclick = toggleAudio;
+  miniOpen.onclick = function () {
+    openDrawer(player, this, playerToggle, byId("nav-" + activeView));
   };
+  if (navigator.mediaSession) {
+    try {
+      navigator.mediaSession.setActionHandler("play", function () { if (selectedTrack && recitation.paused) startTrack(); });
+      navigator.mediaSession.setActionHandler("pause", function () { recitation.pause(); });
+    } catch (_) {
+      // A device may expose metadata without supporting media controls.
+    }
+  }
   byId("restart").onclick = function () {
     pendingPosition = 0;
     if (selectedTrack) store(progressKey(trackArtist, "position-" + selectedTrack.path), 0);
@@ -921,7 +956,6 @@
     closeDrawer(player);
   };
   byId("settings").onclick = function () {
-    recitation.pause();
     openDrawer(settings, this, byId("arm-adhan"));
   };
   byId("close-settings").onclick = function () {
@@ -1086,11 +1120,15 @@
     renderSchedule(Date.now());
   });
   window.addEventListener("online", refresh);
+  window.addEventListener("pagehide", rememberTrack);
   document.addEventListener("visibilitychange", function () {
     lastTick = Date.now();
     if (!document.hidden) {
       refresh();
       tick();
-    } else if (!watch.hidden) closeDrawer(watch);
+    } else {
+      rememberTrack();
+      if (!watch.hidden) closeDrawer(watch);
+    }
   });
 })();

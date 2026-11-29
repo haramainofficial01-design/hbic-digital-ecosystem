@@ -40,7 +40,7 @@ Select HBIC app beside the schedule for the Masjid Bilal app page.
 
 Choose Listen for recitations, adhkar and ruqyah. Sheikh Saud Al-Shuraim is the initial reciter. Open Reciters to choose an imam from Makkah or Madinah, or Ahmad Al Nufais. Each reciter has a separate listening position. Use the
 direction keys to browse the photographic covers. Play a surah to open
-Now Playing, with pause, 15-second skip and resume. Back returns to the shelf.
+Now Playing, with pause, 15-second skip and resume. Back returns to the shelf and keeps reciting. Use the control beside the clock to pause or reopen Now Playing. Samsung pauses apps when they are hidden by Smart Hub or another TV app.
 
 Home enters ambient mode after two idle minutes. Select Enter ambient mode
 in Settings for immediate access. The first remote press returns to navigation.

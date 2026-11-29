@@ -216,3 +216,32 @@ body[data-view="listen"] .scenery { visibility: hidden; }
   .record-reciter {font-size:1.25rem;}
   .record-info .record-by {font-size:.96rem;margin-bottom:.7rem;}
 }
+
+.mini-player {
+  display: flex;
+  align-items: center;
+  gap: .12rem;
+  max-width: 10rem;
+  padding: .11rem .2rem;
+  border: 1px solid #fff3d62d;
+  border-radius: 2rem;
+  background: linear-gradient(155deg, #fff5dd29, #0e1922c9 50%, #c4d9e928);
+}
+.mini-player button {
+  display: flex;
+  align-items: center;
+  gap: .12rem;
+  min-height: 1.55rem;
+  padding: .1rem .37rem;
+  border-radius: 1rem;
+  color: #fff8ec;
+  font-size: .75rem;
+}
+.mini-player svg { flex: none; width: .87rem; height: .87rem; fill: currentColor; }
+#mini-toggle[data-state="play"] .pause-symbol,
+#mini-toggle[data-state="pause"] .play-symbol { display: none; }
+#mini-open { min-width: 0; }
+#mini-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) {
+  #mini-open span { max-width: 3.55rem; }
+}
