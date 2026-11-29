@@ -9,8 +9,8 @@ position. Inside BaytOS, a short **Back** press from Listen or Apps returns
 to BaytOS Home.
 
 The SmartThings routine **Open BaytOS when the Samsung TV turns on** sends
-a single launch command two seconds after SmartThings detects power-on.
-The TV still needs time to boot and join the network, and the Mac can be off.
+a single launch command as soon as SmartThings detects power-on. The TV still
+needs time to boot and join the network, and the Mac can be off.
 If this Samsung shows **Autorun Last App** under **Settings → All Settings →
 Advanced Features → Start Screen Option**, try it with BaytOS open before
 switching off. This feature depends on the app and TV. The physical **Home**
