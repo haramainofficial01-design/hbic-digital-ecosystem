@@ -1,6 +1,9 @@
 (function () {
   "use strict";
   var body = document.body;
+  var clock = document.querySelector(".clock-aside");
+  var clockParent = clock.parentNode;
+  var ambientDisplay = get("ambient-display");
   var timer,
     restoreFocus,
     wakingKey,
@@ -13,7 +16,6 @@
       !document.hidden &&
       body.dataset.view === "home" &&
       get("scrim").hidden &&
-      get("recitation").paused &&
       get("adhan").paused
     );
   }
@@ -23,7 +25,8 @@
     var interval = Math.floor(Date.now() / 900000);
     body.dataset.ambientScene = interval % 2 ? "makkah" : "madinah";
     body.dataset.ambientPosition = String(interval % 3);
-    get("ambient-display").hidden = false;
+    ambientDisplay.appendChild(clock);
+    ambientDisplay.hidden = false;
     body.classList.add("ambient");
     get("view-home").focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -36,7 +39,8 @@
   }
   function wake() {
     body.classList.remove("ambient");
-    get("ambient-display").hidden = true;
+    ambientDisplay.hidden = true;
+    clockParent.appendChild(clock);
     if (
       restoreFocus &&
       restoreFocus !== body &&

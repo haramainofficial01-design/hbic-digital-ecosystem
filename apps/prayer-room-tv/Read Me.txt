@@ -1,7 +1,7 @@
-PRAYER ROOM TV
+BAYTOS
 Shafiq Family · Calgary, Alberta
 
-Open Prayer Room from Samsung’s Apps screen. The locally installed app runs on
+Open BaytOS from Samsung’s Apps screen. The locally installed app runs on
 the TV itself. A network connection supplies fresh Calgary prayer times,
 recitations and broadcasts. On a Mac, open index.html to preview the design.
 
@@ -19,7 +19,7 @@ You need to enable it again after reopening the page. TV browser autoplay,
 standby and power-saving behavior can prevent scheduled audio. This page does
 not wake the TV. Try the preview through your TV speakers before relying on it.
 
-The Makkah and Madinah tiles open the Saudi live channels inside Prayer Room.
+The Makkah and Madinah tiles open the Saudi live channels inside BaytOS.
 The broadcaster and YouTube links are available if a feed cannot play. Only
 one broadcast loads at a time. Adhkar and ruqyah also have YouTube viewing links.
 

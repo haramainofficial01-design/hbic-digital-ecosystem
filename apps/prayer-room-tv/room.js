@@ -30,12 +30,22 @@
   var allSurahs = window.PrayerRoomSurahs;
   var tracks = [18, 2, 36, 67, 1, 55].map(function (number) { return allSurahs[number - 1]; });
   var preferences = window.PrayerRoomPreferences;
+  function showHousehold() {
+    var name = preferences.get("householdName") || "Shafiq Family";
+    byId("household-name").textContent = name;
+    document.title = "BaytOS · " + name;
+  }
+  showHousehold();
+  document.addEventListener("prayer-room-preferences", function (event) {
+    if (event.detail.key === "householdName") showHousehold();
+  });
 
   var broadcaster = "https://aloula.sba.sa/live/";
   var broadcastSource = "https://cdn-globecast.akamaized.net/live/eds/";
   var videos = {
     makkah: {
       title: "Makkah · المسجد الحرام",
+      poster: "art/kaaba-live-hd.webp",
       page: broadcaster + "quran",
       channel: "UCos52azQNBgW63_9uDJoPDA",
       stream: broadcastSource + "saudi_quran/hls_roku/index.m3u8",
@@ -43,6 +53,7 @@
     },
     madinah: {
       title: "Madinah · المسجد النبوي",
+      poster: "art/madinah-ambient-hd.webp",
       page: broadcaster + "sunna",
       channel: "UCROKYPep-UuODNwyipe6JMw",
       stream: broadcastSource + "saudi_sunnah/hls_roku/index.m3u8",
@@ -528,6 +539,10 @@
       : "—";
     if (byId("next-countdown").textContent !== value)
       write("next-countdown", value);
+    if (document.body.classList.contains("ambient")) {
+      var label = countdownTarget ? value : "";
+      if (byId("ambient-countdown").textContent !== label) write("ambient-countdown", label);
+    }
     checkAdhan(now);
   }
 
@@ -608,6 +623,8 @@
     var video = document.createElement("video");
     video.controls = true;
     video.playsInline = true;
+    if (source.poster) video.poster = document.documentElement.classList.contains("samsung-tv") ||
+      !matchMedia("(min-width: 2400px)").matches ? source.poster : source.poster.replace("-hd.webp", ".webp");
     video.preload = "none";
     var nativeFallback = false;
     video.setAttribute("aria-label", source.title);
@@ -636,7 +653,11 @@
         },
       );
     }
-    broadcastButton.onclick = tryPlay;
+    broadcastButton.textContent = "Play";
+    broadcastButton.onclick = function () {
+      if (video.paused) tryPlay();
+      else video.pause();
+    };
     video.addEventListener("error", function () {
       if (request !== watchRequest) return;
       if (nativeFallback) {
@@ -656,11 +677,13 @@
     video.addEventListener("playing", function () {
       if (request !== watchRequest) return;
       clearTimeout(streamTimeout);
-      broadcastButton.hidden = true;
-      if (document.activeElement === broadcastButton)
-        byId("close-watch").focus();
+      broadcastButton.hidden = false;
+      broadcastButton.textContent = "Pause";
       nativeFallback = false;
       updateQuality();
+    });
+    video.addEventListener("pause", function () {
+      if (request === watchRequest) broadcastButton.textContent = "Play";
     });
     streamTimeout = setTimeout(error, 16000);
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
@@ -694,6 +717,7 @@
 
   function openWatch(key, button) {
     var source = videos[key];
+    watch.classList.toggle("watch-live", Boolean(source.stream));
     stopVideo();
     adhan.pause();
     recitation.pause();
@@ -725,6 +749,22 @@
       write("watch-status", "Ahmad Al Nufais · YouTube");
     }
   }
+  ["watch-primary", "watch-alternate"].forEach(function (id) {
+    var link = byId(id);
+    link.addEventListener("click", function (event) {
+      var platform = window.tizen;
+      var applications = platform && platform.application;
+      if (!applications) return;
+      event.preventDefault();
+      var action = "http://tizen.org/appcontrol/operation/view";
+      function failed() { write("watch-status", "The channel couldn’t open on this TV."); }
+      try {
+        applications.launchAppControl(new platform.ApplicationControl(action, link.href), null, function () {
+          stopVideo();
+        }, failed);
+      } catch (_) { failed(); }
+    });
+  });
   byId("close-watch").onclick = function () {
     closeDrawer(watch);
   };
@@ -931,6 +971,7 @@
     document.querySelector(".record-reciter").textContent = trackArtist.arabic;
     write("mini-title", track.name);
     write("mini-arabic", track.arabic);
+    write("ambient-recitation", track.name + " · " + reciter.title);
     miniPlayer.style.setProperty("--mini-cover", 'url("' + (reciter.portrait || reciter.homeCover) + '")');
     if (reciter.portrait) {
       player.dataset.portrait = reciter.id;
@@ -1068,6 +1109,7 @@
     miniToggle.setAttribute("aria-label", label + " recitation");
     miniToggle.dataset.state = state;
     miniPlayer.hidden = !selectedTrack || Boolean(drawers.length);
+    byId("ambient-recitation").hidden = !selectedTrack || paused;
     document.body.classList.toggle("has-mini-player", !miniPlayer.hidden);
     if (navigator.mediaSession) {
       navigator.mediaSession.playbackState = selectedTrack && !recitation.ended ? (paused ? "paused" : "playing") : "none";
@@ -1372,6 +1414,7 @@
   setInterval(function () {
     if (!document.hidden) refresh();
   }, 300000);
+  document.dispatchEvent(new Event("baytos-ready"));
   window.addEventListener("offline", function () {
     connected = false;
     renderSchedule(Date.now());

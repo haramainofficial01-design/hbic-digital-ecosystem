@@ -4,6 +4,8 @@
   var root = document.documentElement;
   var storageKey = "prayer-room-preferences";
   var glassKey = "prayer-room-reduced-glass";
+  var defaultHousehold = "Shafiq Family";
+  var maxHouseholdLength = 48;
   var controls = {
     language: {
       label: "Reading emphasis",
@@ -71,6 +73,13 @@
     }));
   }
 
+  function householdName(value) {
+    if (typeof value !== "string") return "";
+    var name = value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, " ")
+      .replace(/\s+/g, " ").trim();
+    return Array.from(name).slice(0, maxHouseholdLength).join("").trim();
+  }
+
   var saved = {};
   try {
     saved = JSON.parse(readStorage(storageKey)) || {};
@@ -84,6 +93,8 @@
   });
   values.glass = readStorage(glassKey) === "yes" ? "reduced" : "standard";
   reflect("glass", values.glass);
+  values.householdName = householdName(saved.householdName) || defaultHousehold;
+  reflect("householdName", values.householdName);
 
   function set(key, value) {
     if (key === "glass") {
@@ -97,8 +108,12 @@
       notify(key, value);
       return;
     }
-    if (!Object.prototype.hasOwnProperty.call(controls, key) ||
-        choiceIndex(key, value) < 0 || values[key] === value) return;
+    if (key === "householdName") {
+      value = householdName(value);
+      if (!value) return;
+    } else if (!Object.prototype.hasOwnProperty.call(controls, key) ||
+        choiceIndex(key, value) < 0) return;
+    if (values[key] === value) return;
     values[key] = value;
     writeStorage(storageKey, JSON.stringify(values));
     notify(key, value);
@@ -202,6 +217,62 @@
     var accessibility = section("Accessibility");
     var about = section("About");
 
+    var householdEdit = element("button", "quiet preference-control", "Edit");
+    householdEdit.type = "button";
+    householdEdit.setAttribute("aria-label", "Edit household name");
+    householdEdit.setAttribute("aria-controls", "household-name-form");
+    householdEdit.setAttribute("aria-expanded", "false");
+    var currentHousehold = detail(values.householdName);
+    currentHousehold.dir = "auto";
+    row(general, "Household name", householdEdit, currentHousehold);
+
+    var householdForm = element("form", "household-form");
+    householdForm.id = "household-name-form";
+    householdForm.hidden = true;
+    var nameInput = element("input", "household-input");
+    nameInput.type = "text";
+    nameInput.dir = "auto";
+    nameInput.required = true;
+    nameInput.maxLength = maxHouseholdLength;
+    nameInput.autocomplete = "off";
+    nameInput.setAttribute("aria-label", "Household name");
+    var saveName = element("button", "quiet preference-control", "Save");
+    saveName.type = "submit";
+    householdForm.append(nameInput, saveName);
+    general.appendChild(householdForm);
+
+    function closeHouseholdForm() {
+      householdForm.hidden = true;
+      householdEdit.setAttribute("aria-expanded", "false");
+      householdEdit.focus();
+    }
+
+    householdEdit.addEventListener("click", function () {
+      if (!householdForm.hidden) {
+        closeHouseholdForm();
+        return;
+      }
+      nameInput.value = values.householdName;
+      householdForm.hidden = false;
+      householdEdit.setAttribute("aria-expanded", "true");
+      nameInput.focus();
+      nameInput.select();
+    });
+    nameInput.addEventListener("input", function () { nameInput.setCustomValidity(""); });
+    nameInput.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") event.stopPropagation();
+    });
+    householdForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!householdName(nameInput.value)) {
+        nameInput.setCustomValidity("Enter a household name.");
+        nameInput.reportValidity();
+        return;
+      }
+      set("householdName", nameInput.value);
+      closeHouseholdForm();
+    });
+
     var language = preferenceButton("language");
     language.id = "settings-language";
     row(general, controls.language.label, language);
@@ -267,8 +338,35 @@
       if (editor.getAttribute("aria-expanded") !== "true") editor.click();
     });
     row(apps, "Apps and shortcuts", editApps, detail("Pin favorites, change the order, or add a website."));
-    row(about, "Prayer Room", element("span", "preference-value", "Shafiq Family"));
+    var aboutLogo = element("img", "about-baytos-logo");
+    aboutLogo.src = "brand/baytos-logo.svg";
+    aboutLogo.alt = "BaytOS";
+    aboutLogo.loading = "lazy";
+    about.appendChild(aboutLogo);
+
+    var version = document.querySelector('meta[name="baytos-version"]');
+    if (version && version.content.trim()) {
+      row(about, "Version", element("span", "preference-value", version.content.trim()));
+    }
+    var aboutHousehold = element("span", "preference-value", values.householdName);
+    aboutHousehold.dir = "auto";
+    row(about, "Household", aboutHousehold);
     row(about, "Location", element("span", "preference-value", "Calgary, Alberta"));
+    var platform = root.classList.contains("samsung-tv") ? "Samsung Tizen" : "Web browser";
+    row(about, "Platform", element("span", "preference-value", platform));
+
+    var credits = element("a", "quiet preference-control", "View");
+    credits.href = "Sources%20and%20credits.txt";
+    credits.target = "_blank";
+    credits.rel = "noopener";
+    credits.setAttribute("aria-label", "View BaytOS credits");
+    row(about, "Credits", credits);
+
+    document.addEventListener("prayer-room-preferences", function (event) {
+      if (event.detail.key !== "householdName") return;
+      currentHousehold.textContent = event.detail.value;
+      aboutHousehold.textContent = event.detail.value;
+    });
 
     var active;
     var categories = [general, prayer, reciters, playback, display, apps, accessibility, about]
@@ -287,6 +385,9 @@
 
     function select(category) {
       active = category;
+      householdForm.hidden = true;
+      householdEdit.setAttribute("aria-expanded", "false");
+      nameInput.setCustomValidity("");
       categories.forEach(function (entry) {
         entry.page.hidden = entry !== category;
         if (entry === category) entry.button.setAttribute("aria-current", "true");
@@ -295,7 +396,9 @@
     }
 
     dialog.addEventListener("keydown", function (event) {
-      if (event.key === "ArrowRight" || event.keyCode === 39) {
+      if (!householdForm.hidden && (event.key === "Escape" || event.keyCode === 10009)) {
+        closeHouseholdForm();
+      } else if (event.key === "ArrowRight" || event.keyCode === 39) {
         var focused = categories.find(function (entry) { return entry.button === document.activeElement; });
         if (!focused) return;
         select(focused);

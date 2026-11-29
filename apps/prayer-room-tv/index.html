@@ -9,29 +9,46 @@
         document.querySelector('meta[name="viewport"]').content = "width=1920";
       }
     </script>
-    <link rel="icon" href="family-crescent.svg" type="image/svg+xml" />
+    <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
+    <meta name="baytos-version" content="1.6.0" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#101113" />
     <meta name="color-scheme" content="dark" />
-    <title>Prayer Room · Shafiq Family</title>
-    <link rel="stylesheet" href="room.css?v=14" />
-    <link rel="stylesheet" href="listen.css?v=14" />
-    <link rel="stylesheet" href="atmosphere.css?v=14" />
-    <link rel="stylesheet" href="family.css?v=14" />
-    <link rel="stylesheet" href="optics.css?v=14" />
-    <link rel="stylesheet" href="apps.css?v=14" />
-    <link rel="stylesheet" href="reciters.css?v=14" />
-    <link rel="stylesheet" href="surah-library.css?v=14" />
-    <link rel="stylesheet" href="preferences.css?v=14" />
-    <link rel="stylesheet" href="player.css?v=14" />
-    <script defer src="reciters.js?v=14"></script>
-    <script defer src="surah-data.js?v=14"></script>
-    <script defer src="surah-library.js?v=14"></script>
-    <script defer src="preferences.js?v=14"></script>
-    <script defer src="room.js?v=14"></script>
-    <script defer src="apps.js?v=14"></script>
-    <script defer src="listen.js?v=14"></script>
-    <script defer src="atmosphere.js?v=14"></script>
+    <title>BaytOS · Shafiq Family</title>
+    <link rel="stylesheet" href="room.css?v=15" />
+    <link rel="stylesheet" href="listen.css?v=15" />
+    <link rel="stylesheet" href="atmosphere.css?v=15" />
+    <link rel="stylesheet" href="family.css?v=15" />
+    <link rel="stylesheet" href="optics.css?v=15" />
+    <link rel="stylesheet" href="apps.css?v=15" />
+    <link rel="stylesheet" href="reciters.css?v=15" />
+    <link rel="stylesheet" href="surah-library.css?v=15" />
+    <link rel="stylesheet" href="preferences.css?v=15" />
+    <link rel="stylesheet" href="player.css?v=15" />
+    <link rel="stylesheet" href="brand.css?v=15" />
+    <script defer src="boot.js?v=15"></script>
+    <script defer src="reciters.js?v=15"></script>
+    <script defer src="surah-data.js?v=15"></script>
+    <script defer src="surah-library.js?v=15"></script>
+    <script defer src="preferences.js?v=15"></script>
+    <script defer src="room.js?v=15"></script>
+    <script defer src="apps.js?v=15"></script>
+    <script defer src="listen.js?v=15"></script>
+    <script defer src="atmosphere.js?v=15"></script>
   </head>
   <body data-view="home">
+    <section id="startup" class="baytos-startup" aria-label="BaytOS startup" hidden>
+      <div class="startup-lockup">
+        <img class="startup-symbol" src="brand/baytos-symbol.svg" width="112" height="112" alt="" />
+        <img class="startup-wordmark" src="brand/baytos-wordmark.svg" alt="BaytOS" />
+        <p class="startup-arabic" lang="ar" dir="rtl">بيت</p>
+        <div class="startup-loading" role="status" aria-label="Starting BaytOS"></div>
+        <div class="startup-error" id="startup-error" hidden>
+          <p>BaytOS couldn’t start.</p>
+          <button id="startup-retry" class="quiet" type="button">Try again</button>
+        </div>
+      </div>
+    </section>
     <div class="scenery" aria-hidden="true">
       <picture
         ><source media="(max-width: 2000px)" srcset="haram-night-hd.webp" />
@@ -42,9 +59,12 @@
     <main class="room">
       <header class="top">
         <div class="brand">
-          <img class="family-mark" src="family-crescent.svg" width="54" height="54" alt="" />
           <div>
-            <strong>Shafiq Family</strong><span>Calgary, Alberta</span>
+            <strong id="household-name" dir="auto">Shafiq Family</strong>
+            <div class="household-detail">
+              <img class="brand-lockup" src="brand/baytos-logo.svg" alt="BaytOS" />
+              <span>Calgary, Alberta</span>
+            </div>
           </div>
         </div>
         <nav class="tabs glass" aria-label="Main navigation">
@@ -154,7 +174,9 @@
         <div class="ambient-display" id="ambient-display" hidden>
           <p class="ambient-clock"><span id="ambient-time"></span> <small id="ambient-period"></small></p>
           <p class="ambient-dates"><span id="ambient-date"></span><span id="ambient-hijri"></span></p>
-          <p id="ambient-prayer" class="ambient-prayer"></p>
+          <p class="ambient-prayer"><span id="ambient-prayer"></span><span id="ambient-countdown"></span></p>
+          <p id="ambient-recitation" class="ambient-recitation" hidden></p>
+          <img class="ambient-signature" src="brand/baytos-logo.svg" alt="BaytOS" />
         </div>
         <div class="hero">
           <div class="hero-copy">
@@ -512,7 +534,7 @@
         <div class="controls">
           <button id="broadcast-play" class="quiet" type="button" hidden>
             Play broadcast</button
-          ><a class="quiet" id="watch-primary">Open broadcaster</a
+          ><a class="quiet" id="watch-primary">Official channel</a
           ><a class="quiet" id="watch-alternate">Watch on YouTube</a>
         </div>
       </section>

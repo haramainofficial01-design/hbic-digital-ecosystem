@@ -88,6 +88,7 @@
 }
 
 .preferences .preference-detail {
+  overflow-wrap: anywhere;
   margin: 0.19rem 0 0;
   color: #c7c6bc;
   font-size: 0.71rem;
@@ -136,7 +137,43 @@
   margin-left: 0.14rem;
 }
 
+.household-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.12rem 0 0.62rem;
+}
+
+.household-input {
+  min-width: 0;
+  min-height: max(1.7rem, 44px);
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #fff1d34a;
+  border-radius: 0.48rem;
+  background: #15171ae8;
+  color: #fdf3e3;
+  font: 500 0.87rem / 1.15 Manrope, sans-serif;
+}
+
+.household-input:focus {
+  outline: 2px solid #f7e5bf;
+  outline-offset: 2px;
+}
+
+.about-baytos-logo {
+  display: block;
+  width: 6.4rem;
+  height: 1.95rem;
+  margin: 0.14rem 0 1rem;
+  object-fit: contain;
+  object-position: left center;
+}
+
 .preference-value {
+  min-width: 0;
+  max-width: 15rem;
+  overflow-wrap: anywhere;
   color: #d9cdb9;
   font-size: 0.81rem;
   text-align: right;
@@ -263,6 +300,10 @@ html[data-preference-motion="reduced"] *::after {
   }
 
   .preferences #settings-reciter {
+    max-width: 10rem;
+  }
+
+  .preference-value {
     max-width: 10rem;
   }
 

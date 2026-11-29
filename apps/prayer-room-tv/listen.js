@@ -75,7 +75,10 @@
       var next = 1 - activeScene;
       setArt(scenes[next], artist.group === "madinah"
         ? { photo: "madinah.webp", position: "50% 83%" }
-        : artist);
+        : artist.group === "makkah" && !document.documentElement.classList.contains("samsung-tv") &&
+          matchMedia("(min-width: 2400px)").matches
+          ? { photo: "art/shuraim-makkah-4k.webp", position: artist.position }
+          : artist);
       scenes[next].classList.add("is-visible");
       scenes[activeScene].classList.remove("is-visible");
       activeScene = next;

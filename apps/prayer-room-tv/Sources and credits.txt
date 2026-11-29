@@ -1,4 +1,4 @@
-PRAYER ROOM TV · SOURCES
+BAYTOS · SOURCES
 
 Prayer times and Masjid Bilal assets
 Hazrat Bilal Islamic Centre, Calgary. https://hbic.ca/
@@ -9,7 +9,7 @@ Live video
 Saudi Broadcasting Authority’s Qur’an TV and Sunnah TV, delivered by Globecast.
 Official Makkah page: https://aloula.sba.sa/live/quran
 Official Madinah page: https://aloula.sba.sa/live/sunna
-The built-in feeds currently offer up to 480 × 384. Prayer Room prefers that
+The built-in feeds currently offer up to 480 × 384. BaytOS prefers that
 variant and links to the broadcaster’s own player. The dashboard renders at
 4K in a compatible browser. The Samsung TV app uses Samsung’s 1920 × 1080
 interface and the TV scales it to the panel.
@@ -24,7 +24,8 @@ Morning and evening adhkar, ruqyah, and Alfba’iyyat use linked reciter uploads
 The short Arabic greetings are customary greetings and supplications.
 
 Photographs
-Makkah: Bjelica, “Kaaba at night in 2024.jpg”, cropped, CC0 1.0.
+Makkah: Bjelica, “Kaaba at night in 2024.jpg”, cropped from the original
+photograph and scaled for the Home tile and full-screen player, CC0 1.0.
 https://commons.wikimedia.org/wiki/File:Kaaba_at_night_in_2024.jpg
 Madinah: TheHadiRahim, “Wide shot of the Green Dome at The Prophet's Mosque
 (Al Masjid-e-Nabawi).jpg”, cropped for the broadcast tile and the
@@ -83,5 +84,5 @@ Both photographs are supplied under the Pexels License and optimized for the TV.
 https://www.pexels.com/license/
 
 Sheikh Saud Al-Shuraim collection backdrop: Wurzelgnohm, “Makkah Panorama”.
-Photograph cropped for display. CC0 1.0.
+Photograph cropped at HD and 4K for display. CC0 1.0.
 https://commons.wikimedia.org/wiki/File:Makkah_Panorama.jpg
