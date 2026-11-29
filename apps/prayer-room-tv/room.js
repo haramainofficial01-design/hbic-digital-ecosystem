@@ -920,7 +920,14 @@
     document.querySelector(".record-reciter").textContent = trackArtist.arabic;
     write("mini-title", track.name);
     write("mini-arabic", track.arabic);
-    miniPlayer.style.setProperty("--mini-cover", 'url("' + reciter.homeCover + '")');
+    miniPlayer.style.setProperty("--mini-cover", 'url("' + (reciter.portrait || reciter.homeCover) + '")');
+    if (reciter.portrait) {
+      player.dataset.portrait = reciter.id;
+      player.style.setProperty("--player-portrait", 'url("' + reciter.portrait + '")');
+    } else {
+      delete player.dataset.portrait;
+      player.style.removeProperty("--player-portrait");
+    }
     player.style.setProperty("--player-scene", 'url("' + (reciter.group === "madinah" ? "madinah.webp" : "makkah.webp") + '")');
     miniOpen.setAttribute("aria-label", "Open Now Playing, " + track.name + ", " + trackArtist.title);
     if (navigator.mediaSession && typeof MediaMetadata !== "undefined") {
