@@ -20,8 +20,9 @@ standby and power-saving behavior can prevent scheduled audio. This page does
 not wake the TV. Try the preview through your TV speakers before relying on it.
 
 The Makkah and Madinah tiles open the Saudi live channels inside BaytOS.
-The broadcaster and YouTube links are available if a feed cannot play. Only
-one broadcast loads at a time. Adhkar and ruqyah also have YouTube viewing links.
+Select Watch on YouTube in HD for the official HD stream when available.
+YouTube controls picture quality, and the in-app feed remains available.
+Adhkar and ruqyah also have YouTube viewing links.
 
 Apps opens installed services when Samsung permits it and offers the service
 website otherwise. Edit apps to pin favorites, rearrange services or add a

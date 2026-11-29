@@ -40,7 +40,7 @@
     if (event.detail.key === "householdName") showHousehold();
   });
 
-  var broadcaster = "https://aloula.sba.sa/live/";
+  var broadcaster = "https://aloula.sba.sa/en/live/";
   var broadcastSource = "https://cdn-globecast.akamaized.net/live/eds/";
   var videos = {
     makkah: {
@@ -143,7 +143,9 @@
     hlsPromise;
   var selectedTrack,
     pendingPosition = 0,
-    lastSavedPosition = -1;
+    lastSavedPosition = -1,
+    lastPlaybackPosition = 0,
+    trackBufferingTimer;
   var trackRequest = 0;
   var trackArtist = artist;
   var trackButtons = {};
@@ -502,7 +504,7 @@
     store("prayer-room-last-adhan", lastEvent);
     if (!recitation.paused) {
       recitation.pause();
-      write("track-status", "Paused for adhan.");
+      setTrackStatus("Paused for adhan.");
     }
     if (!watch.hidden) {
       stopVideo();
@@ -565,6 +567,7 @@
     drawers.push({ drawer: drawer, trigger: trigger, backup: backup });
     drawer.hidden = false;
     dialogState();
+    if (drawer === player) updateProgress();
     if (interactive(first)) first.focus();
   }
   function closeDrawer(drawer) {
@@ -619,7 +622,10 @@
   }
 
   function startBroadcast(source) {
+    write("watch-status", "Connecting to the in-app feed…");
     var request = watchRequest;
+    if (document.activeElement === broadcastButton) byId("watch-alternate").focus();
+    broadcastButton.hidden = true;
     var video = document.createElement("video");
     video.controls = true;
     video.playsInline = true;
@@ -635,10 +641,10 @@
     function error() {
       if (request !== watchRequest) return;
       stopVideo();
-      write(
-        "watch-status",
-        "The stream couldn’t start. Open the broadcaster or try later.",
-      );
+      write("watch-status", "The in-app feed is unavailable.");
+      broadcastButton.hidden = false;
+      broadcastButton.textContent = "Retry in-app feed";
+      broadcastButton.onclick = function () { startBroadcast(source); };
     }
     function tryPlay() {
       if (request !== watchRequest) return;
@@ -649,11 +655,11 @@
           if (request !== watchRequest) return;
           clearTimeout(streamTimeout);
           broadcastButton.hidden = false;
-          write("watch-status", "Select Play broadcast to start.");
+          write("watch-status", "Select Play in BaytOS to start.");
         },
       );
     }
-    broadcastButton.textContent = "Play";
+    broadcastButton.textContent = "Play in BaytOS";
     broadcastButton.onclick = function () {
       if (video.paused) tryPlay();
       else video.pause();
@@ -671,7 +677,7 @@
       var quality = video.videoHeight > 0
         ? " · " + video.videoWidth + " × " + video.videoHeight
         : "";
-      write("watch-status", "Live broadcast" + quality);
+      write("watch-status", "In-app feed" + quality);
     }
     video.addEventListener("resize", updateQuality);
     video.addEventListener("playing", function () {
@@ -683,7 +689,7 @@
       updateQuality();
     });
     video.addEventListener("pause", function () {
-      if (request === watchRequest) broadcastButton.textContent = "Play";
+      if (request === watchRequest) broadcastButton.textContent = "Play in BaytOS";
     });
     streamTimeout = setTimeout(error, 16000);
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
@@ -727,10 +733,11 @@
       : "https://www.youtube.com/channel/" + source.channel + "/live";
     byId("watch-primary").hidden = !source.page;
     if (source.page) byId("watch-primary").href = source.page;
-    byId("watch-alternate").href = youtube;
-    openDrawer(watch, button, byId("close-watch"));
+    var youtubeLink = byId("watch-alternate");
+    youtubeLink.href = youtube;
+    youtubeLink.textContent = source.channel ? "Watch on YouTube in HD" : "Watch on YouTube";
+    openDrawer(watch, button, source.channel ? youtubeLink : byId("close-watch"));
     if (source.stream) {
-      write("watch-status", "Connecting to the live channel…");
       startBroadcast(source);
     } else if (source.external || !/^https?:$/.test(location.protocol)) {
       write("watch-status", "Watch this recording on YouTube.");
@@ -965,6 +972,7 @@
     selectedTrack = track;
     pendingPosition = resume ? Number(store(progressKey(reciter, "position-" + track.path))) || 0 : 0;
     lastSavedPosition = -1;
+    lastPlaybackPosition = pendingPosition;
     write("track-title", track.name);
     write("track-arabic", track.arabic);
     document.querySelector(".record-by").textContent = trackArtist.title;
@@ -994,7 +1002,7 @@
     reciter = reciter || artist;
     openDrawer(player, trigger, playerToggle, backup);
     if (selectedTrack && track.path === selectedTrack.path && reciter === trackArtist && !recitation.ended) {
-      if (recitation.paused) startTrack();
+      if (recitation.paused || recitation.error) startTrack();
     } else loadTrack(track, reciter, true);
   }
   recitation.addEventListener("loadedmetadata", function () {
@@ -1086,7 +1094,7 @@
         write("sleep-timer", "Sleep timer");
         trackRequest++;
         recitation.pause();
-        write("track-status", "");
+        setTrackStatus("");
       }, sleepMinutes * 60000);
     }
   };
@@ -1101,7 +1109,7 @@
   byId("all-surahs").onclick = function () { surahLibrary.open(this); };
 
   function audioState() {
-    var paused = recitation.paused;
+    var paused = recitation.paused || Boolean(recitation.error);
     var label = paused ? "Play" : "Pause";
     var state = paused ? "play" : "pause";
     playerToggle.setAttribute("aria-label", label);
@@ -1123,48 +1131,74 @@
   function updateProgress() {
     var duration = recitation.duration;
     var position = recitation.currentTime || 0;
+    if (player.hidden) return;
     var seekable = isFinite(duration) && duration >= 1;
     progress.disabled = !seekable;
     progress.max = seekable ? Math.ceil(duration) : 1;
     progress.value = Math.floor(position);
     progress.style.setProperty("--played", (seekable ? Math.min(100, 100 * position / duration) : 0) + "%");
     var elapsed = timestamp(position);
-    if (byId("elapsed").textContent !== elapsed) {
-      write("elapsed", elapsed);
-      if (Math.floor(position) % 10 === 0) rememberTrack();
-    }
+    if (byId("elapsed").textContent !== elapsed) write("elapsed", elapsed);
     var remaining = seekable ? "−" + timestamp(duration - position) : "—";
     if (byId("remaining").textContent !== remaining) write("remaining", remaining);
   }
   progress.addEventListener("input", function () {
     if (!progress.disabled) recitation.currentTime = Math.min(Number(progress.value), recitation.duration);
   });
-  recitation.addEventListener("timeupdate", updateProgress);
+  recitation.addEventListener("timeupdate", function () {
+    if (recitation.readyState && !recitation.error) {
+      lastPlaybackPosition = recitation.currentTime;
+      if (lastPlaybackPosition - Math.max(0, lastSavedPosition) >= 10) rememberTrack();
+    }
+    updateProgress();
+  });
   recitation.addEventListener("durationchange", updateProgress);
   recitation.addEventListener("emptied", updateProgress);
+  function setTrackStatus(message, short) {
+    write("track-status", message);
+    if (selectedTrack) write("mini-title", selectedTrack.name + (short ? " · " + short : ""));
+  }
   function startTrack() {
     var request = ++trackRequest;
+    clearTimeout(trackBufferingTimer);
     adhan.pause();
-    write("track-status", "Loading audio…");
+    if (recitation.error) {
+      pendingPosition = lastPlaybackPosition;
+      recitation.load();
+    }
+    setTrackStatus("Loading audio…", "Loading");
     play(
       recitation,
       function () {
         if (request !== trackRequest) return;
-        write("track-status", "");
+        setTrackStatus("");
         audioState();
       },
       function () {
         if (request !== trackRequest) return;
-        write("track-status", "Audio didn’t start. Try Play again.");
+        if (!recitation.error) setTrackStatus("Audio didn’t start. Select Play to retry.", "Select Play to retry");
         audioState();
       },
     );
   }
+  recitation.addEventListener("waiting", function () {
+    clearTimeout(trackBufferingTimer);
+    trackBufferingTimer = setTimeout(function () {
+      if (selectedTrack && !recitation.paused && !recitation.error &&
+          recitation.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+        setTrackStatus("Buffering audio…", "Buffering");
+      }
+    }, 1100);
+  });
   recitation.addEventListener("pause", function () {
+    clearTimeout(trackBufferingTimer);
+    if (!recitation.error && byId("track-status").textContent !== "Paused for adhan.") setTrackStatus("");
     audioState();
     rememberTrack();
   });
   recitation.addEventListener("playing", function () {
+    clearTimeout(trackBufferingTimer);
+    setTrackStatus("");
     audioState();
     if (selectedTrack) recordRecent();
   });
@@ -1183,17 +1217,22 @@
       loadTrack(next, trackArtist, false);
       return;
     }
-    write("track-status", "Finished");
+    setTrackStatus("Finished");
     audioState();
   });
   recitation.addEventListener("error", function () {
-    write("track-status", "Audio is unavailable. Try again shortly.");
+    if (!selectedTrack) return;
+    clearTimeout(trackBufferingTimer);
+    setTrackStatus("Audio was interrupted. Select Play to retry.", "Select Play to retry");
     audioState();
   });
   function toggleAudio() {
     if (!selectedTrack) return;
-    if (recitation.paused) startTrack();
-    else recitation.pause();
+    if (recitation.paused || recitation.error) startTrack();
+    else {
+      trackRequest++;
+      recitation.pause();
+    }
   }
   playerToggle.onclick = toggleAudio;
   miniToggle.onclick = toggleAudio;
@@ -1204,16 +1243,17 @@
   byId("mini-close").onclick = function () {
     rememberTrack();
     trackRequest++;
+    selectedTrack = null;
+    clearTimeout(trackBufferingTimer);
     recitation.pause();
     recitation.removeAttribute("src");
     recitation.load();
-    selectedTrack = null;
     audioState();
     byId("nav-" + activeView).focus();
   };
   if (navigator.mediaSession) {
     try {
-      navigator.mediaSession.setActionHandler("play", function () { if (selectedTrack && recitation.paused) startTrack(); });
+      navigator.mediaSession.setActionHandler("play", function () { if (selectedTrack && (recitation.paused || recitation.error)) startTrack(); });
       navigator.mediaSession.setActionHandler("pause", function () { recitation.pause(); });
       navigator.mediaSession.setActionHandler("previoustrack", function () { stepTrack(-1); });
       navigator.mediaSession.setActionHandler("nexttrack", function () { stepTrack(1); });

@@ -9,10 +9,14 @@ Live video
 Saudi Broadcasting Authority’s Qur’an TV and Sunnah TV, delivered by Globecast.
 Official Makkah page: https://aloula.sba.sa/live/quran
 Official Madinah page: https://aloula.sba.sa/live/sunna
-The built-in feeds currently offer up to 480 × 384. BaytOS prefers that
-variant and links to the broadcaster’s own player. The dashboard renders at
-4K in a compatible browser. The Samsung TV app uses Samsung’s 1920 × 1080
-interface and the TV scales it to the panel.
+The built-in Globecast feeds currently offer up to 480 × 384. The official
+Saudi Broadcasting Authority YouTube channels offered 1920 × 1080 in testing.
+The YouTube links follow each channel's current live programme. Actual video
+quality is selected by the provider's player and depends on availability.
+https://www.youtube.com/channel/UCos52azQNBgW63_9uDJoPDA/live
+https://www.youtube.com/channel/UCROKYPep-UuODNwyipe6JMw/live
+BaytOS renders at 4K in a compatible browser. The Samsung app uses its
+1920 × 1080 interface canvas and the TV scales it to the panel.
 
 Qur’an and reminders
 Haramain imam recordings use the Hafs Murattal catalogue from MP3Quran.

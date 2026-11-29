@@ -80,6 +80,16 @@
 }
 .watch-live .video-host video { object-fit: contain; }
 .watch-live .controls { margin-top: .5rem; justify-content: flex-end; }
+.watch-live #watch-alternate {
+  color: #221d16;
+  background: #f2e7d4;
+  border-color: #fff4df;
+  font-weight: 650;
+}
+.watch-live #watch-alternate:focus-visible {
+  color: #221d16;
+  background: #fff5e3;
+}
 .watch-live #watch-status { margin-top: .35rem; }
 @media (prefers-reduced-motion: no-preference) {
   .watch-live:not([hidden]) .drawer-heading,
