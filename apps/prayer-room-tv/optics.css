@@ -528,3 +528,22 @@ html:not(.samsung-tv):not(.solid) .room :is(.reciter-picker, .surah-library, .qu
   }
   @keyframes drawer-arrival { from { opacity: .4; } to { opacity: 1; } }
 }
+
+/* Typography and photographs carry the color. Focus gets one quiet edge. */
+:root {
+  --ink: #f5f5f7;
+  --night: #101113;
+  --sand: #e3d0b0;
+  --optic-base: rgb(24 26 30 / 62%);
+}
+.quiet { --optic-light: linear-gradient(174deg, #f2eee817, transparent 69%); }
+.room .quiet:focus-visible {
+  outline-width: max(2px, .09rem);
+  outline-offset: .12rem;
+}
+@media (min-width: 761px) {
+  .room .watch .section-head { margin-bottom: .52rem; }
+}
+.hero .analog { --dial-size: clamp(7rem, 13vw, 28rem); }
+.prayer-strip.glass { border-color: #fff5e520; }
+.prayer-strip .prayer-name { font-weight: 550; }

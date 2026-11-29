@@ -45,13 +45,13 @@ body[data-view="listen"] .scenery { visibility: hidden; }
   mask-image: linear-gradient(0deg, transparent, #000 32%);
 }
 .artist-portrait:not([data-reciter="saud-shuraim"]) {
-  -webkit-mask-image: linear-gradient(0deg, transparent, #000 29% 82%, transparent 100%);
-  mask-image: linear-gradient(0deg, transparent, #000 29% 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(0deg, transparent, #000 28% 74%, transparent 100%);
+  mask-image: linear-gradient(0deg, transparent, #000 28% 74%, transparent 100%);
 }
 .artist-portrait::before {
   position: absolute;
   content: "";
-  inset: 1.25rem 0 0;
+  inset: 0;
   background: var(--imam-portrait) center var(--imam-position, 26%) / cover no-repeat;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 77%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 24%, #000 77%, transparent);

@@ -20,6 +20,10 @@
   function enter() {
     if (!eligible() || body.classList.contains("ambient")) return;
     restoreFocus = document.activeElement;
+    var interval = Math.floor(Date.now() / 900000);
+    body.dataset.ambientScene = interval % 2 ? "makkah" : "madinah";
+    body.dataset.ambientPosition = String(interval % 3);
+    get("ambient-display").hidden = false;
     body.classList.add("ambient");
     get("view-home").focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -32,6 +36,7 @@
   }
   function wake() {
     body.classList.remove("ambient");
+    get("ambient-display").hidden = true;
     if (
       restoreFocus &&
       restoreFocus !== body &&

@@ -38,5 +38,6 @@ Back opens the mini-player and keeps the recitation playing across Prayer
 Room’s screens. Samsung pauses the application when it leaves the foreground.
 
 Home shows a short rotating Arabic reminder alongside the Calgary analog
-clock. In Settings, choose an ambient delay, adjust Arabic text size, or
-reduce motion and transparency.
+clock. The ambient screen alternates between photographs of Makkah and Madinah.
+In Settings, choose an ambient delay, hide the analog clock, adjust Arabic
+text size, or reduce motion and transparency.

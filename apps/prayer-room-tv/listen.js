@@ -74,7 +74,7 @@
     if (sceneArt !== artist.art) {
       var next = 1 - activeScene;
       setArt(scenes[next], artist.group === "madinah"
-        ? { photo: "madinah.webp", position: "50% 55%" }
+        ? { photo: "madinah.webp", position: "50% 83%" }
         : artist);
       scenes[next].classList.add("is-visible");
       scenes[activeScene].classList.remove("is-visible");

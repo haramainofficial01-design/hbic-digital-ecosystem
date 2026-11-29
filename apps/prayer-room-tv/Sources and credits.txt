@@ -27,7 +27,8 @@ Photographs
 Makkah: Bjelica, “Kaaba at night in 2024.jpg”, cropped, CC0 1.0.
 https://commons.wikimedia.org/wiki/File:Kaaba_at_night_in_2024.jpg
 Madinah: TheHadiRahim, “Wide shot of the Green Dome at The Prophet's Mosque
-(Al Masjid-e-Nabawi).jpg”, cropped, CC0 1.0.
+(Al Masjid-e-Nabawi).jpg”, cropped for the broadcast tile and the
+1080p and 4K ambient backgrounds, CC0 1.0.
 https://commons.wikimedia.org/wiki/File:Wide_shot_of_the_Green_Dome_at_The_Prophet%27s_Mosque_(Al_Masjid-e-Nabawi).jpg
 
 Software and font

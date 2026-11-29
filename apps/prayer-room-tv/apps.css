@@ -1,29 +1,19 @@
+body[data-view="apps"] { --night: #121519; }
+body[data-view="apps"] .scenery { display: none; }
 body[data-view="apps"] {
-  --night: #111518;
-}
-body[data-view="apps"] .scenery {
-  height: 89vh;
-}
-body[data-view="apps"] .scenery img {
-  object-position: 50% 76%;
-}
-body[data-view="apps"] .scenery::after {
-  background:
-    linear-gradient(0deg, #111518 2%, #111518ea 22%, #111518ab 49%, #10141822 100%),
-    linear-gradient(90deg, #111518c2, #11151845 42%, #11151816 70%),
-    linear-gradient(180deg, #0b101682, transparent 30%);
+  background: radial-gradient(ellipse 80% 62% at 60% 0%, #282c35, #121519 90%);
 }
 
 #view-apps {
-  --dock-gap: .96rem;
+  --dock-gap: 1rem;
   --app-radius: .73rem;
-  padding-top: 4vh;
+  padding-top: 3.35vh;
 }
 #view-apps .collection-title {
   margin: 0 0 .85rem;
 }
 #view-apps .collection-title h1 {
-  font-size: 3.55rem;
+  font-size: 2.22rem;
   line-height: .98;
 }
 .apps-shelf {
@@ -49,17 +39,18 @@ body[data-view="apps"] .scenery::after {
   border-radius: var(--app-radius);
 }
 #view-apps .app-art {
-  height: clamp(6rem, 20vh, 11rem);
+  height: auto;
+  aspect-ratio: 2.46;
   border: 0;
   border-radius: var(--app-radius);
   background:
-    radial-gradient(ellipse at 19% -24%, #f4e7c337, transparent 76%),
-    linear-gradient(143deg, transparent 23%, #090d174e),
-    var(--tile-color, #314346);
+    radial-gradient(ellipse at 19% -24%, #e2d7c820, transparent 76%),
+    linear-gradient(145deg, #ffffff07, #090d1775),
+    var(--tile-color, #30363e);
   box-shadow: inset 0 1px #fff5da3d, 0 .2rem .68rem #10111652;
 }
 #view-apps .app-art::after {
-  opacity: .26;
+  opacity: .13;
   background-size: auto 129%;
   background-position: right -18% center;
 }
@@ -69,9 +60,6 @@ body[data-view="apps"] .scenery::after {
   height: 4.5rem;
   border-radius: .89rem;
   box-shadow: 0 .3rem .67rem #08090b5e;
-}
-#view-apps .app-dock-more .app-art {
-  height: clamp(4.2rem, 12.5vh, 8rem);
 }
 #view-apps .app-dock-more .app-mark {
   width: 3.05rem;
@@ -119,15 +107,15 @@ body[data-view="apps"] .scenery::after {
   margin-top: .76rem;
   font-size: .86rem;
 }
-.youtube { --tile-color: #65353a; }
-.primevideo { --tile-color: #1d4b63; }
-.netflix { --tile-color: #50262c; }
-.appletv { --tile-color: #3a3c4c; }
-.spotify { --tile-color: #22483e; }
-.disneyplus { --tile-color: #34395f; }
-.plex { --tile-color: #504037; }
-.twitch { --tile-color: #494267; }
-.youtubekids { --tile-color: #633745; }
+.youtube { --tile-color: #3e3036; }
+.primevideo { --tile-color: #213340; }
+.netflix { --tile-color: #35282e; }
+.appletv { --tile-color: #37373f; }
+.spotify { --tile-color: #273833; }
+.disneyplus { --tile-color: #28363b; }
+.plex { --tile-color: #3d352e; }
+.twitch { --tile-color: #373346; }
+.youtubekids { --tile-color: #402f38; }
 
 @media (prefers-reduced-motion: no-preference) {
   #view-apps .app-link {
@@ -139,12 +127,11 @@ body[data-view="apps"] .scenery::after {
 }
 @media (max-width: 760px) {
   #view-apps { --dock-gap: .65rem; padding-top: 1.38rem; }
-  #view-apps .collection-title h1 { font-size: 2.78rem; }
+  #view-apps .collection-title h1 { font-size: 2.1rem; }
   .app-dock-featured,
   .app-dock-more,
   .app-dock-room { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #view-apps .app-art { height: 7rem; }
-  #view-apps .app-dock-more .app-art { height: 4.85rem; }
+  #view-apps .app-art { min-height: 4.7rem; }
   #view-apps .app-shortcut { min-height: 3.15rem; }
 }
 

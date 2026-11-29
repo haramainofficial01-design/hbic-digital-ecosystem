@@ -1,7 +1,7 @@
 #options.preferences {
-  width: min(88vw, 46rem);
+  width: min(88vw, 45rem);
   max-height: 86vh;
-  padding: 1.5rem 1.72rem 1.16rem;
+  padding: 1.55rem 1.72rem 1.6rem;
   scrollbar-width: thin;
   scrollbar-color: #cfc5ae6e transparent;
 }
@@ -18,24 +18,47 @@
 
 .preferences-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.65rem;
+  grid-template-columns: 10.8rem minmax(0, 1fr);
+  gap: 1.8rem;
 }
 
-.preferences-column {
+.preferences-rail {
+  display: grid;
+  align-content: start;
+  gap: 0.14rem;
+  padding-right: 0.78rem;
+  border-right: 1px solid #fff2d625;
+}
+
+.preferences .preference-tab {
+  min-height: max(1.82rem, 44px);
+  padding: 0.34rem 0.66rem;
+  border-radius: 0.52rem;
+  color: #ded7ca;
+  font-size: 0.83rem;
+  font-weight: 650;
+  text-align: left;
+}
+
+.preferences .preference-tab[aria-current] {
+  color: #fff8eb;
+  background: linear-gradient(165deg, #f9ebd92c, #ffefdd10);
+  box-shadow: inset 0 1px #faead732;
+}
+
+.preferences-pages {
   min-width: 0;
 }
 
-.preference-group + .preference-group {
-  margin-top: 1.32rem;
+.preference-group {
+  padding: 0.25rem 0.1rem 0 0;
 }
 
 .preference-heading {
-  margin: 0 0 0.4rem;
-  color: #e9cc9e;
-  font-size: 0.79rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  margin: 0 0 0.68rem;
+  color: #f7ecda;
+  font-size: 1.03rem;
+  font-weight: 650;
 }
 
 .preference-row {
@@ -43,8 +66,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.72rem;
-  min-height: 2.44rem;
-  padding: 0.37rem 0;
+  min-height: 2.65rem;
+  padding: 0.42rem 0;
   border-top: 1px solid #f7e9d119;
 }
 
@@ -113,12 +136,38 @@
   margin-left: 0.14rem;
 }
 
-.preferences-footer {
-  display: flex;
+.preference-value {
+  color: #d9cdb9;
+  font-size: 0.81rem;
+  text-align: right;
+}
+
+.preferences .preference-toggle {
+  min-width: 2.34rem;
+  color: transparent;
+  font-size: 0;
+  padding: 0 0.32rem;
+  justify-content: flex-start;
+  background: #3a3a3a;
+  box-shadow: inset 0 1px #fcf5e82c;
+}
+
+.preferences .preference-toggle::after {
+  content: "";
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: #faf3e6;
+  box-shadow: 0 1px 5px #100e09aa;
+}
+
+.preferences .preference-toggle[aria-pressed="true"] {
   justify-content: flex-end;
-  margin-top: 0.94rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid #f7e9d119;
+  background: #497564;
+}
+
+.preferences .preference-toggle[aria-pressed="true"]::after {
+  background: #fff7e8;
 }
 
 /* Keep both languages readable while choosing which heading leads. */
@@ -192,6 +241,7 @@ html[data-preference-motion="reduced"] *::after {
 
 @media (max-width: 950px) {
   .preferences-layout {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
     gap: 1.1rem;
   }
 }
@@ -203,6 +253,13 @@ html[data-preference-motion="reduced"] *::after {
 
   .preferences-layout {
     grid-template-columns: 1fr;
+  }
+
+  .preferences-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 0 0.65rem;
+    border-right: 0;
+    border-bottom: 1px solid #fff2d625;
   }
 
   .preferences #settings-reciter {

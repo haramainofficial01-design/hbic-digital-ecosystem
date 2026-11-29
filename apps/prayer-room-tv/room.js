@@ -258,10 +258,17 @@
     byId("analog").setAttribute("aria-label", "Calgary time " + label);
     setDialHands(hour, minute, now);
     write("clock-date", dateLabel);
-    write(
-      "wall-time",
-      (hour || 12) + ":" + parts[2] + (Number(parts[1]) < 12 ? " AM" : " PM"),
-    );
+    var clockLabel = (hour || 12) + ":" + parts[2];
+    var period = Number(parts[1]) < 12 ? "AM" : "PM";
+    write("wall-time", clockLabel + " " + period);
+    write("ambient-time", clockLabel);
+    write("ambient-period", period);
+    write("ambient-date", dateLabel);
+    if (document.body.classList.contains("ambient")) {
+      var interval = Math.floor(now.getTime() / 900000);
+      document.body.dataset.ambientScene = interval % 2 ? "makkah" : "madinah";
+      document.body.dataset.ambientPosition = String(interval % 3);
+    }
     var friday = /^Fri/i.test(dateLabel);
     var fridayPrompt = byId("friday-note");
     if (fridayPrompt) fridayPrompt.hidden = !friday;
@@ -357,7 +364,11 @@
     );
     write("next-time", (next && next.adhan) || "—");
     write("next-iqamah", (next && next.iqamah) || "—");
-    write("hijri-date", valid ? snapshot.hijriDate || "" : "");
+    var hijri = valid ? snapshot.hijriDate || "" : "";
+    write("hijri-date", hijri);
+    write("ambient-hijri", hijri);
+    write("ambient-prayer", next ? next.name + " " + (waitingForIqamah ? "iqamah" : "adhan") + " · " +
+      (waitingForIqamah ? next.iqamah : next.adhan) : status);
     var rows = byId("prayer-rows");
     rows.textContent = "";
     (valid ? snapshot.prayers : []).forEach(function (p) {
@@ -928,7 +939,7 @@
       delete player.dataset.portrait;
       player.style.removeProperty("--player-portrait");
     }
-    player.style.setProperty("--player-scene", 'url("' + (reciter.group === "madinah" ? "madinah.webp" : "makkah.webp") + '")');
+    player.dataset.palette = reciter.group;
     miniOpen.setAttribute("aria-label", "Open Now Playing, " + track.name + ", " + trackArtist.title);
     if (navigator.mediaSession && typeof MediaMetadata !== "undefined") {
       navigator.mediaSession.metadata = new MediaMetadata({ title: track.name, artist: trackArtist.title, album: "Qur’an recitation" });
@@ -1178,7 +1189,9 @@
     closeDrawer(player);
   };
   function openSettings(trigger) {
-    openDrawer(settings, trigger, byId("settings-language") || byId("arm-adhan"));
+    var first = byId("settings-general");
+    if (first) first.click();
+    openDrawer(settings, trigger, first || byId("arm-adhan"));
   }
   byId("settings").onclick = function () { openSettings(this); };
   byId("close-settings").onclick = function () {

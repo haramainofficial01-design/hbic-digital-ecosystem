@@ -44,96 +44,58 @@
     transform: scale(1.024);
   }
 }
-.ambient .top,
-.ambient .schedule,
-.ambient .watch {
-  display: none;
+body:not(.ambient) .ambient-scene { display: none; }
+.ambient :is(.top, .hero, .schedule, .watch) { display: none; }
+.ambient .room { width: 100%; padding: 0; }
+.ambient #view-home { outline: 0; }
+.ambient .scenery { position: fixed; height: 100%; min-height: 0; }
+.ambient .scenery img { object-position: center; }
+.ambient-scene {
+  position: absolute;
+  inset: 0;
+  background: url("art/madinah-ambient.webp") center / cover no-repeat;
+  opacity: 0;
 }
-.ambient .scenery {
-  position: fixed;
-  height: 100%;
-  min-height: 0;
+.ambient[data-ambient-scene="madinah"] .ambient-scene { opacity: 1; }
+@media (max-width: 2000px) {
+  .ambient-scene { background-image: url("art/madinah-ambient-hd.webp"); }
 }
-.ambient .scenery img {
-  object-position: center;
-}
+html.samsung-tv .ambient-scene { background-image: url("art/madinah-ambient-hd.webp"); }
 .ambient .scenery::after {
   background:
-    linear-gradient(
-      90deg,
-      rgba(4, 11, 15, 0.84),
-      rgba(4, 11, 15, 0.53) 32%,
-      transparent 70%
-    ),
-    linear-gradient(0deg, #060f14a8, transparent 36%);
+    linear-gradient(90deg, #090d1290, #090d123b 48%, transparent 76%),
+    linear-gradient(0deg, #080b10a0, transparent 28%);
 }
-.ambient .room {
-  width: 87%;
-  padding: 0;
-}
-.ambient #view-home {
-  outline: 0;
-}
-.ambient .hero {
+.ambient-display {
   min-height: 100vh;
-  height: auto;
-  padding: 0;
-  align-items: center;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  padding: 5vh 8vw;
+  transform: translateX(var(--ambient-shift, 0));
+  text-shadow: 0 .08em .53em #07090dc4;
 }
-.ambient .prayer-title #next-ar {
-  font-size: 6.4rem;
+.ambient[data-ambient-position="1"] { --ambient-shift: 1vw; }
+.ambient[data-ambient-position="2"] { --ambient-shift: -.65vw; }
+.ambient-clock {
+  font: 600 clamp(5rem, 14vw, 24rem)/.77 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: -.072em;
+  white-space: nowrap;
 }
-.ambient .prayer-title h1 {
-  font-size: 2.9rem;
+.ambient-clock small {
+  font: 560 .14em/1 Manrope, sans-serif;
+  letter-spacing: .025em;
 }
-.ambient .countdown strong {
-  font-size: 3.65rem;
-}
-.ambient .hero .analog {
-  --dial-size: clamp(8rem, 18vw, 47rem);
-}
-.ambient .clock-aside {
-  align-self: flex-start;
-  margin-top: 10vh;
+.ambient-dates { display: flex; flex-wrap: wrap; gap: .15rem .8rem; margin-top: .86rem; color: #e9e6de; font-size: .89rem; }
+.ambient-prayer { margin-top: .55rem; color: #f5e2bf; font-size: 1rem; font-weight: 640; }
+html[data-preference-analog-clock="false"] #analog { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ambient-scene { transition: opacity .65s ease; }
+  .ambient-display { transition: transform .4s ease-out; }
 }
 @media (max-width: 760px) {
-  .ambient .prayer-title #next-ar {
-    font-size: 3.5rem;
-  }
-  .ambient .prayer-title h1 {
-    font-size: 1.5rem;
-  }
-  .ambient .countdown strong {
-    font-size: 2.65rem;
-  }
-  .ambient .hero .analog {
-    --dial-size: 4.8rem;
-  }
-  .ambient .clock-aside {
-    position: absolute;
-    right: 7%;
-    top: 0;
-  }
-}
-.ambient .top {
-  display: block;
-  position: absolute;
-  left: 6.5%;
-  top: 5vh;
-}
-.ambient .top .tabs,
-.ambient .utilities {
-  display: none;
-}
-.ambient .brand img {
-  width: 1.8rem;
-  height: 1.8rem;
-}
-.ambient .brand strong {
-  font-size: 0.95rem;
-}
-.ambient .brand span {
-  font-size: 0.68rem;
+  .ambient-display { padding-inline: 7vw; }
+  .ambient-dates, .ambient-prayer { font-size: 1rem; }
 }
 
 /* Focus on the TV travels a couple of physical raster pixels. Photo and text
