@@ -36,3 +36,24 @@ export function getAcademyStarMonths(input: unknown, now = new Date()) {
 export function academyStarMonthLabel(month: string, locale = "en-CA") {
   return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", calendar: "gregory", timeZone: "UTC" }).format(new Date(`${month}-15T12:00:00Z`));
 }
+
+
+export const novemberAcademyCelebration = {
+  month: "2026-11",
+  poster: "/academy/november-2026-fun-class.png",
+  posterDescription: "November Fun Class, Monday, November 30, from 5 PM to Isha at Masjid Bilal. Games, food and an Islamic talk and presentation."
+} as const;
+
+export function academyCelebrationPresentation(months: AcademyStarMonth[], now: Date) {
+  const rows = getAcademyStarMonths(months, now);
+  const latest = rows.at(-1);
+  const localMonth = dateStringInTimeZone(now, masjidTimeZone).slice(0, 7);
+  const showNovember = localMonth >= novemberAcademyCelebration.month &&
+    (!latest || latest.month <= novemberAcademyCelebration.month);
+  const featured = showNovember && latest?.month !== novemberAcademyCelebration.month ? undefined : latest;
+  return {
+    showNovember,
+    featured,
+    previous: rows.filter(row => row !== featured).reverse()
+  };
+}
