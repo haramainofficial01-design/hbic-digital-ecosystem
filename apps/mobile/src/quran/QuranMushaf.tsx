@@ -35,12 +35,13 @@ function pageHasAyah(page: MushafPage | null | undefined, key: string) {
   return page?.lines.some(line => line.words.some(word => word.key === key)) ?? false;
 }
 
-function MushafLeaf({ number, page, selected, revision, showFolio, onReady, onAyah, onTurn, onRetry }: {
+function MushafLeaf({ number, page, selected, revision, showFolio, viewportHeight, onReady, onAyah, onTurn, onRetry }: {
   number: number | null;
   page: MushafPage | null | undefined;
   selected: string;
   revision: number;
   showFolio: boolean;
+  viewportHeight?: number;
   onReady: (page: MushafPage) => void;
   onAyah: (page: MushafPage, key: string) => void;
   onTurn: (direction: 1 | -1) => void;
@@ -51,7 +52,8 @@ function MushafLeaf({ number, page, selected, revision, showFolio, onReady, onAy
   const [problem, setProblem] = useState<{ page: number; revision: number; message: string }>();
   const webView = useRef<WebView>(null);
   // The reader owns selection across both leaves. Keep the loaded fonts and page stable.
-  const html = useMemo(() => ({ html: page ? mushafDocument(page, theme.mode === "dark", "") : "" }), [page, theme.mode]);
+  const immersive = viewportHeight !== undefined;
+  const html = useMemo(() => ({ html: page ? mushafDocument(page, theme.mode === "dark", "", undefined, immersive) : "" }), [page, theme.mode, immersive]);
   const message = page === null ? pageLoadError : problem?.page === number && problem.revision === revision ? problem.message : null;
   const selectionScript = `window.hbicSelectMushafAyah?.(${JSON.stringify(selected)}); true;`;
 
@@ -61,7 +63,7 @@ function MushafLeaf({ number, page, selected, revision, showFolio, onReady, onAy
 
   return <View style={styles.leaf}>
     <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={[styles.paper, {
-      height: width ? width * 1.53 : 530, backgroundColor: theme.mode === "dark" ? "#152B35" : "#FBF8EF",
+      height: viewportHeight ?? (width ? width * 1.53 : 530), borderRadius: immersive ? 0 : 8, backgroundColor: theme.mode === "dark" ? "#152B35" : "#FBF8EF",
     }]}>
       {page && !message ? <WebView ref={webView} key={`${page.page}:${revision}:${theme.mode}`} source={html} originWhitelist={["about:blank"]}
         style={styles.webPage} scrollEnabled={false} bounces={false} showsVerticalScrollIndicator={false}
@@ -125,6 +127,8 @@ export function QuranMushaf({ reference, library, audio, onOpenAyah, onReaderLay
   const current = first?.page === page ? first : second?.page === page ? second : null;
   const tabletopActive = tabletop !== null;
   const duo = geometry?.duo === 1;
+  const [readerHeight, setReaderHeight] = useState(0);
+  const viewportHeight = duo ? (tabletop?.top ?? (readerHeight || undefined)) : undefined;
   const landscapeCover = !!geometry && duo && presentation.kind === "single" && geometry.width > geometry.height;
   const standPose = isMushafNightStand(geometry);
   const night = landscapeCover && (nightRequested || (standPose && !nightDismissed));
@@ -221,20 +225,20 @@ export function QuranMushaf({ reference, library, audio, onOpenAyah, onReaderLay
   }
 
   const renderLeaf = (number: number | null, data: MushafPage | null | undefined) =>
-    <MushafLeaf number={number} page={data} selected={selected} revision={reload} showFolio={!tabletop}
+    <MushafLeaf number={number} page={data} selected={selected} revision={reload} showFolio={!tabletop && !duo} viewportHeight={viewportHeight}
       onReady={ready} onAyah={choose} onTurn={turn} onRetry={retry} />;
 
   const facingPages = spread && secondNumber !== null;
-  const leafWidth = facingPages && geometry ? Math.max(210, Math.floor((geometry.height - (duo ? 76 : 94)) / 1.53)) : undefined;
+  const leafWidth = facingPages && geometry && !duo ? Math.max(210, Math.floor((geometry.height - 94) / 1.53)) : undefined;
   const pages = facingPages ? <View style={styles.spread}>
-    <View style={hinge ? [styles.hingeLeaf, { width: hinge.right }] : styles.facingLeaf}>
+    <View style={hinge ? [!duo && styles.hingeLeaf, { width: hinge.right }] : styles.facingLeaf}>
       <View style={{ width: "100%", maxWidth: leafWidth, alignSelf: "flex-start" }}>{renderLeaf(firstNumber, first)}</View>
     </View>
-    <View style={{ width: hinge?.gap ?? 14 }} />
-    <View style={hinge ? [styles.hingeLeaf, { width: hinge.left }] : styles.facingLeaf}>
+    <View style={{ width: hinge?.gap ?? (duo ? 4 : 14) }} />
+    <View style={hinge ? [!duo && styles.hingeLeaf, { width: hinge.left }] : styles.facingLeaf}>
       <View style={{ width: "100%", maxWidth: leafWidth, alignSelf: "flex-end" }}>{renderLeaf(secondNumber, second)}</View>
     </View>
-  </View> : tabletop ? <View style={{ width: "100%", maxWidth: Math.max(205, Math.floor((tabletop.top - 30) / 1.53)), alignSelf: "center" }}>
+  </View> : tabletop && !duo ? <View style={{ width: "100%", maxWidth: Math.max(205, Math.floor((tabletop.top - 30) / 1.53)), alignSelf: "center" }}>
     {renderLeaf(firstNumber, first)}
   </View> : renderLeaf(firstNumber, first);
   const pageButton = (direction: 1 | -1, icon: "chevron-back" | "chevron-forward") =>
@@ -276,7 +280,7 @@ export function QuranMushaf({ reference, library, audio, onOpenAyah, onReaderLay
   const layoutSwitch = !focused ? <QuranReadingLayout library={library} onAyahView={() => onOpenAyah(selectedKey.current)} /> : null;
   const audioLabel = playing ? "Pause" : "Listen to Ayah";
 
-  return <View style={styles.reader}>
+  return <View style={[styles.reader, duo && !night && { backgroundColor: theme.mode === "dark" ? "#152B35" : "#FBF8EF" }]} onLayout={event => setReaderHeight(event.nativeEvent.layout.height)}>
     {!isMacQuranHost ? <QuranFoldRegion onChange={setGeometry} /> : null}
     {night ? <ScrollView testID="mushaf-night-stand" style={[styles.reader, styles.nightSurface]}
       showsVerticalScrollIndicator={false} contentContainerStyle={styles.nightContent}>
@@ -297,7 +301,7 @@ export function QuranMushaf({ reference, library, audio, onOpenAyah, onReaderLay
       </View>
     </ScrollView> : tabletop ? <>
       <ScrollView testID="mushaf-tabletop-page" style={{ height: tabletop.top, flexGrow: 0, flexShrink: 0 }}
-        contentContainerStyle={styles.upperPage} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={!duo}>
+        contentContainerStyle={!duo ? styles.upperPage : undefined} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={!duo}>
         {pages}
       </ScrollView>
       <View style={{ height: tabletop.gap }} />
@@ -312,14 +316,15 @@ export function QuranMushaf({ reference, library, audio, onOpenAyah, onReaderLay
     </> : <ScrollView testID={spread ? "mushaf-spread" : "mushaf-single"} style={styles.reader}
       automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={!duo}
-      contentContainerStyle={[styles.scroller, spread && styles.spreadScroller, hinge && styles.hingeScroller]}>
-      <View style={hinge ? { width: hinge.right, paddingHorizontal: 12, alignSelf: "flex-end", gap: 10 } : styles.controls}>
+      contentContainerStyle={[styles.scroller, spread && styles.spreadScroller, hinge && styles.hingeScroller, duo && styles.immersiveScroller]}>
+      {duo ? pages : null}
+      <View style={hinge ? { width: hinge.right, paddingHorizontal: 12, alignSelf: "flex-end", gap: 10 } : [styles.controls, duo && styles.immersiveControls]}>
         {!spread && !duo ? layoutSwitch : null}
         {controls}
         {landscapeCover ? <AppButton label="Night Stand" icon="moon-outline" variant="ghost" onPress={() => setNightRequested(true)} /> : null}
       </View>
-      {pages}
-      <View style={hinge ? { width: hinge.right, paddingHorizontal: 12, alignSelf: "flex-end", gap: 10 } : styles.controls}>
+      {!duo ? pages : null}
+      <View style={hinge ? { width: hinge.right, paddingHorizontal: 12, alignSelf: "flex-end", gap: 10 } : [styles.controls, duo && styles.immersiveControls]}>
         {spread || duo ? layoutSwitch : null}
         {!spread ? <Text style={[styles.credit, { color: theme.colors.muted }]}>Tap an ayah for audio, bookmarks or meaning. Swipe to turn the page.</Text> : null}
         {tools}
@@ -331,6 +336,8 @@ export function QuranMushaf({ reference, library, audio, onOpenAyah, onReaderLay
 const styles = StyleSheet.create({
   reader: { flex: 1, minHeight: 0 },
   scroller: { padding: 14, gap: 10, width: "100%", maxWidth: 650, alignSelf: "center" },
+  immersiveScroller: { padding: 0, maxWidth: undefined },
+  immersiveControls: { paddingHorizontal: 12, paddingBottom: 10 },
   spreadScroller: { maxWidth: 1050 },
   hingeScroller: { paddingHorizontal: 0, maxWidth: undefined, direction: "ltr" },
   controls: { gap: 10, width: "100%", maxWidth: 650, alignSelf: "center" },
@@ -343,7 +350,7 @@ const styles = StyleSheet.create({
   facingLeaf: { flex: 1, minWidth: 0 },
   hingeLeaf: { paddingHorizontal: 12 },
   leaf: { width: "100%", gap: 6 },
-  paper: { borderRadius: 8, overflow: "hidden" },
+  paper: { overflow: "hidden" },
   webPage: { backgroundColor: "transparent" },
   loading: { flex: 1 },
   leafStatus: { flex: 1, justifyContent: "center", padding: 12 },
