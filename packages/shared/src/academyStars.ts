@@ -39,8 +39,8 @@ export function academyStarMonthLabel(month: string, locale = "en-CA") {
 
 
 export const academyStarCategories = [
-  { side: "brothers", label: "Boys" },
-  { side: "sisters", label: "Girls" }
+  { side: "brothers", label: "Brothers" },
+  { side: "sisters", label: "Sisters" }
 ] as const;
 
 export function academyCelebrationPresentation(months: AcademyStarMonth[], now: Date) {
