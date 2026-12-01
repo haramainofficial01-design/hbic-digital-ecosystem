@@ -22,15 +22,8 @@
 .reel:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
 @media (max-width: 540px) { .students { grid-template-columns: 1fr; gap: 28px; } .heading { margin-bottom: 24px; } .registration .button { width: 100%; } }
 @media (prefers-color-scheme: dark) { .sisters figcaption { color: inherit; } }
-.celebration { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); align-items: center; gap: clamp(24px, 6vw, 84px); }
-.celebration img { display: block; width: 100%; height: auto; border-radius: 16px; }
-.reveal h3 { margin: 0; font-size: clamp(26px, 3.2vw, 44px); line-height: 1.15; }
-.reveal dl { margin: 20px 0 0; }
-.reveal dl > div { display: grid; gap: 4px; padding: 16px 0; border-top: 1px solid var(--line); }
-.reveal dt { color: var(--muted); }
-.reveal dd { margin: 0; font-size: clamp(20px, 2.2vw, 29px); font-weight: 650; }
+.category { display: block; margin-bottom: 4px; color: var(--muted); font-size: 1rem; font-weight: 550; }
 .archive { border-top: 1px solid var(--line); margin-top: 32px; padding-block: 24px; }
 .archive h3 { margin: 0 0 16px; font-size: 24px; }
 .archive h4 { margin: 0 0 8px; color: var(--muted); }
 .archive ul { margin: 0 0 16px; padding-inline-start: 20px; }
-@media (max-width: 640px) { .celebration { grid-template-columns: 1fr; } }
