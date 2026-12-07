@@ -153,9 +153,9 @@ struct MasjidPrayerWidgetView: View {
                 Text(effectivePrayer.name)
                     .font(.title2.bold())
                     .minimumScaleFactor(0.75)
-                Text(effectivePrayer.time)
+                Text("\(effectivePrayer.kind) \(effectivePrayer.time)")
                     .font(.headline.monospacedDigit())
-                if let iqamah = effectivePrayer.iqamah {
+                if effectivePrayer.kind == "Adhan", let iqamah = effectivePrayer.iqamah {
                     Text("Iqamah \(iqamah)")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
@@ -192,7 +192,7 @@ struct MasjidPrayerWidgetView: View {
                         .font(.title.bold())
                     Text("\(effectivePrayer.kind) \(effectivePrayer.time)")
                         .font(.subheadline.bold())
-                    if let iqamah = effectivePrayer.iqamah {
+                    if effectivePrayer.kind == "Adhan", let iqamah = effectivePrayer.iqamah {
                         Text("Iqamah \(iqamah)")
                             .font(.subheadline)
                     }
@@ -252,9 +252,9 @@ struct MasjidPrayerWidgetView: View {
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(effectivePrayer.time)
+                        Text("\(effectivePrayer.kind) \(effectivePrayer.time)")
                             .font(.title3.bold().monospacedDigit())
-                        if let iqamah = effectivePrayer.iqamah {
+                        if effectivePrayer.kind == "Adhan", let iqamah = effectivePrayer.iqamah {
                             Text("Iqamah \(iqamah)")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -327,7 +327,7 @@ struct MasjidPrayerWidgetView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Next: \(effectivePrayer.name)")
                     .font(.headline)
-                Text("Adhan \(effectivePrayer.time)")
+                Text("Adhan \(effectivePrayer.adhanTime)")
                     .font(.caption)
                 if let doorsClose = snapshot.jumuahDoorsCloseDateValue,
                    snapshot.isJumuahServiceDay(at: entry.date),

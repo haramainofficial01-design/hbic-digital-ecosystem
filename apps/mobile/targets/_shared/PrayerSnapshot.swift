@@ -383,7 +383,7 @@ struct MasjidPrayerSnapshot: Codable, Hashable {
                 return MasjidEffectivePrayer(
                     key: prayer.key,
                     name: prayer.name,
-                    time: waitingForIqamah ? (prayer.iqamah ?? prayer.adhan) : prayer.adhan,
+                    time: waitingForIqamah ? (prayer.iqamah ?? MasjidDateParser.displayTime(iqamahDate!, timeZoneIdentifier: masjidTimeZoneIdentifier)) : prayer.adhan,
                     date: waitingForIqamah ? iqamahDate! : adhanDate,
                     iqamah: prayer.iqamah,
                     iqamahDate: iqamahDate,
@@ -406,7 +406,9 @@ struct MasjidPrayerSnapshot: Codable, Hashable {
         return MasjidEffectivePrayer(
             key: fajr.key,
             name: fajr.name,
-            time: waitingForIqamah ? tomorrowFajrIqamah! : MasjidDateParser.displayTime(tomorrowFajrDateValue, timeZoneIdentifier: masjidTimeZoneIdentifier),
+            time: waitingForIqamah
+                ? (tomorrowFajrIqamah ?? MasjidDateParser.displayTime(tomorrowIqamahDate!, timeZoneIdentifier: masjidTimeZoneIdentifier))
+                : MasjidDateParser.displayTime(tomorrowFajrDateValue, timeZoneIdentifier: masjidTimeZoneIdentifier),
             date: waitingForIqamah ? tomorrowIqamahDate! : tomorrowFajrDateValue,
             iqamah: tomorrowFajrIqamah,
             iqamahDate: tomorrowIqamahDate,
