@@ -30,7 +30,11 @@ class HBICPrayerWidgetProvider : AppWidgetProvider() {
     super.onReceive(context, intent)
     if (intent.action !in setOf(AppWidgetManager.ACTION_APPWIDGET_UPDATE, AppWidgetManager.ACTION_APPWIDGET_OPTIONS_CHANGED,
         Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, advanceAction, refreshAction)) return
-    refreshAll(context)
+    // AppWidgetProvider dispatches widget updates and resizes to the overrides above.
+    if (intent.action != AppWidgetManager.ACTION_APPWIDGET_UPDATE &&
+        intent.action != AppWidgetManager.ACTION_APPWIDGET_OPTIONS_CHANGED) {
+      refreshAll(context)
+    }
     val manager = AppWidgetManager.getInstance(context)
     if (manager.getAppWidgetIds(ComponentName(context, HBICPrayerWidgetProvider::class.java)).isEmpty()) return
     val prefs = context.getSharedPreferences("hbic_prayer_widget", Context.MODE_PRIVATE)
@@ -95,13 +99,23 @@ class HBICPrayerWidgetProvider : AppWidgetProvider() {
       val events = mutableListOf<Focus>()
       val prayers = snapshot.optJSONArray("prayers") ?: return null
       for (index in 0 until prayers.length()) {
-        val prayer = prayers.getJSONObject(index)
+        val prayer = prayers.optJSONObject(index) ?: continue
         if (prayer.optString("key") == "sunrise") continue
-        instant(prayer.optString("adhanDate"))?.let { events.add(Focus(prayer.optString("name"), "Adhan", prayer.optString("adhan"), it)) }
-        instant(prayer.optString("iqamahDate"))?.let { events.add(Focus(prayer.optString("name"), "Iqamah", prayer.optString("iqamah"), it)) }
+        val name = prayer.optString("name")
+        val adhan = prayer.optString("adhan")
+        val adhanAt = instant(prayer.optString("adhanDate")) ?: continue
+        if (name.isBlank() || adhan.isBlank() || prayer.isNull("adhan")) continue
+        events.add(Focus(name, "Adhan", adhan, adhanAt))
+        val iqamah = prayer.optString("iqamah")
+        val iqamahAt = instant(prayer.optString("iqamahDate"))
+        if (iqamahAt != null && iqamahAt > adhanAt && iqamah.isNotBlank() && !prayer.isNull("iqamah")) {
+          events.add(Focus(name, "Iqamah", iqamah, iqamahAt))
+        }
       }
+      val tomorrowAdhanAt = instant(snapshot.optString("tomorrowFajrDate"))
       for ((field, kind) in listOf("tomorrowFajrDate" to "Adhan", "tomorrowFajrIqamahDate" to "Iqamah")) {
         instant(snapshot.optString(field))?.let { at ->
+          if (kind == "Iqamah" && (tomorrowAdhanAt == null || at <= tomorrowAdhanAt)) return@let
           val zone = if (at >= 1793520000000L) "GMT-06:00" else "America/Edmonton"
           val display = SimpleDateFormat("h:mm a", Locale.CANADA).apply { timeZone = TimeZone.getTimeZone(zone) }.format(at)
           events.add(Focus("Fajr", kind, display, at))
