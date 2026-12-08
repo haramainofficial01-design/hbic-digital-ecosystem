@@ -6,6 +6,7 @@ import { academyBillableChildCount, ACADEMY_LAST_BILLING_MONTH, ACADEMY_TERM_END
 import { activatePendingAcademyCardRegistration, academyDb, AcademyError, getAcademyFamily, getAcademyPricing } from "./academyStore";
 import { cardReceiptEmail, queueAcademyEmail } from "./academyEmail";
 import { academyCorrectedMonthPaidCents, existingAcademyUnderchargeInvoiceStatus } from "./academyCheckoutState";
+import { academyInvoiceTuitionPeriod, findUniquePaidAcademyInvoice } from "./academyReconcile";
 
 // 00:00 Calgary on February 1, before Stripe's February renewal. The final
 // February 1 class remains included in January tuition after billing stops.
@@ -871,11 +872,12 @@ export async function applyAcademyStripeEvent(event: Stripe.Event) {
     const lines = (data.lines as { data?: { period?: { start?: number } }[] } | undefined)?.data ?? [];
     const periodStart = Number(lines[0]?.period?.start ?? data.created);
     if (!Number.isSafeInteger(periodStart) || periodStart <= 0) throw new AcademyError("Invoice billing period is unavailable.", 503);
-    const initialPeriod = String(subscription.metadata.academyInitialBillingPeriod ?? "");
-    period = underchargeAdjustment && /^\d{4}-\d{2}$/.test(adjustmentPeriod) ? adjustmentPeriod :
-      String(data.billing_reason ?? "") === "subscription_create" && /^\d{4}-\d{2}$/.test(initialPeriod)
-        ? initialPeriod
-        : calgaryBillingPeriod(new Date(periodStart * 1000));
+    // A delayed first invoice can be billed months after registration. The
+    // registration's start month is not proof of which month this invoice
+    // covers; use Stripe's actual service-period start to avoid posting a
+    // December payment into an older month (or colliding with its cash ledger).
+    period = academyInvoiceTuitionPeriod({ periodStart,
+      ...(underchargeAdjustment ? { adjustmentPeriod } : {}) }) ?? "";
     amountCents = Number(event.type === "invoice.paid" ? data.amount_paid : data.amount_remaining);
     invoiceUrl = typeof data.hosted_invoice_url === "string" ? data.hosted_invoice_url : null;
   } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
@@ -1025,4 +1027,89 @@ export async function applyAcademyStripeEvent(event: Stripe.Event) {
     }
     tx.create(markerRef, { type: event.type, objectId: String(data.id ?? ""), processedAt: now });
   });
+}
+
+/** Reconcile an already-paid Stripe invoice into one Academy month. This never creates or retries a charge. */
+export async function reconcileAcademyPaidInvoice(uid: string, period: string, actor: { uid: string; email: string }) {
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid) || !/^\d{4}-\d{2}$/.test(period) ||
+      !actor.uid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(actor.email)) {
+    throw new AcademyError("Choose a valid Academy family and tuition month.");
+  }
+  if (!cardBillingConfigured()) throw new AcademyError("Live Academy card billing is not available for reconciliation.", 503);
+  const db = academyDb();
+  const familyRef = db.collection("academyFamilies").doc(uid);
+  const familySnapshot = await familyRef.get();
+  if (!familySnapshot.exists) throw new AcademyError("Academy registration was not found.", 404);
+  const familyData = familySnapshot.data()!;
+  if (familyData.paymentChoice !== "card") throw new AcademyError("This Academy family is not set up for card tuition.", 409);
+  const subscriptionId = String(familyData.stripeSubscriptionId ?? "");
+  const registrationId = String(familyData.registrationId ?? "");
+  if (!subscriptionId || !registrationId) throw new AcademyError("The Academy card subscription is not fully linked. No payment record was changed.", 409);
+  const monthRef = familyRef.collection("months").doc(period);
+  const monthSnapshot = await monthRef.get();
+  if (!monthSnapshot.exists) throw new AcademyError("There is no tuition month to reconcile. No payment record was changed.", 404);
+  const month = monthSnapshot.data()!;
+  if (month.status === "paid") throw new AcademyError("This month is already recorded as paid.", 409);
+  const amountCents = Number(month.amountCents);
+  if (!Number.isSafeInteger(amountCents) || amountCents <= 0 || month.method === "cash") {
+    throw new AcademyError("This month is not an unpaid card tuition balance. No payment record was changed.", 409);
+  }
+
+  const stripe = academyStripe();
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  const customerId = objectId(subscription.customer);
+  const storedCustomerId = String(familyData.stripeCustomerId ?? "");
+  if (subscription.livemode !== (academyBillingMode() === "live") ||
+      subscription.metadata.academyFamilyUid !== uid ||
+      subscription.metadata.academyRegistrationId !== registrationId ||
+      (storedCustomerId && storedCustomerId !== customerId)) {
+    throw new AcademyError("Stripe subscription does not match this Academy registration. No payment record was changed.", 409);
+  }
+
+  const candidates = [];
+  for await (const invoice of stripe.invoices.list({ customer: customerId, limit: 100 })) {
+    const invoiceSubscriptionId = invoice.parent?.subscription_details?.subscription;
+    const linkedSubscriptionId = typeof invoiceSubscriptionId === "string" ? invoiceSubscriptionId : invoiceSubscriptionId?.id ?? "";
+    candidates.push({ invoiceId: invoice.id, status: invoice.status, livemode: invoice.livemode,
+      currency: invoice.currency, amountPaidCents: invoice.amount_paid, customerId: objectId(invoice.customer),
+      subscriptionId: linkedSubscriptionId, adjustment: invoice.metadata?.academyAdjustment === "undercharge",
+      periodStarts: invoice.lines.data.map((line) => line.period.start) });
+  }
+  const invoice = findUniquePaidAcademyInvoice(candidates, { invoicePeriod: period, amountCents,
+    livemode: academyBillingMode() === "live", customerId, subscriptionId });
+  if (!invoice) throw new AcademyError("No single paid Stripe invoice exactly matches this month and amount. No payment record was changed.", 409);
+
+  const stripeInvoice = await stripe.invoices.retrieve(invoice.invoiceId);
+  const invoiceUrl = stripeInvoice.hosted_invoice_url;
+  const paidAt = new Date((stripeInvoice.status_transitions.paid_at ?? stripeInvoice.created) * 1000).toISOString();
+  const now = new Date().toISOString();
+  const reconciliationRef = db.collection("academyStripeReconciliations").doc(invoice.invoiceId);
+  let alreadyReconciled = false;
+  await db.runTransaction(async (tx) => {
+    const [latestFamily, latestMonth, existingReconciliation] = await Promise.all([
+      tx.get(familyRef), tx.get(monthRef), tx.get(reconciliationRef)
+    ]);
+    if (!latestFamily.exists || String(latestFamily.data()?.registrationId ?? "") !== registrationId ||
+        latestFamily.data()?.paymentChoice !== "card" || String(latestFamily.data()?.stripeSubscriptionId ?? "") !== subscriptionId) {
+      throw new AcademyError("Academy registration changed during reconciliation. No payment record was changed.", 409);
+    }
+    if (latestMonth.data()?.status === "paid") {
+      if (String(latestMonth.data()?.invoiceId ?? "") === invoice.invoiceId) { alreadyReconciled = true; return; }
+      throw new AcademyError("A different payment is already recorded for this month. No payment record was changed.", 409);
+    }
+    if (existingReconciliation.exists) throw new AcademyError("A reconciliation audit already exists, but the tuition record no longer matches it. Contact HBIC before changing this month.", 409);
+    if (Number(latestMonth.data()?.amountCents) !== amountCents || latestMonth.data()?.method === "cash") {
+      throw new AcademyError("The tuition month changed during reconciliation. Refresh and review it before trying again.", 409);
+    }
+    tx.set(monthRef, { period, method: "card", status: "paid", amountCents, invoiceId: invoice.invoiceId,
+      invoiceUrl: invoiceUrl ?? null, paidAt, reconciledAt: now, updatedAt: now }, { merge: true });
+    tx.create(reconciliationRef, { familyId: uid, registrationId, period, invoiceId: invoice.invoiceId,
+      amountCents, actorUid: actor.uid, actorEmail: actor.email, reconciledAt: now });
+    tx.create(db.collection("academyAudit").doc(), { action: "card_payment_reconciled", familyId: uid,
+      registrationId, period, invoiceId: invoice.invoiceId, amountCents, actorUid: actor.uid, actorEmail: actor.email, at: now });
+    queueAcademyEmail(tx, db, cardReceiptEmail({ invoiceId: invoice.invoiceId, email: String(latestFamily.data()?.email ?? ""),
+      name: String(latestFamily.data()?.guardianName ?? ""), period, amountCents, paidAt,
+      invoiceUrl: invoiceUrl ?? null, testMode: false }));
+  });
+  return { period, amountCents, invoiceId: invoice.invoiceId, alreadyReconciled };
 }

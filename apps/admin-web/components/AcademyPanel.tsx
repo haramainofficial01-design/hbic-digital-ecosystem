@@ -192,6 +192,19 @@ export function AcademyPanel({ adminRequest, personalSession }: { adminRequest: 
     finally { setBusy(false); }
   }
 
+  async function reconcileCardPayment() {
+    if (!scanned || scanned.paymentChoice !== "card" || scanned.paymentState === "paid" || scanned.noTuitionDue) return;
+    if (!window.confirm(`Check Stripe for one already-paid ${scanned.billingPeriod} invoice matching ${scanned.guardianName} and ${amount(scanned.amountCents)}? This only records a payment Stripe confirms as paid; it will not charge or retry the card.`)) return;
+    setBusy(true); setMessage("");
+    try {
+      const data = await adminRequest("/api/admin/academy/reconcile-payment", { method: "POST", body: JSON.stringify({ familyId: scanned.id, period: scanned.billingPeriod }) });
+      await scan(scanned.passToken);
+      await load();
+      setMessage(`Stripe confirms ${amount(data.reconciliation.amountCents)} for ${data.reconciliation.period}; the Academy payment record is reconciled.`);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "No payment record was changed; Stripe reconciliation failed."); }
+    finally { setBusy(false); }
+  }
+
   async function confirmEnrollment() {
     if (!scanned || scanned.enrollmentState !== "conditional") return;
     if (!window.confirm(`Confirm that ${scanned.guardianName} was physically checked in at HBIC? This changes enrollment to ACTIVE but does not change payment status.`)) return;
@@ -225,7 +238,12 @@ export function AcademyPanel({ adminRequest, personalSession }: { adminRequest: 
     const reason = window.prompt(`Reason for cancelling ${childName}'s enrolment:`, "Parent requested cancellation")?.trim();
     const scheduled = family.children.find(child => child.id === childId)?.cancelEffectiveAt;
     const endNow = family.paymentChoice === "cash" && (Boolean(scheduled) || cancellationTiming === "now");
-    if (!reason || !window.confirm(`Cancel enrolment for ${childName} ${endNow ? "immediately" : "at the end of the current period"}? Paid receipts stay unchanged.${endNow ? " Unpaid cash tuition will be updated for the remaining children." : ""}`)) return;
+    const otherActiveChildren = family.children.filter(child => child.id !== childId && (!child.cancelEffectiveAt || Date.parse(child.cancelEffectiveAt) > Date.now())).length;
+    const tuitionEffect = endNow
+      ? otherActiveChildren ? " Unpaid tuition will be recalculated for the remaining enrolled children; paid history stays unchanged."
+        : " Any unpaid current-month tuition will be removed; paid history stays unchanged."
+      : " Paid receipts stay unchanged.";
+    if (!reason || !window.confirm(`Cancel enrolment for ${childName} ${endNow ? "immediately" : "at the end of the current period"}?${tuitionEffect}`)) return;
     setBusy(true); setMessage("");
     try {
       const data = await adminRequest("/api/admin/academy/cancel-child", { method: "POST", body: JSON.stringify({ familyId: family.id, childId, reason, endNow }) });
@@ -396,6 +414,7 @@ export function AcademyPanel({ adminRequest, personalSession }: { adminRequest: 
           {child.cancelEffectiveAt ? <><span>Enrolment ends {new Date(child.cancelEffectiveAt).toLocaleDateString("en-CA", { timeZone: resolvedMasjidTimeZone(new Date(child.cancelEffectiveAt)) })}</span>{scanned.paymentChoice === "cash" && Date.parse(child.cancelEffectiveAt) > Date.now() && scanned.enrollmentState !== "withdrawn" ? <button type="button" className="secondary" disabled={busy} onClick={() => void cancelChildEnrollment(scanned, child.id, child.name)}>End enrolment now · {child.name}</button> : null}</> : scanned.enrollmentState !== "withdrawn" ? <button type="button" className="secondary" disabled={busy} onClick={() => void cancelChildEnrollment(scanned, child.id, child.name)}>Cancel enrolment · {child.name}</button> : null}
         </li>)}</ul>
         {familyHasTuition(scanned) ? <div className="academy-admin-payment"><strong>{paymentLabel(scanned)}</strong><span>{scanned.billingPeriod} · {amount(tuitionReportCents(scanned))} · {scanned.billingMethod === "card" ? "Card" : "Cash"}</span>{correctionSummary(scanned) ? <span>{correctionSummary(scanned)}</span> : null}<span>Policy: {scanned.policyVersion ?? "not recorded"}{scanned.policyAcceptedAt ? ` · accepted ${new Date(scanned.policyAcceptedAt).toLocaleDateString("en-CA")}` : ""}</span></div> : null}
+        {familyHasTuition(scanned) && scanned.paymentChoice === "card" && scanned.paymentState !== "paid" && !scanned.noTuitionDue ? <button className="secondary" disabled={busy} onClick={() => void reconcileCardPayment()}>Reconcile paid Stripe invoice · no charge</button> : null}
         {familyHasTuition(scanned) && scanned.enrollmentState !== "withdrawn" ? <div className="academy-admin-card"><h4>Payment arrangement</h4>{scanned.pendingPaymentChoice === "cash" ? <p>Cash starts {scanned.paymentChangeEffectivePeriod}.</p> : null}<div className="academy-admin-actions"><button className="secondary" disabled={busy} onClick={() => void changeFamilyPayment("cash")}>Arrange cash payment</button><button className="secondary" disabled={busy} onClick={() => void changeFamilyPayment("card")}>Request secure card setup</button></div><small>Card setup requires parent authorization.</small></div> : null}
         {familyHasTuition(scanned) && history ? <><h4>Payment history</h4>{history.payments.length ? history.payments.map((payment) => <p key={payment.period}>{payment.period} · {payment.method} · {payment.status.replaceAll("_", " ")} · {amount(payment.amountCents)}{payment.paidAt ? ` · paid ${new Date(payment.paidAt).toLocaleDateString("en-CA")}` : ""}{correctionSummary(payment) ? ` · ${correctionSummary(payment)}` : ""}</p>) : <p>No payment months recorded yet.</p>}{history.receipts.length ? <><h4>Cash receipts</h4>{history.receipts.map((receipt) => <p key={receipt.number}>{receipt.number} · {receipt.period} · {amount(receipt.amountCents)}</p>)}</> : null}{history.audit.length ? <><h4>Recent record activity</h4>{history.audit.slice(0, 10).map((entry) => <p key={entry.id}>{entry.at ? new Date(entry.at).toLocaleString("en-CA") : "Date unavailable"} · {entry.action.replaceAll("_", " ")}</p>)}</> : null}</> : null}
         {familyHasTuition(scanned) && scanned.paymentChoice === "cash" && scanned.enrollmentStartPeriod && scanned.enrollmentStartPeriod > currentAcademyPeriod ? <p>Starts {scanned.enrollmentStartPeriod}-01; no tuition due before then.</p> : null}
