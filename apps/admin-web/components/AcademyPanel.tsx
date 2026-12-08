@@ -146,10 +146,7 @@ export function AcademyPanel({ adminRequest, personalSession }: { adminRequest: 
       if (familyHasTuition(data.family)) try {
         const detail = await adminRequest(`/api/admin/academy/family?familyId=${encodeURIComponent(data.family.id)}`);
         setHistory(detail as FamilyHistory);
-      } catch (error) {
-        const detail = error instanceof Error ? error.message : "Unknown request error.";
-        setMessage(`Pass verified, but the Academy payment ledger could not be loaded: ${detail}`);
-      }
+      } catch { setMessage("Pass verified, but the Academy payment ledger could not be loaded. Refresh the record before recording cash."); }
     } catch (error) { setScanned(null); setHistory(null); setMessage(error instanceof Error ? error.message : "Pass scan failed."); }
     finally { setBusy(false); }
   }

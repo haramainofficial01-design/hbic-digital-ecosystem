@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
 import { getAuth } from "firebase-admin/auth";
-import { FieldPath, getFirestore, type Firestore } from "firebase-admin/firestore";
+import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { academyBillableChildCount, ACADEMY_DEFAULT_MONTHLY_CENTS_PER_CHILD, ACADEMY_LAST_BILLING_MONTH, academyEnrollmentStartPeriod, academyRegistrationOpen, academyTuitionPeriod, calgaryBillingPeriod, dateStringInTimeZone, masjidTimeZone, parseAcademyRegistration, type AcademyPublicFamily, type AcademyRegistrationInput } from "@hbic/shared";
 import { getFirebaseApp } from "./firebaseAdmin";
 import { requireAdminSecret } from "./api";
@@ -708,15 +708,16 @@ export async function getAcademyPaymentHistory(uid: string) {
   const db = academyDb();
   const family = await db.collection(families).doc(uid).get();
   if (!family.exists) throw new AcademyError("Academy registration was not found.", 404);
-  const months = await family.ref.collection("months").orderBy(FieldPath.documentId(), "desc").limit(24).get();
+  const monthSnapshot = await family.ref.collection("months").get();
+  const months = monthSnapshot.docs.sort((a, b) => b.id.localeCompare(a.id)).slice(0, 24);
   // Adjustment records are keyed by family + month. Read their known document
   // IDs directly so admin history does not depend on a collection query index.
-  const adjustmentSnapshots = await Promise.all(months.docs.map((month) =>
+  const adjustmentSnapshots = await Promise.all(months.map((month) =>
     db.collection("academyBillingAdjustments").doc(`${uid}_${month.id}`).get()));
   const adjustmentByPeriod = new Map(adjustmentSnapshots
     .filter((doc) => doc.exists)
     .map((doc) => [String(doc.data()?.period ?? ""), doc.data()!]));
-  return months.docs.map((doc) => {
+  return months.map((doc) => {
     const data = doc.data();
     const adjustment = adjustmentByPeriod.get(doc.id);
     const invoiceUrl = typeof data.invoiceUrl === "string" ? data.invoiceUrl : "";
