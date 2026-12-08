@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
 import { getAuth } from "firebase-admin/auth";
-import { getFirestore, type Firestore } from "firebase-admin/firestore";
+import { FieldPath, getFirestore, type Firestore } from "firebase-admin/firestore";
 import { academyBillableChildCount, ACADEMY_DEFAULT_MONTHLY_CENTS_PER_CHILD, ACADEMY_LAST_BILLING_MONTH, academyEnrollmentStartPeriod, academyRegistrationOpen, academyTuitionPeriod, calgaryBillingPeriod, dateStringInTimeZone, masjidTimeZone, parseAcademyRegistration, type AcademyPublicFamily, type AcademyRegistrationInput } from "@hbic/shared";
 import { getFirebaseApp } from "./firebaseAdmin";
 import { requireAdminSecret } from "./api";
@@ -708,11 +708,14 @@ export async function getAcademyPaymentHistory(uid: string) {
   const db = academyDb();
   const family = await db.collection(families).doc(uid).get();
   if (!family.exists) throw new AcademyError("Academy registration was not found.", 404);
-  const [months, adjustments] = await Promise.all([
-    family.ref.collection("months").orderBy("__name__", "desc").limit(24).get(),
-    db.collection("academyBillingAdjustments").where("familyId", "==", uid).limit(24).get()
-  ]);
-  const adjustmentByPeriod = new Map(adjustments.docs.map((doc) => [String(doc.data().period ?? ""), doc.data()]));
+  const months = await family.ref.collection("months").orderBy(FieldPath.documentId(), "desc").limit(24).get();
+  // Adjustment records are keyed by family + month. Read their known document
+  // IDs directly so admin history does not depend on a collection query index.
+  const adjustmentSnapshots = await Promise.all(months.docs.map((month) =>
+    db.collection("academyBillingAdjustments").doc(`${uid}_${month.id}`).get()));
+  const adjustmentByPeriod = new Map(adjustmentSnapshots
+    .filter((doc) => doc.exists)
+    .map((doc) => [String(doc.data()?.period ?? ""), doc.data()!]));
   return months.docs.map((doc) => {
     const data = doc.data();
     const adjustment = adjustmentByPeriod.get(doc.id);

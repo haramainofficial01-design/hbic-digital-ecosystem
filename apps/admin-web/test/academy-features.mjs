@@ -36,10 +36,11 @@ try {
   assert.equal(await page.locator('.academy-admin-family-list').getByText('Fatima Fixture', { exact: false }).count(), 0);
   assert.equal(await page.locator('.academy-admin-family-list').getByRole('button', { name: /withdrawn Fixture Parent/ }).count(), 0);
   await nav.getByRole('button', { name: 'Students', exact: true }).click();
-  const exemptStudent = page.locator('.academy-admin-family-list button').filter({ hasText: 'Hafsa Fixture' });
+  const studentRows = page.locator('.academy-admin-family-list > div > button:first-child');
+  const exemptStudent = studentRows.filter({ hasText: 'Hafsa Fixture' });
   assert.equal(await exemptStudent.count(), 1, 'Exempt students stay enrolled');
   assert.doesNotMatch(await exemptStudent.innerText(), /\$|Paid cash|Paid online/);
-  const mixedExemptStudent = page.locator('.academy-admin-family-list button').filter({ hasText: 'Fatima Fixture' });
+  const mixedExemptStudent = studentRows.filter({ hasText: 'Fatima Fixture' });
   assert.doesNotMatch(await mixedExemptStudent.innerText(), /\$|Paid cash|Paid online/);
   await nav.getByRole('button', { name: 'Registrations', exact: true }).click();
   const exemptRegistration = page.locator('.academy-admin-family-list button').filter({ hasText: 'exempt Fixture Parent' });
