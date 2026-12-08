@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { alignQuranBridge, protectRecordingSession } = require("../plugins/withQuranRecitationRuntime");
+const { alignQuranBridge, protectRecordingSession, pinOnnxRuntimePodspec } = require("../plugins/withQuranRecitationRuntime");
 test("Quran bridge links for 16 KB once without replacing the native runtime", () => {
   const source = "add_library(onnxruntimejsi SHARED src.cpp)\n";
   const result = alignQuranBridge(source);
@@ -34,4 +34,11 @@ test("iOS player pause cannot deactivate preparing/active recording, and recordi
 test("changed/partial iOS audio implementations fail closed instead of silently losing the session guard", () => {
   assert.throws(() => protectRecordingSession("different native source"), /implementation changed/);
   assert.throws(() => protectRecordingSession("// HBIC recording-aware audio session"), /Incomplete/);
+});
+test("iOS Podfile pins the SHA-verified Quran runtime archive and migrates the old pod entry", () => {
+  const original = "target 'MasjidBilal' do\n  pod 'onnxruntime-c', '1.24.3'\nend\n";
+  const pinned = pinOnnxRuntimePodspec(original);
+  assert.ok(pinned.includes("../plugins/onnxruntime-c.podspec"));
+  assert.equal(pinOnnxRuntimePodspec(pinned), pinned);
+  assert.throws(() => pinOnnxRuntimePodspec("target 'WatchExtension' do\nend\n"), /phone Podfile target not found/);
 });

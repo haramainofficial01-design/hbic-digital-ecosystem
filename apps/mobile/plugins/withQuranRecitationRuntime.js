@@ -2,6 +2,19 @@ const { withProjectBuildGradle, withPodfile, withDangerousMod } = require("@expo
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const marker = "// HBIC pinned on-device Quran runtime";
+const podfileMarker = "# HBIC pinned on-device Quran runtime";
+const onnxRuntimePodLine = "  pod 'onnxruntime-c', :podspec => '../plugins/onnxruntime-c.podspec'";
+function pinOnnxRuntimePodspec(source) {
+  if (source.includes(podfileMarker)) {
+    if (source.includes(onnxRuntimePodLine)) return source;
+    const oldLine = "  pod 'onnxruntime-c', '1.24.3'";
+    if (source.split(oldLine).length === 2) return source.replace(oldLine, onnxRuntimePodLine);
+    throw new Error("Incomplete pinned Quran runtime Podfile entry; refusing to change native targets.");
+  }
+  const target = /target ['"]MasjidBilal['"] do/;
+  if (!target.test(source)) throw new Error("HBIC phone Podfile target not found; refusing to modify Watch targets.");
+  return source.replace(target, (line) => `${line}\n  ${podfileMarker}\n${onnxRuntimePodLine}`);
+}
 function alignQuranBridge(source) {
   if (source.includes("HBIC 16 KB JSI alignment")) return source;
   if (!source.includes("onnxruntimejsi SHARED")) throw new Error("Quran native target changed; verify 16 KB alignment before release.");
@@ -51,13 +64,10 @@ module.exports = function withQuranRecitationRuntime(config) {
     return mod;
   });
   return withPodfile(config, (mod) => {
-    if (!mod.modResults.contents.includes(marker.replace("//", "#"))) {
-      const target = /target ['"]MasjidBilal['"] do/;
-      if (!target.test(mod.modResults.contents)) throw new Error("HBIC phone Podfile target not found; refusing to modify Watch targets.");
-      mod.modResults.contents = mod.modResults.contents.replace(target, (line) => `${line}\n  ${marker.replace("//", "#")}\n  pod 'onnxruntime-c', '1.24.3'`);
-    }
+    mod.modResults.contents = pinOnnxRuntimePodspec(mod.modResults.contents);
     return mod;
   });
 };
 module.exports.alignQuranBridge = alignQuranBridge;
 module.exports.protectRecordingSession = protectRecordingSession;
+module.exports.pinOnnxRuntimePodspec = pinOnnxRuntimePodspec;
