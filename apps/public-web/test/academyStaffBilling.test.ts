@@ -70,7 +70,11 @@ test("immediate staff cash cancellation reprices unpaid tuition and revokes the 
   const first = await cancelAcademyChild("immediate-fixture", "a", actor);
   assert.ok(Date.parse(first.effectiveAt) <= Date.now());
   assert.equal(records.get(`${path}/months/${period}`)?.amountCents, 5000);
+  const scheduled = await cancelAcademyChild("immediate-fixture", "b", { uid: "staff", reason: actor.reason });
+  await assert.rejects(cancelAcademyChild("immediate-fixture", "b"), /already canceled/);
   await cancelAcademyChild("immediate-fixture", "b", actor);
+  assert.ok([...records.values()].some(row => row.familyId === "immediate-fixture" &&
+    row.childId === "b" && row.previousEffectiveAt === scheduled.effectiveAt));
   assert.equal(records.get(`${path}/months/${period}`)?.amountCents, 0);
   assert.equal(records.get(`${path}/months/${period}`)?.status, "not_due");
   assert.equal(records.get(path)?.enrollmentState, "withdrawn");

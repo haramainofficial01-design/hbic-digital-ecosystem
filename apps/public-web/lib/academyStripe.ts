@@ -625,6 +625,9 @@ export async function setAcademyTuitionExemption(uid: string, childId: string, e
 export async function cancelAcademyChild(uid: string, childId: string, actor?: { uid: string; reason: string; endNow?: boolean }) {
   if (actor && (!actor.uid || !actor.reason.trim() || actor.reason.trim().length > 500)) throw new AcademyError("A staff cancellation reason is required.");
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(childId)) throw new AcademyError("Choose a valid child.");
+  const canCancel = (child: { id: string; cancelEffectiveAt?: string | null }, paymentChoice: unknown) =>
+    child.id === childId && (!child.cancelEffectiveAt ||
+      (actor?.endNow === true && paymentChoice === "cash" && Date.parse(child.cancelEffectiveAt) > Date.now()));
   const db = academyDb();
   const familyRef = db.collection("academyFamilies").doc(uid);
   const lockRef = db.collection("academyBillingLocks").doc(uid);
@@ -633,7 +636,7 @@ export async function cancelAcademyChild(uid: string, childId: string, actor?: {
     const [snapshot, lock] = await Promise.all([tx.get(familyRef), tx.get(lockRef)]);
     if (!snapshot.exists) throw new AcademyError("Academy registration was not found.", 404);
     const children = snapshot.data()?.children as { id: string; cancelEffectiveAt?: string | null }[];
-    if (!children.some((child) => child.id === childId && !child.cancelEffectiveAt)) throw new AcademyError("This child is already canceled or was not found.", 409);
+    if (!children.some((child) => canCancel(child, snapshot.data()?.paymentChoice))) throw new AcademyError("This child is already canceled or was not found.", 409);
     if (lock.exists && Number(lock.data()?.expiresAt ?? 0) > Date.now()) throw new AcademyError("Another billing change is in progress. Try again shortly.", 409);
     tx.set(lockRef, { id: lockId, expiresAt: Date.now() + 120_000 });
     return snapshot.data()!;
@@ -681,7 +684,7 @@ export async function cancelAcademyChild(uid: string, childId: string, actor?: {
       const [snapshot, lock, month] = await Promise.all([tx.get(familyRef), tx.get(lockRef), tx.get(monthRef)]);
       if (lock.data()?.id !== lockId) throw new AcademyError("Billing change expired. Contact HBIC before trying again.", 409);
       const children = snapshot.data()?.children as { id: string; cancelEffectiveAt?: string | null }[];
-      if (!children.some((child) => child.id === childId && !child.cancelEffectiveAt)) throw new AcademyError("Child cancellation was already recorded.", 409);
+      if (!children.some((child) => canCancel(child, snapshot.data()?.paymentChoice))) throw new AcademyError("Child cancellation was already recorded.", 409);
       const endsNow = pendingCardSetup || actor?.endNow === true;
       const lastChildNow = endsNow && children.every(child => child.id === childId || Boolean(child.cancelEffectiveAt && Date.parse(child.cancelEffectiveAt) <= Date.now()));
       const passToken = String(snapshot.data()?.passToken ?? "");
@@ -697,7 +700,9 @@ export async function cancelAcademyChild(uid: string, childId: string, actor?: {
         tx.update(monthRef, { amountCents: remaining === 0 ? 0 : pricing.monthlyCents * (pricing.tuitionMode === "per_child" ? remaining : 1),
           status: remaining === 0 ? "not_due" : family.paymentChoice === "cash" ? "cash_due" : "scheduled", updatedAt: new Date().toISOString() });
       }
+      const previousEffectiveAt = children.find(child => child.id === childId)?.cancelEffectiveAt;
       tx.create(db.collection("academyAudit").doc(), { action: "child_cancellation", familyId: uid, childId, effectiveAt, method: family.paymentChoice,
+        ...(previousEffectiveAt ? { previousEffectiveAt } : {}),
         ...(actor ? { actorUid: actor.uid, reason: actor.reason.trim(), endsImmediately: actor.endNow === true } : {}), at: new Date().toISOString() });
       tx.delete(lockRef);
     });
