@@ -37,7 +37,7 @@ export default async function HomePage() {
     <SiteChrome settings={settings} contentVersion={content.version}>
       <section className="hero home-story-hero" aria-labelledby="home-story-heading">
         <div className="hero-panel">
-          <Image className="hero-photo" src="/photos/prayer-hall.png" alt="" fill sizes="(max-width: 800px) 100vw, 1440px" priority />
+          <Image className="hero-photo" style={{ pointerEvents: "none" }} src="/photos/prayer-hall.png" alt="" fill sizes="(max-width: 800px) 100vw, 1440px" priority />
           <div className="hero-content">
             <div className="home-place">
               <h1 id="home-story-heading">Masjid Bilal</h1>

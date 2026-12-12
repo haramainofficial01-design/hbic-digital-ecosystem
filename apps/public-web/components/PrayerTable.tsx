@@ -11,6 +11,7 @@ import {
   prayerLabels,
   prayerOrder,
   resolveHijriDate,
+  resolvedMasjidTimeZone,
   type HijriSettings,
   type IqamahTime,
   type PrayerName,
@@ -99,7 +100,7 @@ export function PrayerTable({
     "--prayer-sun-opacity": celestial.visibility.toFixed(3)
   };
   const dateLabel = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Edmonton",
+    timeZone: resolvedMasjidTimeZone(now),
     weekday: "long",
     month: "long",
     day: "numeric"
@@ -248,7 +249,7 @@ export function PrayerTable({
   const updatedAt = new Date(prayerTime.lastUpdated);
   const updatedLabel = Number.isNaN(updatedAt.getTime())
     ? null
-    : updatedAt.toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Edmonton" });
+    : updatedAt.toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short", timeZone: resolvedMasjidTimeZone(updatedAt) });
 
   return (
     <div className="prayer-dashboard" style={style}>

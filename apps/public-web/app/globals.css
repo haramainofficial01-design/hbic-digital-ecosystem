@@ -2608,6 +2608,7 @@ body:not(.tv-display-active) { background: #f8f8f4; }
   box-shadow: none;
 }
 .home-story-hero .hero-panel::after {
+  pointer-events: none;
   background: linear-gradient(0deg, #031827f5, #031827a6 48%, #0318270a),
               linear-gradient(270deg, #031827b0, transparent 64%);
 }
