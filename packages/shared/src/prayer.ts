@@ -34,6 +34,18 @@ export function getIqamahForPrayerDate(
   return getIqamahForPrayer(prayer, iqamah);
 }
 
+/** Resolve a selected row at its adhan instant, just like the live countdown. */
+export function timetableIqamah(name: PrayerName, prayer: PrayerTime, iqamah: IqamahTime, now: Date) {
+  if (name === "sunrise" || !prayer[name]) return undefined;
+  const today = dateStringInTimeZone(now);
+  const day = prayer.date >= today ? prayer.date : today;
+  const at = timeToDate(day, prayer[name]);
+  if (!at) return undefined;
+  const value = getIqamahForPrayerDate(name, iqamah, day, at, now);
+  const start = value && timeToDate(day, value);
+  return start && start > at ? value : undefined;
+}
+
 export function parseClock(time: string): ClockTime | null {
   const match = time.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!match) return null;

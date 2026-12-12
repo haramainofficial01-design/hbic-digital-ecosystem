@@ -13,6 +13,7 @@ export * from "./halal";
 export * from "./notifications";
 export * from "./notificationRuntime";
 export * from "./prayer";
+export * from "./visit";
 export * from "./prayerNotifications";
 export * from "./privacy";
 export * from "./types";

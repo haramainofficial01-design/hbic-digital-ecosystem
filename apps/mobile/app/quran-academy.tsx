@@ -1,6 +1,6 @@
 import * as Linking from "expo-linking";
 import * as FileSystem from "expo-file-system/legacy";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { Text } from "../src/i18n/LocalizedText";
@@ -37,6 +37,9 @@ export default function QuranAcademyScreen() {
   const router = useRouter();
   const { theme } = useAppTheme();
   const { language } = useAppLanguage();
+  const { entry } = useLocalSearchParams<{ entry?: string }>();
+  const destination = entry === "register" || entry === "manage" ? `&entry=${entry}#academy-account` : "";
+  const parentUrl = `${academyUrl}?lang=${encodeURIComponent(language)}${destination}`;
   const webView = useRef<WebView>(null);
   const academyPushToken = useRef<string | null>(null);
   const checkoutActive = useRef(false);
@@ -133,8 +136,8 @@ export default function QuranAcademyScreen() {
       <AppButton label="Refresh" icon="refresh" variant="ghost" onPress={() => { setError(false); webView.current?.reload(); }} />
     </View>
     <View style={styles.shortcuts}><AppButton label="Calendar" icon="calendar-outline" variant="secondary" disabled={error || !onAcademyPage} style={styles.calendarButton} accessibilityHint="Go directly to your Academy class schedule. Sign in first if needed." onPress={() => webView.current?.injectJavaScript(academyCalendarNavigationScript)} /><Text style={[styles.note, { color: theme.colors.muted }]}>Classes · Tuition · Academy pass</Text></View>
-    {error ? <View style={styles.fallback}><Text style={{ color: theme.colors.text }}>The Academy page could not load here.</Text><AppButton label="Try again" onPress={() => { setError(false); webView.current?.reload(); }} /><AppButton label="Open hbic.ca" variant="ghost" onPress={() => void Linking.openURL(academyUrl)} /></View> :
-      <WebView ref={webView} source={{ uri: `${academyUrl}?lang=${language}` }} originWhitelist={["https://*"]}
+    {error ? <View style={styles.fallback}><Text style={{ color: theme.colors.text }}>The Academy page could not load here.</Text><AppButton label="Try again" onPress={() => { setError(false); webView.current?.reload(); }} /><AppButton label="Open hbic.ca" variant="ghost" onPress={() => void Linking.openURL(parentUrl)} /></View> :
+      <WebView ref={webView} source={{ uri: parentUrl }} originWhitelist={["https://*"]}
         javaScriptEnabled domStorageEnabled sharedCookiesEnabled thirdPartyCookiesEnabled
         // Firebase Auth loads a background iframe on its own auth domain.
         // Only route top-frame links; opening that iframe in Safari shows a
@@ -151,8 +154,8 @@ export default function QuranAcademyScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  toolbar: { minHeight: 60, borderBottomWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8 },
-  title: { fontSize: 16, fontWeight: "800" },
+  toolbar: { minHeight: 60, borderBottomWidth: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8 },
+  title: { fontSize: 16, fontWeight: "700", flexShrink: 1, textAlign: "center" },
   shortcuts: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 12, paddingHorizontal: 16, paddingVertical: 8 },
   calendarButton: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 8 },
   note: { fontSize: 12, lineHeight: 17, flexShrink: 1 },

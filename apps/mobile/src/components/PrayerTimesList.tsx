@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { getIqamahForPrayer, getNextPrayerFocus, prayerOrder, type PrayerName } from "@hbic/shared";
+import { timetableIqamah, getNextPrayerFocus, prayerOrder, type PrayerName } from "@hbic/shared";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Text } from "../i18n/LocalizedText";
@@ -73,7 +73,7 @@ export function PrayerTimesList({
 
       {rows.map((name) => {
         const dataAvailable = source !== "bundled-fallback";
-        const iqamah = dataAvailable ? getIqamahForPrayer(name, content.iqamahTime) : undefined;
+        const iqamah = dataAvailable ? timetableIqamah(name, content.prayerTime, content.iqamahTime, now) : undefined;
         const isNext = name === next?.name;
         const isHighlighted = name === highlightedPrayer;
         return (

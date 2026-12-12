@@ -1,0 +1,52 @@
+.guide {
+  width: min(1360px, 94%); margin: 24px auto 0; scroll-margin-top: 110px;
+  background: #062738; color: #fff; border-radius: 28px; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center;
+}
+.viewer { padding: 16px; min-width: 0; }
+.scene { background: #103b49; position: relative; aspect-ratio: 660 / 540; border-radius: 16px; overflow: hidden; }
+.scene img { object-fit: cover; }
+.map { width: 100%; height: 100%; display: block; }
+.scene small { position: absolute; right: 0; bottom: 0; padding: 4px 9px; border-radius: 8px 0 0; background: #041e2eec; font-size: .72rem; }
+.camera { transform-origin: 398px 293px; }
+.scene[data-stop="1"] .camera { transform: translate(-68px, -23px) scale(1.52); }
+.route, .shadow { fill: none; stroke-linecap: round; }
+.shadow { stroke: #062738; stroke-width: 13; }
+.route { stroke: #ffdc8a; stroke-width: 7; }
+.track, .controls, .links { display: flex; gap: 6px; flex-wrap: wrap; }
+.track { padding-top: 12px; }
+.guide button, .links a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; font: inherit; font-weight: 600; color: inherit; cursor: pointer;
+}
+.guide button { padding: 10px 14px; border-radius: 12px; background: transparent; border: 1px solid #ffffff40; }
+.track button { flex: 1 1 auto; border: 0; color: #d6ece9; }
+.guide button:hover { background: #ffffff18; }
+.guide button[aria-pressed="true"], .controls button:first-child { background: #ffe6ac; color: #052539; }
+.guide :is(button,a):focus-visible { outline: 3px solid #7ff5d6; outline-offset: 2px; }
+.copy { padding: clamp(24px, 4vw, 64px); }
+.copy h1, .story h2 { margin: 0; color: inherit; font: 500 clamp(2.2rem, 4.6vw, 4.5rem)/1.04 Georgia, serif; letter-spacing: -.035em; }
+.copy p { margin: 10px 0 0; color: #d1e5ea; font: inherit; line-height: 1.55; }
+.story { margin: 26px 0 18px; padding-top: 24px; border-top: 1px solid #ffffff40; min-height: 10rem; }
+.story h2 { font-size: clamp(1.55rem, 2.6vw, 2.35rem); color: #ffdf98; }
+.links { margin-top: 14px; column-gap: 20px; }
+.links a { color: #bce9de; text-decoration: underline; text-underline-offset: 5px; }
+.fallback { display: grid; height: 100%; place-content: center; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .camera { transition: transform 1s cubic-bezier(.22,.75,.25,1); }
+  .route { stroke-dasharray: 1; animation: draw 1.6s ease-in-out; }
+  .scene img { animation: arrive 5.75s ease-out both; }
+  .story > div { animation: appear .38s ease-out; }
+}
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes arrive { from { opacity: .5; } to { transform: scale(1.045); } }
+@keyframes appear { from { opacity: .55; transform: translateY(7px); } }
+@media (max-width: 860px) {
+  .guide { grid-template-columns: minmax(0, 1fr); margin-top: 12px; border-radius: 20px; }
+  .viewer { padding: 10px 10px 0; }
+  .copy { padding: 20px; }
+  .track { gap: 2px; padding-top: 8px; }
+  .track button { padding-inline: 5px; font-size: .94rem; }
+  .story { margin-top: 16px; padding-top: 16px; min-height: 9rem; }
+  .links { column-gap: 14px; font-size: .93rem; }
+}

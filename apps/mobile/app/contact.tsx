@@ -1,13 +1,15 @@
 import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Text, Image } from "../src/i18n/LocalizedText";
+import { Text } from "../src/i18n/LocalizedText";
 
 import { AppButton } from "../src/components/AppButton";
 import { AppScreen } from "../src/components/AppScreen";
 import { GlassCard } from "../src/components/GlassCard";
 import { SectionHeader } from "../src/components/SectionHeader";
-import { photoAssets } from "../src/constants/assets";
+import { visitDirections } from "@hbic/shared";
+import { VisitGuide } from "../src/components/VisitGuide";
+import { BilalLauncher } from "../src/companion/BilalCompanion";
 import { usePublishedContent } from "../src/services/content";
 import { spacing } from "../src/theme/theme";
 import { useAppTheme } from "../src/theme/ThemeProvider";
@@ -17,22 +19,21 @@ export default function ContactScreen() {
   const { theme } = useAppTheme();
   const { content } = usePublishedContent();
   const { settings } = content;
-  const encodedAddress = encodeURIComponent(settings.address);
+  const { google, apple } = visitDirections(settings.address);
 
   return (
-    <AppScreen>
+    <AppScreen companionInContent>
       <AppButton label="Back" icon="chevron-back" variant="ghost" onPress={() => router.back()} />
-      <SectionHeader title="Contact" subtitle="Reach Masjid Bilal, get directions, and find the masjid address." />
-      <Image source={photoAssets.exterior} style={styles.image} />
+      <SectionHeader title="Visit Masjid Bilal" subtitle={settings.address} />
+      <VisitGuide />
 
       <GlassCard tone="teal">
-        <Text style={[styles.title, { color: theme.colors.text }]}>{settings.masjidName}</Text>
-        <Text style={[styles.body, { color: theme.colors.muted }]}>{settings.address}</Text>
+        <Text style={[styles.title, { color: theme.colors.text }]}>Directions &amp; contact</Text>
         <View style={styles.grid}>
           <AppButton label="Call" icon="call" onPress={() => Linking.openURL(`tel:${settings.phone}`)} style={styles.flexButton} />
           <AppButton label="Email" icon="mail" variant="secondary" onPress={() => Linking.openURL(`mailto:${settings.email}`)} style={styles.flexButton} />
-          <AppButton label="Google Maps" icon="navigate" variant="secondary" onPress={() => Linking.openURL(`https://maps.google.com/?q=${encodedAddress}`)} style={styles.flexButton} />
-          <AppButton label="Apple Maps" icon="map" variant="secondary" onPress={() => Linking.openURL(`http://maps.apple.com/?q=${encodedAddress}`)} style={styles.flexButton} />
+          <AppButton label="Google Maps" icon="navigate" variant="secondary" onPress={() => Linking.openURL(google)} style={styles.flexButton} />
+          <AppButton label="Apple Maps" icon="map" variant="secondary" onPress={() => Linking.openURL(apple)} style={styles.flexButton} />
         </View>
       </GlassCard>
 
@@ -42,16 +43,12 @@ export default function ContactScreen() {
           For qibla guidance at the masjid, follow the prayer hall direction and ask a staff member if you need help.
         </Text>
       </GlassCard>
+      <BilalLauncher inline />
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  image: {
-    width: "100%",
-    height: 220,
-    borderRadius: 28
-  },
   title: {
     fontSize: 22,
     fontWeight: "900",
@@ -67,7 +64,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.md
   },
   flexButton: {
-    width: "48%",
+    flexBasis: 165,
     flexGrow: 1
   }
 });

@@ -1,15 +1,16 @@
 import {
   congregationalPrayerOrder,
+  dateStringInTimeZone,
   formatCountdown,
-  getIqamahForPrayer,
+  timetableIqamah,
   getNextPrayerFocus,
   getPrayerCelestialPosition,
   isJumuahWindow,
   resolveHijriDate,
   type PrayerName
 } from "@hbic/shared";
-import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AccessibilityInfo, Animated, Easing, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Text, Image } from "../i18n/LocalizedText";
 
 import { useVisibleClock } from "../services/useVisibleClock";
@@ -39,7 +40,7 @@ const prayerMoments: Record<CongregationalPrayer, { en: string; ur: string }> = 
   isha: { en: "End the day in peace", ur: "دن کا اختتام سکون کے ساتھ" }
 };
 
-export function PrayerHero({ focusPrayer }: { focusPrayer?: CongregationalPrayer }) {
+export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: CongregationalPrayer; homeBackdrop?: ReactNode }) {
   const { theme } = useAppTheme();
   const { language, t, translate } = useAppLanguage();
   const { content, loading, source } = usePublishedContent();
@@ -52,8 +53,10 @@ export function PrayerHero({ focusPrayer }: { focusPrayer?: CongregationalPrayer
   const jumuahActive = isJumuahWindow(content.prayerTime, now);
   const next = getNextPrayerFocus(content.prayerTime, content.iqamahTime, now);
   const focusedPrayer = selectedPrayer ?? next?.name;
-  const focusedAdhan = focusedPrayer ? content.prayerTime[focusedPrayer] : undefined;
-  const focusedIqamah = focusedPrayer ? getIqamahForPrayer(focusedPrayer, content.iqamahTime) : undefined;
+  const focusedAdhan = selectedPrayer ? content.prayerTime[selectedPrayer] : next?.adhanTime;
+  const focusedIqamah = selectedPrayer ? timetableIqamah(selectedPrayer, content.prayerTime, content.iqamahTime, now) : next?.iqamahTime;
+  const nextDay = !selectedPrayer && next && next.scheduleDate !== dateStringInTimeZone(now);
+  const stackTimes = fontScale > 1.2 || (cardWidth > 0 && cardWidth < 285);
   const hijri = content.featureFlags.hijriDateEnabled ? resolveHijriDate(now, content.hijriSettings) : null;
   const basePalette = prayerPalettes[focusedPrayer ?? "isha"];
   const palette = jumuahActive
@@ -76,7 +79,8 @@ export function PrayerHero({ focusPrayer }: { focusPrayer?: CongregationalPrayer
   if (source === "bundled-fallback" || !next || !focusedPrayer || !focusedAdhan) {
     return (
       <GlassCard tone="navy" style={styles.card}>
-        <View style={styles.topRow}>
+        {homeBackdrop}
+        <View style={[styles.topRow, stackTimes && styles.stack]}>
           <Image source={brandAssets.appMark} style={[styles.logo, { backgroundColor: theme.colors.white }]} accessibilityLabel="Masjid Bilal logo" />
           <View style={styles.flex}>
             <Text style={styles.kicker}>{loading ? t("loading") : t("prayerTimes")}</Text>
@@ -91,19 +95,21 @@ export function PrayerHero({ focusPrayer }: { focusPrayer?: CongregationalPrayer
   const isLiveNext = selectedPrayer === null;
   const selectorButtons = <>
     <PrayerSelectorButton label={language === "ur" ? "اب" : "Now"} selected={selectedPrayer === null}
-      accent={palette.accent} onPress={() => setSelectedPrayer(null)} desktop={isMacQuranHost} />
+      accent={palette.accent} onPress={() => setSelectedPrayer(null)} desktop={isMacQuranHost || Boolean(homeBackdrop)} />
     {congregationalPrayerOrder.map(name=><PrayerSelectorButton key={name} label={t(name)}
       selected={selectedPrayer === name} accent={prayerPalettes[name].accent}
-      onPress={()=>setSelectedPrayer(name)} desktop={isMacQuranHost} />)}
+      onPress={()=>setSelectedPrayer(name)} desktop={isMacQuranHost || Boolean(homeBackdrop)} />)}
   </>;
 
   return (
     <GlassCard tone="navy" style={[styles.card,isMacQuranHost&&styles.desktopCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+      {homeBackdrop}
+      {homeBackdrop && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.surface, opacity: 0.3 }]} />}
       <View pointerEvents="none" style={styles.measure} onLayout={event => {
         const width = Math.round(event.nativeEvent.layout.width);
         setCardWidth(old => old === width ? old : width);
       }} />
-      {!isMacQuranHost ? <View
+      {!homeBackdrop && !isMacQuranHost ? <View
         pointerEvents="none"
         style={[styles.celestial, { left: sunLeft, top: sunTop, opacity: celestial.visibility * 0.68 }]}
       >
@@ -117,8 +123,8 @@ export function PrayerHero({ focusPrayer }: { focusPrayer?: CongregationalPrayer
           <Text style={styles.jumuahEnglish}>Yawm al-Jumu’ah</Text>
         </View>
       ) : null}
-      <View style={styles.topRow}>
-        <View style={styles.brandRow}>
+      <View style={[styles.topRow, stackTimes && styles.stack]}>
+        <View style={[styles.brandRow, stackTimes && styles.auto]}>
           <Pressable
             accessibilityRole="imagebutton"
             accessibilityLabel="Masjid Bilal logo"
@@ -127,14 +133,14 @@ export function PrayerHero({ focusPrayer }: { focusPrayer?: CongregationalPrayer
           >
             <Image source={brandAssets.appMark} style={[styles.logo, { backgroundColor: theme.colors.white }]} />
           </Pressable>
-          <View>
+          <View style={{ flexShrink: 1 }}>
             <Text style={styles.brandName}>Masjid Bilal</Text>
             <Text style={styles.date}>{dateLabel}</Text>
           </View>
         </View>
         {hijri ? (
           <Text
-            style={styles.hijri}
+            style={[styles.hijri, stackTimes && styles.wideDate]}
             accessibilityLabel={`Hijri date, ${hijri.label}${content.featureFlags.whiteDaysEnabled && hijri.isWhiteDay ? ", White Day, voluntary fasting reminder" : ""}`}
           >
             {hijri.label}{content.featureFlags.whiteDaysEnabled && hijri.isWhiteDay ? ` · ${t("whiteDay")}` : ""}
@@ -145,33 +151,39 @@ export function PrayerHero({ focusPrayer }: { focusPrayer?: CongregationalPrayer
         <Text style={[styles.blessing, { color: palette.softAccent }]}>May your day carry barakah.</Text>
       ) : null}
 
-      <View style={[styles.focusContent,desktopRow&&styles.desktopFocusContent]}>
+      <PrayerFocus animate={Boolean(homeBackdrop)} identity={focusedPrayer + (selectedPrayer ? "selected" : next.kind)} desktopRow={desktopRow}>
       <View style={[styles.prayerHeading,desktopRow&&styles.desktopPrayerHeading]}>
-        <Text style={[styles.kicker, { color: palette.softAccent }]}>{isLiveNext ? t("nextPrayer") : t("prayerTimes")}</Text>
-        <Text style={styles.title}>{t(focusedPrayer)}</Text>
-        <Text style={[styles.countdown, { color: palette.accent }]} numberOfLines={1} adjustsFontSizeToFit>
-          {isLiveNext ? `${formatCountdown(next.date, now)} to ${next.kind}` : dateLabel}
+        <Text style={[styles.kicker, { color: palette.softAccent }]}>{nextDay ? translate("Tomorrow") : isLiveNext ? t("nextPrayer") : t("prayerTimes")}</Text>
+        <Text accessibilityRole="header" style={[styles.title, homeBackdrop ? styles.homeTitle : null]}>{t(focusedPrayer)}</Text>
+        <Text style={[styles.countdown, { color: homeBackdrop ? "#ffe1a1" : palette.accent }]}>
+          {isLiveNext ? `${formatCountdown(next.date, now)} to ${t(next.kind)}` : dateLabel}
         </Text>
-        <Text style={styles.prayerMoment}>{prayerMoments[focusedPrayer][language === "ur" ? "ur" : "en"]}</Text>
+        {!homeBackdrop && <Text style={styles.prayerMoment}>{prayerMoments[focusedPrayer][language === "ur" ? "ur" : "en"]}</Text>}
       </View>
 
       <View
-        style={[styles.timePanel,desktopRow&&styles.desktopTimePanel]}
+        style={[styles.timePanel,desktopRow&&styles.desktopTimePanel, stackTimes && styles.stack]}
         accessibilityLabel={`${t(focusedPrayer)}. ${t("adhan")}, ${focusedAdhan}. ${t("iqamah")}, ${focusedIqamah ?? t("unavailable")}.`}
       >
-        <View style={styles.timeBlock}>
+        <View style={[styles.timeBlock, stackTimes && styles.auto]}>
           <Text style={styles.timeLabel}>{t("adhan")}</Text>
           <Text style={styles.timeValue}>{focusedAdhan}</Text>
         </View>
-        <View style={styles.timeDivider} />
-        <View style={styles.timeBlock}>
+        {!stackTimes && <View style={styles.timeDivider} />}
+        <View style={[styles.timeBlock, stackTimes && styles.auto]}>
           <Text style={styles.timeLabel}>{t("iqamah")}</Text>
-          <Text style={[styles.timeValue, { color: palette.accent }]}>{focusedIqamah ?? "--"}</Text>
+          <Text style={[styles.timeValue, { color: homeBackdrop ? "#ffe1a1" : palette.accent }]}>{focusedIqamah ?? "--"}</Text>
         </View>
       </View>
-      </View>
+      </PrayerFocus>
+      {homeBackdrop && (
+        <View style={styles.friday}>
+          <Text style={styles.fridayLabel}>Friday khutbahs</Text>
+          <Text style={styles.fridayTimes}>{content.jumuahSchedule.firstKhutbahTime} · {content.jumuahSchedule.secondKhutbahTime}</Text>
+        </View>
+      )}
 
-      {isMacQuranHost ? <View style={[styles.selector,styles.desktopSelector]} accessibilityLabel="Prayer selector">
+      {isMacQuranHost || homeBackdrop ? <View style={[styles.selector,styles.desktopSelector]} accessibilityLabel="Prayer selector">
         {selectorButtons}
       </View> : <ScrollView
         horizontal
@@ -183,6 +195,46 @@ export function PrayerHero({ focusPrayer }: { focusPrayer?: CongregationalPrayer
         {selectorButtons}
       </ScrollView>}
     </GlassCard>
+  );
+}
+
+function PrayerFocus({ children, animate, identity, desktopRow }: {
+  children: ReactNode; animate: boolean; identity: string; desktopRow: boolean;
+}) {
+  const style = [styles.focusContent, desktopRow && styles.desktopFocusContent];
+  if (!animate) return <View style={style}>{children}</View>;
+  return <HomeFocus identity={identity}><View style={style}>{children}</View></HomeFocus>;
+}
+
+function HomeFocus({ children, identity }: { children: ReactNode; identity: string }) {
+  const [reduceMotion, setReduceMotion] = useState(true);
+  const progress = useRef(new Animated.Value(1)).current;
+  const previous = useRef(identity);
+  useEffect(() => {
+    let active = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (active) setReduceMotion(value); });
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
+    return () => { active = false; subscription.remove(); };
+  }, []);
+  useEffect(() => {
+    const changed = previous.current !== identity;
+    previous.current = identity;
+    if (reduceMotion || !changed) {
+      progress.setValue(1);
+      return;
+    }
+    progress.setValue(0);
+    const transition = Animated.timing(progress, {
+      toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true
+    });
+    transition.start();
+    return () => transition.stop();
+  }, [identity, progress, reduceMotion]);
+  return (
+    <Animated.View style={{
+      opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [0.74, 1] }),
+      transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }]
+    }}>{children}</Animated.View>
   );
 }
 
@@ -219,6 +271,13 @@ function PrayerSelectorButton({
 }
 
 const styles = StyleSheet.create({
+  homeTitle: { fontWeight: "600", fontSize: 42, letterSpacing: -1 },
+  friday: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 6 },
+  fridayLabel: { color: "#e0eeed", fontSize: 15 },
+  fridayTimes: { color: "#fff", fontSize: 15, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  stack: { flexDirection: "column", gap: 10 },
+  auto: { flex: 0 },
+  wideDate: { maxWidth: "100%", textAlign: "left" },
   measure:{position:"absolute",left:0,right:0,height:0},
   desktopCard:{padding:24,borderRadius:26,gap:20},
   focusContent:{gap:spacing.lg},
@@ -226,7 +285,7 @@ const styles = StyleSheet.create({
   desktopPrayerHeading:{flex:1,minWidth:0},
   desktopTimePanel:{flex:1,minWidth:0,paddingVertical:24},
   desktopSelector:{flexDirection:"row",flexWrap:"wrap",justifyContent:"center",padding:6,gap:4,marginHorizontal:0},
-  desktopSelectorButton:{flexGrow:1,flexBasis:68,minHeight:44,minWidth:60},
+  desktopSelectorButton:{flexGrow:1,flexBasis:68,minHeight:48,minWidth:60,paddingHorizontal:4},
   card: {
     gap: spacing.lg,
     paddingTop: spacing.lg
@@ -324,13 +383,13 @@ const styles = StyleSheet.create({
     fontWeight: "900"
   },
   date: {
-    color: "rgba(255,255,255,0.66)",
+    color: "#edf5f6",
     fontSize: 11,
     fontWeight: "700",
     marginTop: 2
   },
   hijri: {
-    color: "rgba(255,255,255,0.7)",
+    color: "#edf5f6",
     fontSize: 11,
     fontWeight: "700",
     maxWidth: "42%",
@@ -396,13 +455,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8
   },
   timeLabel: {
-    color: "rgba(255,255,255,0.68)",
-    fontSize: 11,
+    color: "#deeaea",
+    fontSize: 13,
     fontWeight: "900",
     textTransform: "uppercase"
   },
   timeValue: {
     color: "#FFFFFF",
+    fontVariant: ["tabular-nums"],
     fontSize: 23,
     fontWeight: "900",
     marginTop: 4
@@ -424,7 +484,7 @@ const styles = StyleSheet.create({
   },
   selectorButton: {
     minWidth: 52,
-    minHeight: 38,
+    minHeight: 48,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: "transparent",
@@ -437,8 +497,8 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.98 }]
   },
   selectorLabel: {
-    color: "rgba(255,255,255,0.68)",
-    fontSize: 11,
+    color: "#deeaea",
+    fontSize: 13,
     fontWeight: "900"
   }
 });

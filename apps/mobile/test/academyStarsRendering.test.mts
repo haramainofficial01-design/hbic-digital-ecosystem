@@ -35,7 +35,7 @@ test("native adapter: names, photos, registration, locale and monthly rollover a
       assert.equal(await page.evaluate(() => (window as any).registered), 1);
       await page.evaluate(() => { (window as any).months = [...(window as any).months, { month: "2026-11", winners: [{ side: "sisters", name: "Test learner C", photoEnabled: true }] }]; (window as any).render(); });
       assert.equal(await page.locator("img").count(), 1, "superseded months retain names only");
-      assert.ok(await page.getByText("Test learner A", { exact: true }).isVisible());
+      assert.ok(await page.getByText("Brothers: Test learner A", { exact: true }).isVisible());
       await page.close();
     }
   } finally { await browser.close(); }

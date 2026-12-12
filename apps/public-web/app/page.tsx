@@ -1,5 +1,7 @@
 import { JumuahTimingNotice } from "../components/JumuahTimingNotice";
 import { getPublishedPageContent as getPublishedContent } from "../lib/contentStore";
+import { HomePrayer } from "../components/HomePrayer";
+import { isQuranPublicEnabled } from "../lib/quranRelease";
 import { PrayerTable } from "../components/PrayerTable";
 import { SiteChrome } from "../components/SiteChrome";
 import { WelcomeFilm } from "../components/WelcomeFilm";
@@ -35,43 +37,39 @@ export default async function HomePage() {
     <SiteChrome settings={settings} contentVersion={content.version}>
       <section className="hero home-story-hero" aria-labelledby="home-story-heading">
         <div className="hero-panel">
-          <Image className="hero-photo" src="/photos/masjid-exterior.png" alt="Hazrat Bilal Islamic Centre exterior in Calgary at sunset" fill sizes="(max-width: 800px) 100vw, 1440px" priority />
+          <Image className="hero-photo" src="/photos/prayer-hall.png" alt="" fill sizes="(max-width: 800px) 100vw, 1440px" priority />
           <div className="hero-content">
-            <h1 id="home-story-heading">A place to belong.</h1>
-            <p className="lead">Come for prayer. Stay for learning, friendship, and the life of a community built around the masjid.</p>
-            <div className="actions">
-              <a className="button primary" href="/about">Discover Masjid Bilal</a>
-              <a className="button secondary" href="/events">See what&apos;s happening</a>
+            <div className="home-place">
+              <h1 id="home-story-heading">Masjid Bilal</h1>
+              <Link href="/contact#visit">20 Saddlestone Drive NE, Calgary<br /><strong>Tour the plaza &amp; find parking →</strong></Link>
             </div>
+            <HomePrayer prayer={prayerTime} iqamah={iqamahTime} friday={jumuahSchedule} initialNow={renderedAt} />
           </div>
-          <span className="home-hero-caption">20 Saddlestone Drive NE · Calgary, Alberta</span>
         </div>
+        <nav className="home-destinations" aria-label="Quick access">
+          {isQuranPublicEnabled() ? <Link href="/quran">Read the Qur’an</Link> : null}
+          {academyEnabled ? <Link href="/quran-academy">Qur’an Academy</Link> : null}
+          <Link href="/events">Upcoming events</Link>
+          <Link href="/about">About the masjid</Link>
+          <div id="home-bilal" />
+        </nav>
       </section>
 
       <JumuahTimingNotice announcements={content.announcements} />
 
-      <AcademyStars months={content.academyStars ?? []} />
-
-      {academyEnabled && !content.academyStars?.length ? (
-        <section className="section home-academy-intro" aria-labelledby="home-academy-heading">
-          <div className="home-academy-card">
-            <div className="home-academy-copy">
-              <span className="eyebrow">FOR OUR YOUNG LEARNERS</span>
-              <h2 id="home-academy-heading">HBIC Qur’an Academy</h2>
-              <p>Registration is open for October. Classes begin Monday, October 5, then meet Mondays and Thursdays, 5:30–7:00 p.m. There is no class October 1. One Thursday each month is a special activity. The term ends February 1, followed by a Ramadan and Eid break.</p>
-              <Link className="button primary" href="/quran-academy">Explore the Academy <span aria-hidden="true">↗</span></Link>
-            </div>
-            <Image src="/photos/prayer-hall.png" alt="Prayer hall at Masjid Bilal" width={720} height={480} sizes="(max-width: 700px) 100vw, 35vw" />
+      {academyEnabled ? (
+        <section className="section home-parent" aria-labelledby="home-academy-heading">
+          <h2 id="home-academy-heading">HBIC Qur’an Academy</h2>
+          <div className="actions">
+            <Link className="button primary" href="/quran-academy?entry=register#academy-account">Register a child</Link>
+            <Link className="button secondary" href="/quran-academy?entry=manage#academy-account">Manage enrolment</Link>
           </div>
         </section>
       ) : null}
 
-      <WelcomeFilm />
-
-      <AppLaunchPromotion />
-
       <section className="section home-prayer-first" aria-label="Today’s prayer times at Masjid Bilal">
         <PrayerTable
+          scheduleOnly
           prayerTime={prayerTime}
           iqamahTime={iqamahTime}
           hijriSettings={content.hijriSettings}
@@ -79,6 +77,10 @@ export default async function HomePage() {
           initialNow={renderedAt}
         />
       </section>
+
+      <AcademyStars months={content.academyStars ?? []} registrationHref="/quran-academy?entry=register#academy-account" />
+      <WelcomeFilm />
+      <AppLaunchPromotion />
 
       <section className="section home-current-section">
         <div className="home-section-intro"><span className="eyebrow">THE RHYTHM OF OUR WEEK</span><h2>Here for every day.</h2><p>Jumu&apos;ah, timely notices, and community life in one clear place.</p></div>
@@ -174,7 +176,7 @@ export default async function HomePage() {
           <span className="eyebrow">YOUR MASJID IN CALGARY</span>
           <h2>Come as you are.<br />Be part of what grows here.</h2>
           <p>Visit for prayer, meet your community, and find a place to contribute.</p>
-          <div className="actions"><a className="button primary" href="/contact">Plan your visit</a><a className="button secondary" href="/programs">Explore programs</a></div>
+          <div className="actions"><a className="button primary" href="/contact#visit">Plan your visit</a><a className="button secondary" href="/programs">Explore programs</a></div>
         </div>
       </section>
     </SiteChrome>

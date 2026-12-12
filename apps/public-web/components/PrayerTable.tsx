@@ -3,9 +3,10 @@
 import {
   congregationalPrayerOrder,
   defaultContent,
+  dateStringInTimeZone,
   formatCountdown,
   getPrayerCelestialPosition,
-  getIqamahForPrayer,
+  timetableIqamah,
   getNextPrayerFocus,
   prayerLabels,
   prayerOrder,
@@ -15,6 +16,7 @@ import {
   type PrayerName,
   type PrayerTime
 } from "@hbic/shared";
+import { startVisibleMinuteClock } from "../lib/visibleMinuteClock";
 import Image from "next/image";
 import { CloudMoon, CloudSun, MoonStar, Sun, Sunrise, Sunset, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
@@ -58,13 +60,15 @@ export function PrayerTable({
   iqamahTime = defaultContent.iqamahTime,
   hijriSettings = defaultContent.hijriSettings,
   showWhiteDays = defaultContent.featureFlags.whiteDaysEnabled,
-  initialNow
+  initialNow,
+  scheduleOnly = false
 }: {
   prayerTime?: PrayerTime;
   iqamahTime?: IqamahTime;
   hijriSettings?: HijriSettings;
   showWhiteDays?: boolean;
   initialNow: string;
+  scheduleOnly?: boolean;
 }) {
   const [now, setNow] = useState(() => new Date(initialNow));
   const [selectedPrayer, setSelectedPrayer] = useState<CongregationalPrayer | null>(null);
@@ -73,13 +77,15 @@ export function PrayerTable({
   const [browserAdhanEnabled, setBrowserAdhanEnabled] = useState(false);
   const [browserAlertStatus, setBrowserAlertStatus] = useState("Browser prayer alerts are off.");
   const [browserAdhanStatus, setBrowserAdhanStatus] = useState("Adhan sound is off.");
-  const previousUpcoming = useRef<{ id: string; name: CongregationalPrayer; date: Date; time: string } | null>(null);
+  const previousUpcoming = useRef<{ id: string; kind: "adhan" | "iqamah"; name: CongregationalPrayer; date: Date; time: string } | null>(null);
   const browserAdhanAudio = useRef<HTMLAudioElement | null>(null);
   const dataAvailable = prayerOrder.every((name) => Boolean(prayerTime[name]?.trim()));
   const next = dataAvailable ? getNextPrayerFocus(prayerTime, iqamahTime, now) : null;
   const focusedPrayer = selectedPrayer ?? next?.name ?? "isha";
-  const focusedAdhan = dataAvailable ? prayerTime[focusedPrayer] : "Unavailable";
-  const focusedIqamah = dataAvailable ? getIqamahForPrayer(focusedPrayer, iqamahTime) ?? "No iqamah" : "Unavailable";
+  const live = selectedPrayer === null ? next : null;
+  const focusedAdhan = live?.adhanTime ?? (dataAvailable ? prayerTime[focusedPrayer] : "Unavailable");
+  const focusedIqamah = live ? live.iqamahTime ?? "—" : dataAvailable ? timetableIqamah(focusedPrayer, prayerTime, iqamahTime, now) ?? "—" : "Unavailable";
+  const nextDay = next && next.scheduleDate !== dateStringInTimeZone(now);
   const hijri = resolveHijriDate(now, hijriSettings);
   const visual = prayerVisuals[focusedPrayer];
   const celestial = getPrayerCelestialPosition(prayerTime, now);
@@ -108,8 +114,12 @@ export function PrayerTable({
   }, []);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 30_000);
-    return () => window.clearInterval(timer);
+    const clock = startVisibleMinuteClock(() => setNow(new Date()), () => !document.hidden);
+    document.addEventListener("visibilitychange", clock.update);
+    return () => {
+      clock.stop();
+      document.removeEventListener("visibilitychange", clock.update);
+    };
   }, []);
 
   useEffect(() => {
@@ -137,14 +147,16 @@ export function PrayerTable({
     if (!next) return;
     const upcoming = {
       id: `${next.scheduleDate}:${next.name}:${next.date.toISOString()}`,
+      kind: next.kind,
       name: next.name,
       date: next.date,
       time: next.time
-    } satisfies { id: string; name: CongregationalPrayer; date: Date; time: string };
+    } satisfies { id: string; kind: "adhan" | "iqamah"; name: CongregationalPrayer; date: Date; time: string };
     const previous = previousUpcoming.current;
     previousUpcoming.current = upcoming;
     if (
       !previous ||
+      previous.kind !== "adhan" ||
       previous.id === upcoming.id ||
       previous.date.getTime() > now.getTime() ||
       !browserAlertsEnabled ||
@@ -261,8 +273,9 @@ export function PrayerTable({
 
       {showBlessing ? <p className="prayer-blessing" role="status">May your day carry barakah.</p> : null}
 
+      {!scheduleOnly && <>
       <div className="prayer-focus">
-        <span className="prayer-focus-kicker">{selectedPrayer === null ? "Next prayer" : "Prayer details"}</span>
+        <span className="prayer-focus-kicker">{live ? (nextDay ? "Tomorrow" : "Next prayer") : "Prayer details"}</span>
         <h3>{prayerLabels[focusedPrayer]}</h3>
         <p className="prayer-focus-countdown">
           {selectedPrayer === null && next ? `${formatCountdown(next.date, now)} to ${next.kind}` : dateLabel}
@@ -299,6 +312,7 @@ export function PrayerTable({
         ))}
       </div>
 
+      </>}
       <div className="prayer-schedule-heading">
         <div>
           <span className="kicker">Today</span>
@@ -314,8 +328,8 @@ export function PrayerTable({
       </div>
       <div className="prayer-schedule-list">
         {prayerOrder.map((name) => {
-          const iqamah = dataAvailable ? getIqamahForPrayer(name, iqamahTime) : undefined;
-          const isNext = name === next?.name;
+          const iqamah = dataAvailable ? timetableIqamah(name, prayerTime, iqamahTime, now) : undefined;
+          const isNext = !nextDay && name === next?.name;
           const PrayerIcon = prayerIcons[name];
           return (
             <div className={`prayer-schedule-row${isNext ? " next" : ""}`} key={name} aria-current={isNext ? "true" : undefined}>

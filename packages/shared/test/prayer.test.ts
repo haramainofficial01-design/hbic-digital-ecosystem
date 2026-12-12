@@ -6,7 +6,18 @@ import { demoIqamahTime, demoPrayerTime } from "../src/demoData";
 import { createWidgetPrayerSnapshot, type WidgetPrayerSnapshot } from "../src/widgetSnapshot";
 import { defaultContent, getPublicEvents } from "../src/content";
 import { getEffectiveJumuahDoorNotice } from "../src/jumuah";
-import { derivePrayerCelestialPosition, formatCountdown, getHijriDate, getNextPrayer, getNextPrayerFocus, getUpcomingWhiteDays, getWhiteDaysRemainingThisWeek, resolveHijriDate, timeToDate } from "../src/prayer";
+import { derivePrayerCelestialPosition, formatCountdown, getHijriDate, getNextPrayer, getNextPrayerFocus, getUpcomingWhiteDays, getWhiteDaysRemainingThisWeek, resolveHijriDate, timetableIqamah, timeToDate } from "../src/prayer";
+
+test("selected timetable uses staff overrides and never labels adhan as iqamah", () => {
+  const now = new Date("2026-07-09T09:30:00Z");
+  const overrides = { fajr: { enabled: true, persistent: true, value: "5:15 AM" } };
+  const iqamah = { ...demoIqamahTime, overrides };
+  assert.equal(timetableIqamah("fajr", demoPrayerTime, iqamah, now), "5:15 AM");
+  assert.equal(getNextPrayerFocus(demoPrayerTime, iqamah, now)?.iqamahTime, "5:15 AM");
+  overrides.fajr.value = demoPrayerTime.fajr;
+  assert.equal(timetableIqamah("fajr", demoPrayerTime, iqamah, now), undefined);
+  assert.equal(timetableIqamah("sunrise", demoPrayerTime, iqamah, now), undefined);
+});
 
 function requireNext(value: ReturnType<typeof getNextPrayer>) {
   assert.ok(value, "Expected a valid next prayer");

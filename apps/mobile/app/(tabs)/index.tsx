@@ -1,21 +1,22 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ImageBackground, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Text, Image } from "../../src/i18n/LocalizedText";
 
 import { getPublicEvents, isVisibleItem } from "@hbic/shared";
 import { AppButton } from "../../src/components/AppButton";
+import { BilalLauncher } from "../../src/companion/BilalCompanion";
 import { AppScreen } from "../../src/components/AppScreen";
 import { EventCard } from "../../src/components/EventCard";
 import { GlassCard } from "../../src/components/GlassCard";
 import { PrayerHero } from "../../src/components/PrayerHero";
 import { AcademyStars } from "../../src/components/AcademyStars";
 import { DesktopColumns } from "../../src/components/DesktopColumns";
-import { PrayerTimesList } from "../../src/components/PrayerTimesList";
+import { academyEnabled, quranReaderAvailable } from "../../src/config/releaseFeatures";
 import { WhiteDaysNotice } from "../../src/components/WhiteDaysNotice";
 import { SectionHeader } from "../../src/components/SectionHeader";
-import { brandAssets, photoAssets } from "../../src/constants/assets";
+import { photoAssets } from "../../src/constants/assets";
 import { usePublishedContent } from "../../src/services/content";
 import { spacing } from "../../src/theme/theme";
 import { useAppTheme } from "../../src/theme/ThemeProvider";
@@ -39,24 +40,34 @@ export default function HomeScreen() {
   const featuredMedia = mediaItems.find((item) => item.visible && item.featured) ?? mediaItems.find((item) => item.visible);
 
   return (
-    <AppScreen onReady={() => setHomeLaidOut(true)} onInteraction={() => noteRatingHomeInteraction()}>
+    <AppScreen companionInContent onReady={() => setHomeLaidOut(true)} onInteraction={() => noteRatingHomeInteraction()}>
       <RatingCampaignHost homeReady={homeLaidOut && heroLoaded} />
       <DesktopColumns>
-      <ImageBackground source={photoAssets.exterior} onLoadEnd={() => setHeroLoaded(true)} resizeMode="cover" style={styles.hero} imageStyle={styles.heroImage}>
-        <LinearGradient colors={theme.gradients.hero} style={StyleSheet.absoluteFill} />
-        <Image source={brandAssets.appMark} style={styles.logo} />
-        <Text accessibilityRole="header" style={styles.heroTitle}>Masjid Bilal</Text>
-        <Text style={styles.heroSub}>Prayer, learning, youth programs, and community services in Calgary.</Text>
-      </ImageBackground>
-
-      <PrayerHero />
+        <PrayerHero homeBackdrop={
+          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+            <Image source={photoAssets.prayerHall} onLoadEnd={() => setHeroLoaded(true)} resizeMode="cover" style={styles.exterior} />
+            <LinearGradient colors={["rgba(3,24,39,0.82)", "rgba(3,24,39,0.65)", "#031827"]} locations={[0, 0.29, 0.71]} style={StyleSheet.absoluteFill} />
+          </View>
+        } />
+        <View style={styles.destinations}>
+          <AppButton label="Full prayer schedule" icon="time-outline" variant="secondary" onPress={() => router.push("/prayer" as never)} />
+          {quranReaderAvailable && <AppButton label="Read the Qur’an" icon="book-outline" onPress={() => router.push("/quran" as never)} />}
+          <AppButton label="Plaza tour & parking" icon="navigate-outline" variant="secondary" onPress={() => router.push("/contact" as never)} />
+          <BilalLauncher inline />
+          {academyEnabled && <>
+            <Text accessibilityRole="header" style={[styles.academyTitle, { color: theme.colors.text }]}>HBIC Qur’an Academy</Text>
+            <View style={styles.parentActions}>
+              <AppButton label="Register a child" icon="person-add-outline" variant="secondary" style={styles.parentButton}
+                onPress={() => router.push({ pathname: "/quran-academy", params: { entry: "register" } } as never)} />
+              <AppButton label="Manage enrolment" icon="school-outline" variant="secondary" style={styles.parentButton}
+                onPress={() => router.push({ pathname: "/quran-academy", params: { entry: "manage" } } as never)} />
+            </View>
+          </>}
+        </View>
       </DesktopColumns>
       <WhiteDaysNotice />
-      <AppButton label="Hijri Calendar" icon="calendar-outline" variant="secondary" onPress={() => router.push("/hijri-calendar" as never)} />
-
-      <SectionHeader title="Today at Masjid Bilal" subtitle="A quick glance. Open Prayer for the full adhan, iqamah, and Jumu'ah schedule." />
-      <PrayerTimesList compact maxItems={3} />
-      <AcademyStars months={content.academyStars ?? []} onRegister={() => router.push("/quran-academy" as never)} />
+      <AppButton label="Hijri Calendar" icon="calendar-outline" variant="ghost" onPress={() => router.push("/hijri-calendar" as never)} />
+      {academyEnabled && <AcademyStars months={content.academyStars ?? []} onRegister={() => router.push({ pathname: "/quran-academy", params: { entry: "register" } } as never)} />}
       {announcement ? (
         <GlassCard compact tone={announcement.urgent ? "gold" : "light"}>
           <Text style={[styles.cardKicker, { color: announcement.urgent ? theme.colors.navy : theme.colors.teal }]}>
@@ -71,15 +82,7 @@ export default function HomeScreen() {
           <Text style={[styles.body, { color: theme.colors.muted }]}>Check back for the latest Masjid Bilal updates.</Text>
         </GlassCard>
       )}
-      <AppButton label="Full Prayer & Iqamah" icon="time" variant="secondary" onPress={() => router.push("/prayer" as never)} />
-
-      <View style={[styles.quranCard, { backgroundColor: theme.colors.cardStrong, borderColor: theme.colors.border }]}>
-        <Text style={[styles.cardKicker, { color: theme.colors.teal }]}>Quran &amp; Recite</Text>
-        <Text style={[styles.cardTitle, { color: theme.colors.text }]}>Make space for your daily Quran</Text>
-        <Text style={[styles.body, { color: theme.colors.muted }]}>Madinah Mushaf and Ayah View, reciter listening, hide-and-reveal practice, word hints and self-tests. Keep private recordings and word-review flags in My Library.</Text>
-        <AppButton label="Open Quran & Recite" icon="book-outline" onPress={() => router.push("/quran" as never)} style={styles.button} />
-        <AppButton label="Community Challenges" icon="trophy-outline" variant="ghost" onPress={() => router.push({ pathname: "/quran", params: { view: "challenges" } } as never)} />
-      </View>
+      {quranReaderAvailable && <AppButton label="Community Challenges" icon="trophy-outline" variant="ghost" onPress={() => router.push({ pathname: "/quran", params: { view: "challenges" } } as never)} />}
 
       {featuredEvent ? <GlassCard tone="gold">
         {featuredEvent.id === "event-quran-academy" ? <Image source={photoAssets.quranAcademy} resizeMode="contain" style={{ width: "100%", aspectRatio: 4 / 5, borderRadius: 20, marginBottom: 14 }} /> : null}
@@ -129,35 +132,11 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  quranCard: { padding: 22, borderRadius: 26, borderWidth: StyleSheet.hairlineWidth },
-  hero: {
-    minHeight: 292,
-    borderRadius: 34,
-    overflow: "hidden",
-    justifyContent: "flex-end",
-    padding: spacing.lg
-  },
-  heroImage: {
-    ...StyleSheet.absoluteFillObject
-  },
-  logo: {
-    width: 76,
-    height: 76,
-    borderRadius: 22,
-    marginBottom: spacing.md
-  },
-  heroTitle: {
-    color: "#FFFFFF",
-    fontSize: 36,
-    fontWeight: "700",
-    letterSpacing: -0.5
-  },
-  heroSub: {
-    color: "rgba(255,255,255,0.86)",
-    fontSize: 16,
-    lineHeight: 24,
-    marginTop: 6
-  },
+  exterior: { width: "100%", height: "78%" },
+  destinations: { gap: spacing.sm },
+  academyTitle: { fontSize: 22, fontWeight: "700", marginTop: spacing.md, marginBottom: 4 },
+  parentActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  parentButton: { flexGrow: 1, flexBasis: 190 },
   cardKicker: {
     fontWeight: "700",
     marginBottom: 6

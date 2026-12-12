@@ -1,0 +1,96 @@
+.prayer {
+  align-self: end;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.heading, .friday, .prayer a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.heading h2 {
+  font: 500 clamp(2.4rem, 4.5vw, 4rem)/1.08 Georgia, serif;
+  letter-spacing: -.03em;
+  margin: 0;
+  color: inherit;
+}
+.heading span { color: #ffe1a1; font-weight: 600; }
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 22px 0;
+}
+.pair div { flex: 1 0 8rem; }
+.pair dt, .friday span { color: #e0eeed; font-size: 1rem; }
+.pair dd {
+  margin: 5px 0 0;
+  font-weight: 650;
+  font-size: clamp(1.5rem, 2.55vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+.pair div:last-child dd { color: #ffe1a1; }
+.friday { border-block: 1px solid #ffffff45; padding: 16px 0; }
+.prayer a { min-height: 48px; padding-top: 14px; align-items: center; color: #fff; font-weight: 650; }
+.prayer a:focus-visible { outline: 2px solid #ffe1a1; outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .focus { animation: settle .4s cubic-bezier(.18,.78,.24,1); }
+  .prayer svg { transition: transform .24s ease-out; }
+  .prayer a:hover svg { transform: translateX(4px); }
+}
+@keyframes settle { from { opacity: .72; transform: translateY(6px); } }
+.track {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 -4px 16px;
+}
+.track button {
+  flex: 1 0 auto;
+  min-width: 45px;
+  min-height: 54px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 12px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  color: white;
+  background: transparent;
+  cursor: pointer;
+}
+.track button:hover { background: #ffffff1f; }
+.track button:focus-visible { outline: 2px solid #ffe1a1; outline-offset: -2px; }
+.track button[aria-pressed="true"] { background: #fff2d6; color: #092b40; }
+:global(.hero-panel):has(.prayer[data-sky="fajr"]) { --sky: #51337963; }
+:global(.hero-panel):has(.prayer[data-sky="dhuhr"]) { --sky: #3183a624; }
+:global(.hero-panel):has(.prayer[data-sky="asr"]) { --sky: #ecb35c38; }
+:global(.hero-panel):has(.prayer[data-sky="maghrib"]) { --sky: #e467366b; }
+:global(.hero-panel):has(.prayer[data-sky="isha"]) { --sky: #041138ae; }
+:global(.hero-panel):has(.prayer)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: var(--sky);
+  mask-image: linear-gradient(black, transparent 75%);
+}
+@media (max-width: 480px) {
+  .track button { flex-basis: 30%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(.hero-panel):has(.prayer)::before { transition: background-color .65s ease; }
+  .track button { transition: color .2s, background-color .2s; }
+  .track button svg { transition: transform .25s cubic-bezier(.18,.78,.24,1); }
+  .track button[aria-pressed="true"] svg { transform: translateY(-2px); }
+}

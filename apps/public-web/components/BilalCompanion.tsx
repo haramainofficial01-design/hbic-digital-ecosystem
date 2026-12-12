@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { X, ArrowUp, ArrowUpRight, RotateCcw, BookOpen, CircleHelp, Clock3, GraduationCap, Heart, Phone } from "lucide-react";
 import Image from "next/image";
@@ -82,11 +83,19 @@ export function BilalCompanion() {
     finally { clearTimeout(timeout); if (controller.current === abort) { locked.current = false; setBusy(false); } }
   }
 
+  const [homeSlot, setHomeSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setHomeSlot(pathname === "/" ? document.getElementById("home-bilal") : null);
+  }, [pathname]);
+
   if (!eligible || !caps?.enabled) return null;
-  return <div className={styles.host} data-active={active} dir={language === "en" ? "ltr" : "rtl"} lang={language}>
+  const launchButton = (
     <button ref={launcher} className={styles.launcher} aria-label={t("Open Bilal")} aria-expanded={open} aria-controls="bilal-companion-panel" onClick={() => { if (!open && preferences.seen === false) preferences.showTour(); else setOpen(value => !value); }}>
       <Image src="/brand/bilal-mark.svg" alt="" width={30} height={30} aria-hidden="true" /><span>{t("Ask Bilal")}</span>
     </button>
+  );
+  return <div className={styles.host} data-active={active} dir={language === "en" ? "ltr" : "rtl"} lang={language}>
+    {homeSlot ? createPortal(launchButton, homeSlot) : launchButton}
     {open || present ? <div className={`${styles.overlay} ${!open ? styles.leaving : ""}`} style={viewport} aria-hidden={!open || undefined} inert={!open}>
       <button className={styles.scrim} aria-label={t("Close chat")} tabIndex={-1} onClick={() => setOpen(false)} />
       <section ref={panel} id="bilal-companion-panel" className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="bilal-companion-title">

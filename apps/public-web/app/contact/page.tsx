@@ -1,3 +1,4 @@
+import { VisitGuide } from "../../components/VisitGuide";
 import { SiteChrome } from "../../components/SiteChrome";
 import { getPublishedPageContent as getPublishedContent } from "../../lib/contentStore";
 
@@ -6,15 +7,12 @@ export const revalidate = 300;
 export default async function ContactPage() {
   const { content } = await getPublishedContent();
   const { settings } = content;
-  const addressQuery = encodeURIComponent(settings.address);
-  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${addressQuery}`;
-  const appleMapsUrl = `https://maps.apple.com/?q=${addressQuery}`;
-
   return (
     <SiteChrome settings={settings} contentVersion={content.version}>
+      <VisitGuide address={settings.address} phone={settings.phone} />
       <section className="section">
         <h2>Contact</h2>
-        <p>Reach the centre office, find directions, and follow community updates.</p>
+        <p>Reach the centre office and follow community updates.</p>
         <div className="grid">
           <div className="card">
             <span className="kicker">Phone</span>
@@ -25,15 +23,6 @@ export default async function ContactPage() {
             <span className="kicker">Email</span>
             <h3>{settings.email}</h3>
             <div className="actions"><a className="button primary" href={`mailto:${settings.email}`}>Email the Office</a></div>
-          </div>
-          <div className="card dark">
-            <span className="kicker">Directions</span>
-            <h3>Visit Masjid Bilal</h3>
-            <p className="muted">{settings.address}</p>
-            <div className="actions">
-              <a className="button primary" href={googleMapsUrl} target="_blank" rel="noreferrer">Open in Google Maps</a>
-              <a className="button secondary" href={appleMapsUrl} target="_blank" rel="noreferrer">Open in Apple Maps</a>
-            </div>
           </div>
           <div className="card gold">
             <span className="kicker">Website</span>

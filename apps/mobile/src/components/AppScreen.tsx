@@ -12,8 +12,9 @@ import { desktopAppLayout } from "./desktopLayout";
 import { useAppViewport } from "./AppViewport";
 import { BilalLauncher } from "../companion/BilalCompanion";
 
-export function AppScreen({ children, style, onReady, onInteraction }: PropsWithChildren<{
+export function AppScreen({ children, style, onReady, onInteraction, companionInContent }: PropsWithChildren<{
   style?: StyleProp<ViewStyle>;
+  companionInContent?: boolean;
   onReady?: () => void;
   onInteraction?: () => void;
 }>) {
@@ -72,12 +73,12 @@ export function AppScreen({ children, style, onReady, onInteraction }: PropsWith
                 </View>
               </View>
             ) : null}
-            {inlineBilal ? <BilalLauncher inline /> : null}
+            {!companionInContent && inlineBilal ? <BilalLauncher inline /> : null}
             {children}
           </View>
         </ScrollView>
       </SafeAreaView>
-      {!inlineBilal ? <BilalLauncher /> : null}
+      {!companionInContent && !inlineBilal ? <BilalLauncher /> : null}
     </View>
   );
 }

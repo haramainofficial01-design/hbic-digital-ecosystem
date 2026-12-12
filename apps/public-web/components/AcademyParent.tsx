@@ -41,7 +41,15 @@ export function AcademyParent() {
   const [family, setFamily] = useState<AcademyPublicFamily | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [registerAccount, setRegisterAccount] = useState(false);
+  const [entry, setEntry] = useState<"register" | "manage">("manage");
+  const [familyLoaded, setFamilyLoaded] = useState(false);
+  const [familyLoadFailed, setFamilyLoadFailed] = useState(false);
+  const [billingReady, setBillingReady] = useState(false);
+  const [billingFailed, setBillingFailed] = useState(false);
+  const [retryBilling, setRetryBilling] = useState(0);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("entry") === "register") setEntry("register");
+  }, []);
   const [pendingRegistration, setPendingRegistration] = useState<PendingRegistration | null>(null);
   const [form, setForm] = useState<AcademyRegistrationInput>({ guardianName: "", phone: "", email: "", whatsappConsent: false, children: [blankChild()], paymentChoice: "card", policyVersion: ACADEMY_TUITION_POLICY_VERSION, policyAccepted: false, recurringAuthorized: false });
   const [qrUrl, setQrUrl] = useState<string | null>(null);
@@ -117,9 +125,36 @@ export function AcademyParent() {
     await signOut(academyAuth);
   }
 
-  useEffect(() => { void fetch("/api/academy/billing", { cache: "no-store" }).then((response) => response.json()).then((data) => {
-    setCardAvailable(data.cardAvailable === true); setRegistrationOpen(data.registrationOpen === true);
-  }).catch(() => { setCardAvailable(false); setRegistrationOpen(false); }); }, []);
+  const registerAccount = entry === "register" && registrationOpen;
+  useEffect(() => {
+    const controller = new AbortController();
+    setBillingReady(false);
+    setBillingFailed(false);
+    void fetch("/api/academy/billing", { cache: "no-store", signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error("Billing unavailable");
+        return response.json();
+      })
+      .then(data => {
+        if (controller.signal.aborted) return;
+        setCardAvailable(data.cardAvailable === true);
+        setRegistrationOpen(data.registrationOpen === true);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setBillingFailed(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setBillingReady(true);
+      });
+    return () => controller.abort();
+  }, [retryBilling]);
+
+  function chooseEntry(mode: "register" | "manage") {
+    if (busy || entry === mode) return;
+    setPassword("");
+    setStatus("");
+    setEntry(mode);
+  }
 
   // Reloads the Firebase user and force-refreshes the ID token, then publishes
   // the refreshed state. Reads auth.currentUser fresh AFTER the reload — never
@@ -144,6 +179,8 @@ export function AcademyParent() {
 
   useEffect(() => academyAuth ? onAuthStateChanged(academyAuth, (next) => {
     setUser(next);
+    setFamilyLoaded(false);
+    setFamilyLoadFailed(false);
     setVerified(Boolean(next?.emailVerified));
     setFamily(null);
     setVerificationEmailSent(false);
@@ -201,6 +238,7 @@ export function AcademyParent() {
           if (!wasVerified) return; // flipped to verified — the effect re-runs via `verified` and retries with a fresh token
           // Verified per Firebase, yet the server still rejects the fresh
           // token: surface it instead of spinning silently (server config issue).
+          setFamilyLoadFailed(true);
           setStatus("Academy sign-in could not be confirmed. Please sign in again.");
           return;
         }
@@ -208,6 +246,8 @@ export function AcademyParent() {
         if (!response.ok) throw new Error(data.error ?? "Could not load Academy details.");
         if (!cancelled) {
           setFamily(data.family);
+          setFamilyLoaded(true);
+          setFamilyLoadFailed(false);
           setPendingRegistration(data.pendingRegistration ?? null);
           if (data.pendingRegistration) {
             const pending = data.pendingRegistration as PendingRegistration;
@@ -233,7 +273,7 @@ export function AcademyParent() {
           const contentData = await contentResponse.json();
           if (!cancelled) { setContent(contentData.content); setCalendarError(false); }
         } else if (!cancelled) setCalendarError(true);
-      } catch (error) { if (!cancelled) { setCalendarError(true); setStatus(error instanceof Error ? error.message : "Could not load Academy details."); } }
+      } catch (error) { if (!cancelled) { setCalendarError(true); setFamilyLoadFailed(true); setStatus(error instanceof Error ? error.message : "Could not load Academy details."); } }
       finally { inFlight = false; lastRefresh = Date.now(); }
     };
     void refresh();
@@ -308,7 +348,13 @@ export function AcademyParent() {
         await refreshVerification();
       }
       setPassword("");
-    } catch (error) { setStatus(error instanceof Error ? error.message : "Sign-in failed."); }
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      if (code === "auth/email-already-in-use") setStatus("This email already has an account. Choose Manage enrolment to sign in.");
+      else if (code === "auth/invalid-credential") setStatus("Check your email and password or choose Forgot password.");
+      else if (code === "auth/network-request-failed") setStatus("Check your connection and try again.");
+      else setStatus(error instanceof Error ? error.message : "Sign-in failed.");
+    }
     finally { setBusy(false); }
   }
 
@@ -406,30 +452,50 @@ export function AcademyParent() {
   }
 
   return <main className={styles.shell}>
-    <div className={`${styles.hero} ${parentHome ? styles.parentHero : ""}`}>
+    <div className={`${styles.hero} ${styles.parentHero}`}>
       <div className={styles.academySeal} aria-label="HBIC Qur’an Academy · Masjid Bilal">
         <svg viewBox="0 0 220 220" aria-hidden="true"><defs><path id="academy-seal-top" d="M 19,110 A 91,91 0 0,1 201,110" /><path id="academy-seal-bottom" d="M 19,110 A 91,91 0 0,0 201,110" /></defs>
           <text><textPath href="#academy-seal-top" startOffset="50%" textAnchor="middle">HBIC QUR’AN ACADEMY</textPath></text>
           <text><textPath href="#academy-seal-bottom" startOffset="50%" textAnchor="middle">MASJID BILAL · CALGARY</textPath></text></svg>
         <img src="/brand/hbic-logo.png" alt="Masjid Bilal logo" />
       </div>
-      <div><span className={styles.eyebrow}>MASJID BILAL · CALGARY</span><h1>HBIC Qur’an Academy</h1>{parentHome ? <a className={styles.calendarLink} href="#academy-calendar">Academy Calendar ↓</a> : <p>A simple home for your children&apos;s Quran learning, class information, and Academy payments.</p>}</div>
+      <div><span className={styles.eyebrow}>MASJID BILAL · CALGARY</span><h1>HBIC Qur’an Academy</h1>{parentHome ? <a className={styles.calendarLink} href="#academy-calendar">Academy Calendar ↓</a> : null}</div>
     </div>
     <div className={styles.layout}>
       <section className={styles.panel} id="academy-account" tabIndex={-1}>
-        {!user ? <><h2>{registerAccount && registrationOpen ? "Create your parent account" : "Sign in to continue your Quran Academy registration."}</h2><p>Only you and authorized HBIC staff can see your family&apos;s details.</p>
-          <label>Email<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-          <label>Password<input type="password" autoComplete={registerAccount ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-          <button className={styles.primary} disabled={busy || !academyAuth} onClick={() => void authenticate()}>{registerAccount ? "Create account" : "Sign in"}</button>
-          {!registerAccount ? <button className={styles.textButton} disabled={busy || !academyAuth} onClick={() => void resetPassword()}>Forgot password?</button> : null}
-          {!academyAuth ? <p className={styles.status}>Parent sign-in is temporarily unavailable. Please contact HBIC.</p> : null}
-          {registrationOpen ? <button className={styles.textButton} onClick={() => setRegisterAccount(!registerAccount)}>{registerAccount ? "I already have an account" : "Create a parent account"}</button> : null}
+        {!user ? <>
+          <div className={styles.entry} role="group" aria-label="Parent access">
+            <button type="button" aria-pressed={entry === "register"} disabled={busy} onClick={() => chooseEntry("register")}>Register a child</button>
+            <button type="button" aria-pressed={entry === "manage"} disabled={busy} onClick={() => chooseEntry("manage")}>Manage enrolment</button>
+          </div>
+          {entry === "register" && !registrationOpen ? (
+            <div role="status">
+              <p>{!billingReady ? "Checking registration…" : billingFailed ? "We couldn’t check registration. Please try again." : "New registration is currently closed. Existing families can still sign in."}</p>
+              {billingFailed && <button className={styles.secondary} onClick={() => setRetryBilling(value => value + 1)}>Try again</button>}
+            </div>
+          ) : (
+            <form key={entry} className={styles.accountForm} onSubmit={event => { event.preventDefault(); if (!busy) void authenticate(); }}>
+              <h2>{registerAccount ? "Create your parent account" : "Parent sign-in"}</h2>
+              <p>{registerAccount ? "Use one account for all your children. We’ll email you a verification link." : "Use the email you registered with to see your children’s classes, tuition and passes."}</p>
+              <label>Email<input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} /></label>
+              <label>{registerAccount ? "Password (at least 12 characters)" : "Password"}<input required type="password" autoComplete={registerAccount ? "new-password" : "current-password"} value={password} onChange={event => setPassword(event.target.value)} /></label>
+              <button type="submit" className={styles.primary} disabled={busy || !academyAuth}>{busy ? "Please wait…" : registerAccount ? "Create account" : "Sign in"}</button>
+              {registerAccount
+                ? <button type="button" className={styles.textButton} disabled={busy} onClick={() => chooseEntry("manage")}>I already have an account</button>
+                : <button type="button" className={styles.textButton} disabled={busy || !academyAuth} onClick={() => void resetPassword()}>Forgot password?</button>}
+              {!academyAuth && <p className={styles.status}>Parent sign-in is temporarily unavailable. Please contact HBIC.</p>}
+            </form>
+          )}
         </> : !verified ? <><h2>Verify your email</h2><p>Open the verification link sent to {user.email}. We need a verified address before saving children&apos;s information.</p>
           {verificationEmailSent ? <><p className={styles.verificationPrimary}>Verification email sent.</p><p className={styles.verificationSecondary}>Didn’t see it? Check your spam or junk folder.</p></> : null}
           <button className={styles.primary} onClick={() => void confirmVerifiedEmail()}>I verified my email</button>
           <button className={styles.secondary} disabled={busy || resendCooldown > 0} onClick={() => void resendVerificationEmail()}>{resendCooldown > 0 ? `Resend verification email (${resendCooldown}s)` : "Resend verification email"}</button>
           <button className={styles.textButton} onClick={() => { if (academyAuth) void signOut(academyAuth); }}>Use a different email</button>
-        </> : family?.enrollmentState === "withdrawn" ? <><h2>Start a new Academy registration</h2><p>Your previous enrollment has ended and is not shown as active. You can register a child again with a fresh Academy pass and reference. HBIC retains legally required payment and audit history privately.</p><button className={styles.primary} disabled={!registrationOpen} onClick={() => { setFamily(null); setForm({ guardianName: "", phone: "", email: user.email?.trim().toLowerCase() ?? "", whatsappConsent: false, children: [blankChild()], paymentChoice: "card", policyVersion: ACADEMY_TUITION_POLICY_VERSION, policyAccepted: false, recurringAuthorized: false }); }}>Register again</button></> : !family && !registrationOpen ? <><h2>Registration is temporarily unavailable</h2><p>Classes begin Monday, October 5. Please check back shortly.</p></> : !family ? <><h2>{pendingRegistration ? "Finish your Academy registration" : "Register your family"}</h2><p>{pendingRegistration ? "Your card Checkout is unpaid. Continue to Checkout, or choose cash at HBIC; cash stays due until staff receive it." : "One short form for all your children. Class placement and tuition are confirmed by HBIC. There is no class October 1; the first class is October 5."}</p>
+        </> : !familyLoaded ? <>
+          <h2>Family account</h2>
+          {familyLoadFailed ? <button className={styles.secondary} onClick={() => window.location.reload()}>Try again</button> : <p role="status">Loading your enrolment…</p>}
+          <button className={styles.textButton} onClick={() => void signOutAcademy()}>Sign out</button>
+        </> : family?.enrollmentState === "withdrawn" ? <><h2>Start a new Academy registration</h2><p>Your previous enrollment has ended and is not shown as active. You can register a child again with a fresh Academy pass and reference. HBIC retains legally required payment and audit history privately.</p><button className={styles.primary} disabled={!registrationOpen} onClick={() => { setFamily(null); setForm({ guardianName: "", phone: "", email: user.email?.trim().toLowerCase() ?? "", whatsappConsent: false, children: [blankChild()], paymentChoice: "card", policyVersion: ACADEMY_TUITION_POLICY_VERSION, policyAccepted: false, recurringAuthorized: false }); }}>Register again</button></> : !family && !registrationOpen ? <><h2>Registration is temporarily unavailable</h2><p>Please check back shortly.</p></> : !family ? <><h2>{pendingRegistration ? "Finish your Academy registration" : "Register your family"}</h2><p>{pendingRegistration ? "Your card Checkout is unpaid. Continue to Checkout, or choose cash at HBIC; cash stays due until staff receive it." : "One short form for all your children. Class placement and tuition are confirmed by HBIC."}</p>
           <div className={styles.fields}><label>Parent or guardian full name<input value={form.guardianName} onChange={(e) => setForm({ ...form, guardianName: e.target.value })} /></label>
             <label>Phone<input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
             <label>Email<input type="email" value={form.email} readOnly /></label></div>
