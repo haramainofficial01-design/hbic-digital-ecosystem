@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Play } from "lucide-react";
 import styles from "./AcademyStars.module.css";
 
-export function AcademyStars({ months, registrationHref = "/quran-academy" }: { months: AcademyStarMonth[]; registrationHref?: string }) {
+export function AcademyStars({ months, registrationHref = "/quran-academy", grouped = false }: { months: AcademyStarMonth[]; registrationHref?: string; grouped?: boolean }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const expiry = Math.min(...months.map(row => Date.parse(row.photosUntil || "")).filter(at => at > Date.now()));
@@ -16,10 +16,13 @@ export function AcademyStars({ months, registrationHref = "/quran-academy" }: { 
   }, [months, now]);
   const { featured, previous } = academyCelebrationPresentation(months, now);
   if (!featured) return null;
-  return <section className={`section ${styles.section}`} aria-labelledby="academy-stars-title">
-    <div className={styles.heading}><h2 id="academy-stars-title">Star of the Month</h2><p>HBIC Qur’an Academy</p></div>
+  return <section className={grouped ? styles.grouped : `section ${styles.section}`} aria-labelledby="academy-stars-title">
+    <div className={styles.heading}>
+      {grouped ? <><h3 id="academy-stars-title">Star of the Month</h3><p>{academyStarMonthLabel(featured.month)}</p></> :
+        <><h2 id="academy-stars-title">Star of the Month</h2><p>HBIC Qur’an Academy</p></>}
+    </div>
     <div className={styles.month}>
-      <h3>{academyStarMonthLabel(featured.month)}</h3>
+      {!grouped && <h3>{academyStarMonthLabel(featured.month)}</h3>}
       <div className={styles.students}>{academyStarCategories.map(({ side, label }) => {
         const winner = featured.winners.find(entry => entry.side === side);
         return <figure key={side} className={side === "sisters" ? styles.sisters : undefined}>
@@ -39,6 +42,6 @@ export function AcademyStars({ months, registrationHref = "/quran-academy" }: { 
         {row.winners.map(winner => <li key={winner.side}>{academyStarCategories.find(({ side }) => side === winner.side)?.label}: {winner.name}</li>)}
       </ul></div>)}
     </div>}
-    <div className={styles.registration}><div><h3>A place to learn and grow.</h3><p>Qur’an reading, recitation and good character.</p></div><Link className="button primary" href={registrationHref}>Register for HBIC Qur’an Academy <span aria-hidden="true">↗</span></Link></div>
+    {!grouped && <div className={styles.registration}><div><h3>A place to learn and grow.</h3><p>Qur’an reading, recitation and good character.</p></div><Link className="button primary" href={registrationHref}>Register for HBIC Qur’an Academy <span aria-hidden="true">↗</span></Link></div>}
   </section>;
 }

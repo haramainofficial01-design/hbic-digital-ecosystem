@@ -57,16 +57,6 @@ export default async function HomePage() {
 
       <JumuahTimingNotice announcements={content.announcements} />
 
-      {academyEnabled ? (
-        <section className="section home-parent" aria-labelledby="home-academy-heading">
-          <h2 id="home-academy-heading">HBIC Qur’an Academy</h2>
-          <div className="actions">
-            <Link className="button primary" href="/quran-academy?entry=register#academy-account">Register a child</Link>
-            <Link className="button secondary" href="/quran-academy?entry=manage#academy-account">Manage enrolment</Link>
-          </div>
-        </section>
-      ) : null}
-
       <section className="section home-prayer-first" aria-label="Today’s prayer times at Masjid Bilal">
         <PrayerTable
           scheduleOnly
@@ -78,7 +68,19 @@ export default async function HomePage() {
         />
       </section>
 
-      <AcademyStars months={content.academyStars ?? []} registrationHref="/quran-academy?entry=register#academy-account" />
+      {academyEnabled ? (
+        <section className="section home-academy" aria-labelledby="home-academy-heading">
+          <div className="home-parent">
+            <h2 id="home-academy-heading">HBIC Qur’an Academy</h2>
+            <div className="actions">
+              <Link className="button primary" href="/quran-academy?entry=register#academy-account">Register a child</Link>
+              <Link className="button secondary" href="/quran-academy?entry=manage#academy-account">Manage enrolment</Link>
+            </div>
+          </div>
+          <AcademyStars months={content.academyStars ?? []} grouped />
+        </section>
+      ) : <AcademyStars months={content.academyStars ?? []} />}
+
       <WelcomeFilm />
       <AppLaunchPromotion />
 

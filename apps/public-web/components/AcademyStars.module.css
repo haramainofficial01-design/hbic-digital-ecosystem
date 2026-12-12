@@ -1,4 +1,9 @@
 .section { padding-block: clamp(34px, 5vw, 72px); color: var(--ink); }
+.grouped { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+.grouped .heading { margin-bottom: 20px; gap: 6px 20px; }
+.grouped .heading h3 { margin: 0; color: var(--ink); font-size: clamp(1.45rem, 2.2vw, 2rem); letter-spacing: -.025em; }
+.grouped .heading p { color: var(--teal); font-weight: 650; }
+.grouped .month { margin-block: 0; }
 .heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; margin-bottom: 30px; }
 .heading h2 { margin: 0; font-size: clamp(32px, 4.2vw, 58px); line-height: 1.08; text-wrap: balance; }
 .heading p { margin: 0; color: var(--muted); font-size: 17px; }

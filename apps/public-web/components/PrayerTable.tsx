@@ -254,7 +254,7 @@ export function PrayerTable({
   return (
     <div className="prayer-dashboard" style={style}>
       <div className="prayer-dashboard-topline" />
-      <div className="prayer-celestial" aria-hidden="true"><span /></div>
+      {!scheduleOnly && <div className="prayer-celestial" aria-hidden="true"><span /></div>}
       <div className="prayer-dashboard-meta">
         <button
           className="prayer-brand-mark"
