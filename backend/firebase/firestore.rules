@@ -114,7 +114,7 @@ service cloud.firestore {
     }
 
     // Academy family and child records are accessed only through authenticated
-    // server routes, which enforce parent ownership or personal admin MFA.
+    // server routes, which enforce parent ownership or administrator authorization.
     match /academyFamilies/{uid}/{document=**} { allow read, write: if false; }
     match /academyPasses/{document=**} { allow read, write: if false; }
     match /academySettings/{document=**} { allow read, write: if false; }

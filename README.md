@@ -1,8 +1,24 @@
-# Masjid Bilal App Ecosystem
+# HBIC Digital Ecosystem
 
-Standalone project for **Masjid Bilal** and **Hazrat Bilal Islamic Centre**.
+[Masjid Bilal](https://hbic.ca/) serves a community in Calgary, Alberta. Families need to know when to leave home for prayer, which class is running and where to find a change to the schedule. A volunteer who updates an iqamah time should only have to enter it once.
 
-This folder is intentionally separate from the Haramain Travel app and Haramain Central website.
+Sahl Shafiq built and maintains the ecosystem for Hazrat Bilal Islamic Centre. It brings together the public site, mobile apps, staff publishing tools and shared scheduling code. The server resolves published times and local adjustments. Each client is responsible for keeping its copy current.
+
+## See it in use
+
+- Compare adhan with iqamah on the [daily schedule](https://hbic.ca/prayer-times) and [prayer-room display](https://hbic.ca/display).
+- Visit the [Academy entry page](https://hbic.ca/quran-academy), [programs](https://hbic.ca/programs) and [events](https://hbic.ca/events).
+- See public screenshots and release details on the [App Store](https://apps.apple.com/ca/app/masjid-bilal/id6790937097) and [Google Play](https://play.google.com/store/apps/details?id=ca.hbic.calgary.app).
+
+These pages show the published products. A branch may contain work that has yet to ship, and the default branch can lag a store release.
+
+## Reuse and permissions
+
+For a timetable at another centre, start with [prayer-timetable](https://github.com/haramainofficial01-design/prayer-timetable). It has its own MIT license and works with a local JSON file. It reads already approved times and needs no HBIC services.
+
+This repository has no project-wide open-source license. Public visibility does not grant general redistribution rights. Obtain permission before adapting code, branding, media, text or data. Third-party terms still apply. The full system uses centre-specific configuration, accounts and integrations.
+
+[Maintainer guide](docs/maintaining.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md)
 
 ## Structure
 
@@ -23,27 +39,19 @@ HBICCalgaryApp/
     android/      preserved Android native widget source
 ```
 
-## What Is Built
+## Local checks for authorized contributors
 
-- Mobile tabs: Home, Prayer, Events, Donate, More, with dedicated Media, Youth, Programs, Contact, About, Settings, Notifications, Language, and Event Detail screens
-- Mobile identity: public app name is **Masjid Bilal**, with a matching icon and splash mark
-- Mobile appearance: Light, Dark, and System theme modes are persisted locally on device
-- Prayer/iqamah system with adhan, iqamah, next prayer, countdown, Jumu'ah, Ramadan, Eid, and notification toggles
-- Admin dashboard for prayer/iqamah, Jumu'ah, announcements, events, programs, donations, media, volunteers, push notifications, settings, users/roles
-- Public website with Home, Prayer Times, Events, Media, Donate, Programs, Youth, Contact, About
-- Firestore-backed content publishing, security rules, storage rules, Cloud Functions, and seed data
-- Opt-in, deterministic on-device prayer/Jumu'ah scheduling plus protected remote community push, token rotation, delivery receipts, diagnostics, and publication refresh signals
-- English/Urdu translation structure
-- Native iOS/iPadOS widgets, Watch app, Watch complications, and shared prayer snapshot bridge
-- Apple Vision Pro compatibility through the same iOS/iPadOS app and bundle ID, validated with Xcode's Designed for iPad/iPhone visionOS destination
-- Branding/photo assets from the provided HBIC images
+From the repository root in a clean, isolated environment with Node 24 and npm 11, run
 
-## Install
-
-```bash
-cd "/Users/temporary/Documents/HBICCalgaryApp"
-npm install
+```sh
+npm ci --ignore-scripts --no-audit
+npm run test:prayer
+npm run test:prayer-sync
+npm run typecheck
+npm run lint
 ```
+
+Run development servers only after following the [isolation and configuration instructions](docs/maintaining.md). Check the package scripts in the revision you are testing. The following commands start development servers and may use configured network services.
 
 ## Run Mobile
 
@@ -51,7 +59,7 @@ npm install
 npm run dev:mobile
 ```
 
-Then open in Expo Go or a development build.
+Use a matching Expo development build for features that require native targets.
 
 ## Run Public Website
 
@@ -101,81 +109,17 @@ Publishing behavior:
 
 If Firebase Admin credentials are missing, the public website and mobile app fall back to bundled default content. Admin saving and publishing fail clearly until credentials are configured.
 
-Required production environment variables on the public web deployment:
+## Configuration and data
 
-```text
-NEXT_PUBLIC_API_URL=https://hbic-calgary.vercel.app
-ADMIN_EMAIL=
-ADMIN_PASSWORD=
-FIREBASE_PROJECT_ID=
-FIREBASE_CLIENT_EMAIL=
-FIREBASE_PRIVATE_KEY=
-```
+Use the [maintainer guide](docs/maintaining.md) to set up isolated configuration. Server-side routes check user identity and permissions. Content editing and access to family records have different requirements. See [the authentication review](docs/admin-auth-security-audit.md) and review the code in the target revision.
 
-You can also provide a full service account JSON instead:
-
-```text
-GOOGLE_APPLICATION_CREDENTIALS_JSON=
-```
-
-Required admin deployment variable:
-
-```text
-NEXT_PUBLIC_API_URL=https://hbic-calgary.vercel.app
-```
-
-For local admin testing against the local public website server, set:
-
-```text
-NEXT_PUBLIC_API_URL=http://localhost:3100
-```
-
-The shared HBIC email/password remains available for content publishing. Private Quran Academy family and payment records require a verified, approved personal Firebase email/password account; shared credentials never unlock them. See `docs/admin-auth-security-audit.md` for the current security boundaries and tradeoffs.
-
-Required mobile build variable:
-
-```text
-EXPO_PUBLIC_API_URL=https://hbic-calgary.vercel.app
-```
-
-Optional future adapters are reserved in `.env.example`:
-
-```text
-DATABASE_URL=
-SUPABASE_URL=
-SUPABASE_SERVICE_ROLE_KEY=
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-```
-
-## Firebase Setup
-
-1. Use the existing production Firebase/Google Cloud project; do not create a second project.
-2. Confirm Firestore, Auth, Storage, and Cloud Messaging are enabled for the authorized production account.
-3. Copy `.env.example` to `.env.local` in each app as needed.
-4. Add the public Firebase config values and Firebase Admin service account values.
-5. Deploy rules from `backend/firebase`.
-6. Set admin custom claims for approved admins when Firebase Auth is enabled:
-   - `superAdmin`
-   - `director`
-   - `caretaker`
-   - `editor`
-
-## Seed Starter Data
-
-Configure Firebase Admin credentials, then:
-
-```bash
-npm run seed
-```
-
-This writes starter prayer times, iqamah times, Jumu'ah schedule, Ramadan/Eid cards, announcements, events, donation categories, media items, volunteers, push logs, and audit logs.
+Never run seed, publish, billing or delivery tasks against real services as part of local setup.
 
 ## Updating Prayer and Iqamah
 
 - The server-side effective HBIC schedule is the single prayer source for the TV, website, iOS, Android, Watch, widgets, and complications.
 - Automatic prayer and iqamah values come from the existing HBIC Iqamah.ca adapter, with a five-minute server refresh window and last-successful Firestore fallback.
-- Active admin overrides are resolved centrally as `override ?? automatic`; clearing one returns that field to the latest Iqamah.ca value.
+- Active admin overrides take precedence over automatic times. Clearing an override restores the automatic value.
 - Authorized caretaker/director/admin users can manually adjust iqamah times through the admin dashboard.
 - Mobile/native clients consume the resolved HBIC API and never fetch Iqamah.ca independently.
 - Every publish should write to `auditLogs`, including the source status, sync timestamp, manual override status, adjustment notes, and actor.
@@ -184,11 +128,9 @@ This writes starter prayer times, iqamah times, Jumu'ah schedule, Ramadan/Eid ca
 
 See `docs/prayer-master-schedule.md` for the verified flow and failure behavior.
 
-## Donation Flow
+## Donations and Academy tuition
 
-The app and website hand off to `https://hbic.ca/` by default. Replace `settings.donationUrl` in Firebase/admin when HBIC provides the exact official donation URL.
-
-No in-app payment is claimed or implemented yet.
+Review donation and tuition flows separately. For public information see the [donation page](https://hbic.ca/donate). Test payment logic with fictional fixtures and isolated adapters. Never use live cards or replay real webhooks in a test.
 
 ## Media Videos
 
@@ -321,14 +263,3 @@ controls, and the licensed Adhan preview stay in the same app and bundle ID.
 Run the Xcode and simulator gate described in
 `docs/visionos-compatibility.md`. Apple Vision Pro availability remains a
 separate App Store Connect gate and must not be inferred from an iPhone build.
-
-## Remaining Production Content
-
-- Confirm official donation URL
-- Ramadan/Taraweeh/Qiyam timetable when seasonal
-- Eid prayer date, times, and location
-- Reviewed service descriptions
-- Reviewed About/Mission text
-- Admin user emails and roles
-- Notification sending policy
-- YouTube API key if automatic media sync is desired

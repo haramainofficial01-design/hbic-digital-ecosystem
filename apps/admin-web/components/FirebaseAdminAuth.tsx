@@ -13,7 +13,6 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { getAdminAuth } from "../lib/firebase";
 
-const initialEmail = "haramain.official01@gmail.com";
 const apiBase = (process.env.NEXT_PUBLIC_API_URL || "https://hbic.ca").replace(/\/$/, "");
 
 function basicAuthorization(email: string, password: string) {
@@ -33,7 +32,7 @@ function AuthField({ label, value, type = "text", onChange }: { label: string; v
 }
 
 export function FirebaseAdminAuth({ onSession }: { onSession: (token: string | null, email?: string) => void }) {
-  const [email, setEmail] = useState(initialEmail);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [sharedEmail, setSharedEmail] = useState("");
   const [sharedPassword, setSharedPassword] = useState("");
