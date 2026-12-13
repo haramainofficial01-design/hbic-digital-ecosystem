@@ -25,22 +25,22 @@ test('the film shows its cover before hover or playback and respects motion and 
       const cover = page.locator('video[aria-hidden=true]');
       const shell = page.locator('.welcome-video-shell');
       assert.equal(await cover.getAttribute('src'), null);
-      assert.match(await cover.getAttribute('poster') || '', /20261125-cover/);
+      assert.match(await cover.getAttribute('poster') || '', /^\/media\/videos\/hbic-welcome-story-poster\.jpg\?v=[\w-]+$/);
       await shell.dispatchEvent('pointerover', { pointerType: 'touch', bubbles: true });
       assert.equal(await cover.getAttribute('src'), null, 'touch keeps the cover visible until play');
       await shell.hover();
       await page.locator('video[aria-hidden=true][src]').waitFor();
-      assert.match(await cover.getAttribute('src') || '', /20261125-community/);
+      assert.match(await cover.getAttribute('src') || '', /^\/media\/videos\/hbic-welcome-story-teaser\.mp4\?v=[\w-]+$/);
       await page.evaluate(()=>(window as any).inView(true));
       assert.equal(await page.evaluate(()=>(window as any).played.length),mode==='normal'?1:0);
       await page.evaluate(()=>(window as any).inView(false));
       assert.ok(await page.evaluate(()=>(window as any).paused.length)>0);
       await page.getByRole('heading', { name: /Built by community/ }).hover();
       await page.locator('video[aria-hidden=true]:not([src])').waitFor();
-      assert.match(await cover.getAttribute('poster') || '', /20261125-cover/);
+      assert.match(await cover.getAttribute('poster') || '', /^\/media\/videos\/hbic-welcome-story-poster\.jpg\?v=[\w-]+$/);
       await page.getByRole('button',{name:'Watch Our Story',exact:true}).click();
       assert.equal(await page.locator('video').count(),1);
-      assert.match(await page.locator('video').getAttribute('src')||'',/20261125-community/);
+      assert.match(await page.locator('video').getAttribute('src')||'',/^\/media\/videos\/hbic-welcome-story\.mp4\?v=[\w-]+$/);
       assert.ok((await page.evaluate(()=>(window as any).played)).includes('Welcome to Hazrat Bilal Islamic Centre community film'));
       await page.close();
     }

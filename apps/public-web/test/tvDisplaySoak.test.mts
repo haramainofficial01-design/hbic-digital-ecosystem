@@ -35,17 +35,20 @@ test("TV survives repeated weather replacement with bounded DOM, memory and cloc
       const heap = await cdp.send("Runtime.getHeapUsage");
       const dom = await cdp.send("Memory.getDOMCounters");
       const metrics = (await cdp.send("Performance.getMetrics")).metrics;
-      const ui = await page.evaluate(() => ({
+      // Older Chromium timezone data can still switch Calgary to UTC-7.
+      // Independent reference: https://www.alberta.ca/albertas-new-time-system-abt
+      const expectedZone = Date.now() >= Date.parse("2026-11-01T08:00:00Z") ? "Etc/GMT+6" : "America/Edmonton";
+      const ui = await page.evaluate(zone => ({
         nodes: document.querySelectorAll("*").length,
         weather: document.querySelector("main")?.getAttribute("data-weather"),
         clock: document.querySelector("header strong")?.textContent,
-        expectedClock: new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", hour: "numeric", minute: "2-digit", second: "2-digit" }).format(new Date()),
+        expectedClock: new Intl.DateTimeFormat("en-CA", { timeZone: zone, hour: "numeric", minute: "2-digit", second: "2-digit" }).format(new Date()),
         surfaces: [...document.querySelectorAll("canvas")].map(canvas => ({ width: canvas.width, height: canvas.height }))
-      }));
+      }), expectedZone);
       // A sample can straddle a wall-second boundary; compare again after its tick.
       if (ui.clock !== ui.expectedClock) {
         await page.waitForTimeout(1100);
-        assert.equal(await page.locator("header strong").first().textContent(), await page.evaluate(() => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", hour: "numeric", minute: "2-digit", second: "2-digit" }).format(new Date())));
+        assert.equal(await page.locator("header strong").first().textContent(), await page.evaluate(zone => new Intl.DateTimeFormat("en-CA", { timeZone: zone, hour: "numeric", minute: "2-digit", second: "2-digit" }).format(new Date()), expectedZone));
       }
       assert.ok(ui.surfaces.length === 2 && ui.surfaces.every(surface => surface.width <= 960 && surface.height <= 540));
       return { at: new Date().toISOString(), heapBytes: heap.usedSize, dom, ui, layers: layers.length, layerPixels: layers.filter(layer => layer.drawsContent).reduce((total, layer) => total + layer.width * layer.height, 0), taskSeconds: metrics.find(metric => metric.name === "TaskDuration")?.value };

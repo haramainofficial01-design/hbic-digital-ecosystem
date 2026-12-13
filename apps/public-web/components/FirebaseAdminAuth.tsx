@@ -12,7 +12,6 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { adminAuth } from "../lib/firebaseClient";
 
-const initialEmail = "haramain.official01@gmail.com";
 
 function basicAuthorization(email: string, password: string) {
   const bytes = new TextEncoder().encode(`${email.trim().toLowerCase()}:${password}`);
@@ -22,7 +21,7 @@ function basicAuthorization(email: string, password: string) {
 }
 
 export function FirebaseAdminAuth({ onSession }: { onSession: (token: string | null, email?: string) => void }) {
-  const [email, setEmail] = useState(initialEmail);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [sharedEmail, setSharedEmail] = useState("");
   const [sharedPassword, setSharedPassword] = useState("");
