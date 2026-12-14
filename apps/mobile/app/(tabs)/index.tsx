@@ -32,7 +32,9 @@ export default function HomeScreen() {
   const [homeLaidOut, setHomeLaidOut] = useState(false);
   const [heroLoaded, setHeroLoaded] = useState(false);
   const announcements = content.announcements.filter(isVisibleItem);
-  const events = getPublicEvents(content);
+  const publicEvents = getPublicEvents(content);
+  const fajr = publicEvents.find(event => event.id === "event-rijal-al-fajr");
+  const events = publicEvents.filter(event => event !== fajr);
   const { donationCategories, mediaItems } = content;
   const announcement = announcements.find((item) => item.pinned) ?? announcements[0];
   const featuredEvent = events.find((event) => event.featured) ?? events[0];
@@ -54,6 +56,7 @@ export default function HomeScreen() {
           {quranReaderAvailable && <AppButton label="Read the Qur’an" icon="book-outline" onPress={() => router.push("/quran" as never)} />}
           <AppButton label="Plaza tour & parking" icon="navigate-outline" variant="secondary" onPress={() => router.push("/contact" as never)} />
           <BilalLauncher inline />
+          {fajr && <EventCard event={fajr} onPress={() => router.push({ pathname: "/event-detail", params: { id: fajr.id } } as never)} />}
           {academyEnabled && <>
             <Text accessibilityRole="header" style={[styles.academyTitle, { color: theme.colors.text }]}>HBIC Qur’an Academy</Text>
             <View style={styles.parentActions}>

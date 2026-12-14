@@ -68,6 +68,20 @@ export default async function HomePage() {
         />
       </section>
 
+      {summerCamp?.id === "event-rijal-al-fajr" ? <section className="section home-feature-event">
+        <div className="promo-card">
+          {summerCamp.image ? <Image src={eventImagePath(summerCamp.image)} alt={`${summerCamp.title} flyer`} width={1024} height={1280} sizes="(max-width: 800px) 100vw, 50vw" style={{ objectFit: "contain", height: "auto" }} /> : null}
+          <div>
+            <span className="kicker">FEATURED · {summerCamp.category}</span>
+            <h2>{summerCamp.title}</h2>
+            <p>{summerCamp.summary ?? summerCamp.description}</p>
+            <div className="actions">
+              <a className="button primary" href="/prayer-times">Check Fajr iqamah</a>
+              <a className="button light" href="/events">All events</a>
+            </div>
+          </div>
+        </div>
+      </section> : null}
       {academyEnabled ? (
         <section className="section home-academy" aria-labelledby="home-academy-heading">
           <div className="home-parent">
@@ -122,7 +136,7 @@ export default async function HomePage() {
         </div>
       </section> : null}
 
-      {summerCamp ? <section className="section home-feature-event">
+      {summerCamp && summerCamp.id !== "event-rijal-al-fajr" ? <section className="section home-feature-event">
         <div className="promo-card">
           {summerCamp.image ? <Image src={eventImagePath(summerCamp.image)} alt={`${summerCamp.title} flyer`} width={1024} height={1280} sizes="(max-width: 800px) 100vw, 50vw" style={{ objectFit: "contain", height: "auto" }} /> : null}
           <div>
