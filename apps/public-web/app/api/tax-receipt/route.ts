@@ -1,7 +1,6 @@
 import { createHmac } from "node:crypto";
 import { receiptProblem, type TaxRequest } from "@hbic/shared";
 import { createQuranRateLimit } from "../../../lib/quranRateLimit";
-import { academyEmailConfigured } from "../../../lib/academyEmail";
 
 const allow = createQuranRateLimit(5, 600000);
 const globalLimit = createQuranRateLimit(100);
@@ -12,8 +11,11 @@ export async function POST(req: Request) {
   if (!allow(ip).allowed || !globalLimit("all").allowed) return fail(429);
   const d: TaxRequest = await req.json().catch(()=>null);
   if (receiptProblem(d)) return fail(400);
-  if (!academyEmailConfigured()) return fail(503);
-  const key = process.env.ACADEMY_RESEND_API_KEY!;
+  // Donation delivery must not activate the Academy's pending email queue.
+  const key = process.env.DONATION_RESEND_API_KEY?.trim();
+  const sender = process.env.DONATION_EMAIL_FROM?.trim();
+  if (!key || !/^re_[A-Za-z0-9_-]+$/.test(key) || !sender ||
+      !/^[a-z0-9._+-]+@([a-z0-9-]+\.)*hbic\.ca$/i.test(sender)) return fail(503);
   const text = [
     "Legal name: "+d.name, "Address: "+d.address, "Email: "+d.email, "Phone: "+d.phone,
     "Donation year: "+d.year, "Amount (CAD): "+Number(d.amount).toFixed(2),
@@ -25,7 +27,7 @@ export async function POST(req: Request) {
       method:"POST", signal:AbortSignal.timeout(8000),
       headers:{"Content-Type":"application/json", Authorization:"Bearer "+key,
         "Idempotency-Key":"tax-"+createHmac("sha256", key).update(text).digest("hex")},
-      body:JSON.stringify({from:"Masjid Bilal <"+process.env.ACADEMY_EMAIL_FROM+">",
+      body:JSON.stringify({from:"Masjid Bilal <"+sender+">",
         to:["donation@hbic.ca"],subject:"Donation tax receipt request • "+d.year,text})
     });
     if (response.ok && (await response.json()).id) return Response.json({ok:true});
