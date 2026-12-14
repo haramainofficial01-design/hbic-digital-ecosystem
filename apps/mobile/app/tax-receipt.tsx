@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { useRouter } from "expo-router";
-import { View, Pressable, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Pressable, KeyboardAvoidingView, Platform, Linking } from "react-native";
 import { receiptProblem, methodsForReceipt, type TaxRequest } from "@hbic/shared";
 import { AppScreen } from "../src/components/AppScreen";
 import { AppButton } from "../src/components/AppButton";
@@ -37,7 +37,18 @@ export default function TaxReceipt() {
     try {
       const origin=(process.env.EXPO_PUBLIC_API_URL || "https://hbic.ca").replace(/\/$/,"");
       const r=await fetch(origin+"/api/tax-receipt",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),signal:abort.signal});
-      if(r.ok && (await r.json()).ok) finish(true);
+      if(r.status===503 && (await r.json()).ok===false){
+        const body = [
+          "Full legal name: "+data.name, "Mailing address: "+data.address,
+          "Email: "+data.email, "Phone: "+data.phone, "Donation year: "+data.year,
+          "Amount (CAD): "+Number(data.amount).toFixed(2),
+          "Method: "+(data.method==="Other"?data.other:data.method),
+          ...(data.method==="Card"?["Card endings: "+data.digits]:[])
+        ].join("\n");
+        warn("Tap Send in your email app to finish. If you already sent the email, you can close this form.");
+        await Linking.openURL("mailto:donation@hbic.ca?subject=Donation%20tax%20receipt%20request&body="+encodeURIComponent(body))
+          .catch(()=>warn("No email app opened. Please email your details to donation@hbic.ca."));
+      } else if(r.ok && (await r.json()).ok) finish(true);
       else warn(r.status===429?"Please wait 10 minutes before trying again.":"We couldn’t confirm submission. Please try again later.");
     }catch{warn("We couldn’t confirm submission. Check your connection and try again.")}
     finally{clearTimeout(timer);lock.current=false;wait(false)}
@@ -63,7 +74,7 @@ export default function TaxReceipt() {
       </View>
       {d.method==="Card" && field("digits","Last four digits only, one set per card","1234, 5678")}
       {d.method==="Other" && field("other","How did you donate?")}
-      <Text style={{color:c.muted}}>Your details will be emailed to donation@hbic.ca. Never include a full card number or security code.</Text>
+      <Text style={{color:c.muted}}>Your details go to donation@hbic.ca. If your email app opens, tap Send to finish. Never include a full card number or security code.</Text>
       <Text style={{color:red,fontWeight:"700",fontSize:16}}>Donation receipts will be issued in January or February.</Text>
       {!!error && <Text accessibilityRole="alert" style={{color:red}}>{error}</Text>}
       <AppButton label={busy?"Sending…":"Submit request"} disabled={busy} onPress={submit}/>
