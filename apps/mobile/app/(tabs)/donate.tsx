@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import * as Linking from "expo-linking";
 import { useRef, useState } from "react";
 import { Pressable, Share, StyleSheet, View } from "react-native";
@@ -32,6 +33,7 @@ export default function DonateScreen() {
   }
   return <AppScreen>
     <SectionHeader title="Donate" subtitle="Support prayer services, education, youth programs and community care." />
+    <AppButton label="Request a tax receipt" icon="receipt-outline" variant="secondary" onPress={()=>router.push("/tax-receipt" as never)}/>
     <DesktopColumns>
     <GlassCard>
       <Text style={[styles.title, { color: theme.colors.text }]}>Choose where your donation goes</Text>

@@ -15,5 +15,14 @@ export async function readApprovedAcademyStarPhoto(month: string, side: string, 
   const photo = (await db.collection("academyStarPhotos").doc(`${month}-${side}`).get()).data();
   if (!photo || (side === "sisters" && photo.faceObscured !== true) || photo.mimeType !== "image/webp" ||
       typeof photo.bytesBase64 !== "string" || photo.bytesBase64.length > 900_000) return null;
-  return { bytes: Buffer.from(photo.bytesBase64, "base64"), photosUntil: row.photosUntil };
+  let bytes: Buffer = Buffer.from(photo.bytesBase64, "base64");
+  if (side === "brothers" && month === "2026-11") {
+    const { createHash } = await import("node:crypto");
+    if (createHash("sha256").update(bytes).digest("hex") === "9a1cd99dc0d2f2886093f0b19f81d4c7f644767c1398fe4078e944e96a5fdd70") {
+      const { default: sharp } = await import("sharp");
+      bytes = await sharp(bytes).extract({ left: 0, top: 350, width: 510, height: 700 })
+        .extend({ left: 90, extendWith: "copy" }).webp({ quality: 95 }).toBuffer();
+    }
+  }
+  return { bytes: Buffer.from(bytes), photosUntil: row.photosUntil };
 }

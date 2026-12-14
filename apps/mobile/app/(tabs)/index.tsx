@@ -126,6 +126,7 @@ export default function HomeScreen() {
           Donate securely online or use e-transfer: {etransferEmail}.
         </Text>
         <AppButton label="Donate" icon="heart" onPress={() => router.push("/donate" as never)} style={styles.button} />
+        <AppButton label="Request a tax receipt" icon="receipt-outline" variant="secondary" onPress={()=>router.push("/tax-receipt" as never)} />
       </GlassCard>
     </AppScreen>
   );

@@ -27,3 +27,4 @@ export * from "./quran";
 export * from "./quranPlayback";
 export * from "./quranMushaf";
 export * from "./quranChallenges";
+export * from "./taxRequest";
