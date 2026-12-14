@@ -15,7 +15,7 @@ export function googleAcademyObject(issuer: string, family: { passToken: string;
     barcode: { type: "QR_CODE", value: `https://hbic.ca/a/${family.passToken}`, alternateText: family.reference },
     validTimeInterval: { end: { date: googleWalletExpiration } },
     textModulesData: [
-      { id: "classes", header: "2026–27 TERM", body: "Mondays & Thursdays · 5:30–7:00 PM" },
+      { id: "classes", header: "2026–27 TERM", body: "Mondays, Wednesdays & Thursdays · 5:30–7:00 PM" },
       { id: "verification", header: "LIVE STAFF VERIFICATION", body: "Present this pass to authorized HBIC staff for current enrollment and payment status. This pass is not a payment receipt." },
       { id: "address", header: "HBIC", body: "20 Saddlestone Dr NE, Calgary, AB T3J 0B4" }
     ],

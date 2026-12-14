@@ -66,7 +66,7 @@ export const ACADEMY_TUITION_POLICY = [
   } : section.title === "Cash payments" ? {
     ...section, body: "For a current-month start, the full $50-per-child monthly tuition for this month is due in person at HBIC; no partial-month discount applies. Cash for each continuing month is due on the 1st. Only during the final three calendar days of a month may you choose a next-month start instead; no current-month tuition is due, and the full amount is due on the 1st of the selected month. The final cash tuition due for this term is January 1, 2027; the February 1 class is included without February tuition. No cash tuition is due during the Ramadan and Eid al-Fitr break. Bring your Academy pass. Payment is recorded only after authorized staff receive and confirm the cash; a receipt follows confirmation."
   } : section.title === "Classes and changes" ? {
-    ...section, body: "This term begins October 5, 2026 and ends February 1, 2027. Classes meet Mondays and Thursdays, 5:30–7:00 p.m. There is no class October 1. One Thursday each month is a special activity with games and an Islamic presentation; HBIC publishes the exact date and may change it. There are no classes after February 1 through the Ramadan and Eid al-Fitr break; resumption after Eid is to be announced. Tuition is monthly, not per class. Participation depends on placement, availability and payment standing. HBIC will communicate material schedule changes. Any new terms require a new policy version and acceptance."
+    ...section, body: "This term begins October 5, 2026 and ends February 1, 2027. Classes meet Mondays and Thursdays from 5:30–7:00 p.m. Wednesdays are added from December 16, 2026 at the same time. There is no class October 1. One Thursday each month is a special activity with games and an Islamic presentation; HBIC publishes the exact date and may change it. There are no classes after February 1 through the Ramadan and Eid al-Fitr break; resumption after Eid is to be announced. Tuition is monthly, not per class. Participation depends on placement, availability and payment standing. HBIC will communicate material schedule changes. Any new terms require a new policy version and acceptance."
   } : section)
 ] as const;
 
@@ -102,8 +102,8 @@ export function academyRecurringClasses(fromDate: string, days = 150, specialDat
     const day = new Date(start + index * 86_400_000);
     if (day.toISOString().slice(0, 10) > ACADEMY_TERM_END_DATE) break;
     const weekday = day.getUTCDay();
-    if (weekday !== 1 && weekday !== 4) continue;
     const date = day.toISOString().slice(0, 10);
+    if (!academyClassDay(date, weekday)) continue;
     const lastThursday = weekday === 4 && new Date(day.getTime() + 7 * 86_400_000).getUTCMonth() !== day.getUTCMonth();
     const fun = weekday === 4 && (configuredSpecialDates.has(date) || (lastThursday && !configuredSpecialMonths.has(date.slice(0, 7))));
     result.push({ date: day.toISOString().slice(0, 10), type: "class", title: fun ? "Fun Class" : "Quran Academy class",
@@ -284,11 +284,16 @@ export function parseAcademyRegistration(input: unknown): AcademyRegistrationInp
     policyAccepted: true, recurringAuthorized: value.paymentChoice === "card" };
 }
 
-/** Monday/Thursday class dates only. Statutory holidays remain ordinary class dates. */
+export const ACADEMY_FIRST_WEDNESDAY = "2026-12-16";
+function academyClassDay(date: string, weekday: number) {
+  return weekday === 1 || weekday === 4 || (weekday === 3 && date >= ACADEMY_FIRST_WEDNESDAY);
+}
+
+/** Scheduled class dates only. Statutory holidays remain ordinary class dates. */
 export function academyAttendanceDateOpen(date: string, calendar: readonly { date: string; type: string; classIds?: readonly string[] }[] = [], classId?: string | null) {
   const parsed = new Date(`${date}T12:00:00Z`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date ||
-      date < ACADEMY_FIRST_CLASS_DATE || date > ACADEMY_TERM_END_DATE || ![1, 4].includes(parsed.getUTCDay())) return false;
+      date < ACADEMY_FIRST_CLASS_DATE || date > ACADEMY_TERM_END_DATE || !academyClassDay(date, parsed.getUTCDay())) return false;
   return !calendar.some(item => item.date === date && ["no_class", "holiday"].includes(item.type) &&
     (!item.classIds?.length || !!classId && item.classIds.includes(classId)));
 }

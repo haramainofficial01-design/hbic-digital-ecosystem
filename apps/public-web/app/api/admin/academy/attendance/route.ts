@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(familyId) || !/^[A-Za-z0-9_-]{1,128}$/.test(childId) ||
         !["present", "absent", "excused"].includes(status)) throw new AcademyError("Choose a student and attendance status.");
     const calendar = (await listAcademyContent(true)).calendar;
-    if (!academyAttendanceDateOpen(date, calendar)) throw new AcademyError("Attendance can be recorded only on Monday and Thursday class dates without an HBIC closure.");
+    if (!academyAttendanceDateOpen(date, calendar)) throw new AcademyError("Attendance can be recorded only on Monday, Wednesday and Thursday class dates without an HBIC closure.");
     const db = academyDb();
     const familyRef = db.collection("academyFamilies").doc(familyId);
     const attendanceRef = db.collection("academyAttendance").doc(date).collection("students").doc(`${familyId}_${childId}`);

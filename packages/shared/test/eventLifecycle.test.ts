@@ -21,7 +21,7 @@ test("Summer Camp is preserved in a separate public archive with no registration
 });
 test("Academy keeps its ID and exact approved schedule, fee, poster and registration", () => {
   const e=getPublicEvents(defaultContent).find(e=>e.id==='event-quran-academy')!;
-  assert.match(e.title,/Children's Classes/);assert.equal(e.date,'Mondays & Thursdays');
+  assert.match(e.title,/Children's Classes/);assert.equal(e.date,'Mondays, Wednesdays & Thursdays');
   assert.equal(e.startTime,'5:30 PM');assert.equal(e.endTime,'7:00 PM');
   assert.match(e.description,/\$50 CAD per child per month/);assert.match(e.description,/February 1, 2027/);
   assert.equal(e.registrationLink,'https://hbic.ca/quran-academy');assert.equal(e.image,academyPosterFile);

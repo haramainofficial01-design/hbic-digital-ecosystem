@@ -100,7 +100,7 @@ export const demoAnnouncements: Announcement[] = [
   {
     id: "ann-quran",
     title: "Quran classes registration",
-    body: "HBIC Qur'an Academy: Mondays & Thursdays, 5:30–7:00 PM. $50 CAD per child/month. Register at hbic.ca/quran-academy; card online or cash at HBIC.",
+    body: "HBIC Qur'an Academy: Mondays, Wednesdays & Thursdays, 5:30–7:00 PM. $50 CAD per child/month. Register at hbic.ca/quran-academy; card online or cash at HBIC.",
     visible: true,
     archived: false,
     priority: "Normal",
@@ -164,7 +164,7 @@ const demoEventRecords: EventItem[] = [
     title: academyEventTitle,
     summary: "Qur'an & Tajweed, Noorani Qa'idah, and beneficial Thursday activities.",
     description: academyEventDescription,
-    date: "Mondays & Thursdays",
+    date: "Mondays, Wednesdays & Thursdays",
     startTime: "5:30 PM",
     endTime: "7:00 PM",
     location: "Hazrat Bilal Islamic Centre",

@@ -72,7 +72,7 @@ export async function createAppleAcademyPass(family: Pick<AcademyPublicFamily, "
   pass.type = "generic";
   pass.primaryFields.push({ key: "academy", label: "MASJID BILAL · CALGARY", value: "Qur’an Academy" });
   pass.secondaryFields.push({ key: "reference", label: "ACADEMY REFERENCE", value: family.reference });
-  pass.auxiliaryFields.push({ key: "term", label: "TERM", value: "2026–27" }, { key: "classes", label: "MON & THU", value: "5:30–7:00 PM" });
+  pass.auxiliaryFields.push({ key: "term", label: "TERM", value: "2026–27" }, { key: "classes", label: "MON / WED / THU", value: "5:30–7:00 PM" });
   pass.backFields.push({ key: "verification", label: "Live verification", value: "Present this pass to authorized HBIC staff. They retrieve your current enrollment and payment status. This pass is not a payment receipt." },
     { key: "address", label: "HBIC", value: "20 Saddlestone Dr NE, Calgary, AB T3J 0B4" },
     { key: "manage", label: "Manage your Academy enrollment", value: "https://hbic.ca/quran-academy" });
