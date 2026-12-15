@@ -6,84 +6,13 @@ import {
   type PrayerName,
   type PrayerTime,
 } from "@hbic/shared";
-import { memo, useMemo, useState } from "react";
-import { View, StyleSheet, PanResponder } from "react-native";
+import { useMemo, useState } from "react";
+import { Pressable, Image, View, StyleSheet, PanResponder } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "../i18n/LocalizedText";
 
 type Key = Exclude<PrayerName, "sunrise">;
-const skyline = [
-  9, 12, 19, 16, 23, 12, 31, 20, 39, 44, 24, 53, 13, 0, 20, 45, 33, 20, 26, 17,
-  13, 20, 8,
-];
-const Downtown = memo(function Downtown({ night }: { night: boolean }) {
-  return (
-    <View pointerEvents="none" style={styles.city}>
-      {skyline.map((h, i) =>
-        i === 13 ? (
-          <View key={i} style={{ flex: 1, alignItems: "center" }}>
-            <View
-              style={{ width: 2, height: 13, backgroundColor: "#e87a56" }}
-            />
-            <View
-              style={{
-                width: 16,
-                height: 7,
-                borderTopWidth: 2,
-                borderBottomWidth: 2,
-                borderColor: "#de6443",
-                backgroundColor: night ? "#ffde94" : "#082335",
-              }}
-            />
-            <View
-              style={{ width: 5, height: 32, backgroundColor: "#061d2e" }}
-            />
-          </View>
-        ) : (
-          <View
-            key={i}
-            style={{
-              flex: i === 15 ? 1.7 : 1,
-              height: h,
-              backgroundColor: i % 3 ? "#072237" : "#103349",
-              borderTopLeftRadius: i === 15 ? 10 : 0,
-              borderTopRightRadius: i === 15 ? 10 : 0,
-              overflow: "hidden",
-            }}
-          >
-            {night && (
-              <View
-                style={{
-                  height: 2,
-                  width: "55%",
-                  marginTop: 5,
-                  marginLeft: 2,
-                  backgroundColor: i % 2 ? "#ffe3a2" : "#90acb8",
-                }}
-              />
-            )}
-            {i === 15 &&
-              [-21, 21].map((angle) => (
-                <View
-                  key={angle}
-                  style={{
-                    position: "absolute",
-                    height: 52,
-                    width: 1,
-                    left: "50%",
-                    backgroundColor: "#69939e",
-                    transform: [{ rotate: angle + "deg" }],
-                  }}
-                />
-              ))}
-          </View>
-        ),
-      )}
-    </View>
-  );
-});
-
 export function CalgaryDay({
   prayer,
   now,
@@ -93,7 +22,7 @@ export function CalgaryDay({
   prayer: PrayerTime;
   now: Date;
   selected: Key | null;
-  onPick: (key: Key) => void;
+  onPick: (key: Key | null) => void;
 }) {
   const day = dateStringInTimeZone(now);
   const data = useMemo(() => {
@@ -113,20 +42,22 @@ export function CalgaryDay({
     };
   }, [day, prayer]);
   const [drag, setDrag] = useState<number | null>(null);
+  const [preview, setPreview] = useState<{
+    key: Key;
+    m: number;
+    day: string;
+  } | null>(null);
   const [width, resize] = useState(0);
   const current = selected
     ? data.stops.find((s) => s.key === selected)?.m
     : undefined;
   const minute =
-    drag ?? current ?? Math.floor((now.getTime() - data.start) / 60000);
-  const pick = (m: number) => {
-    if (data.stops.length)
-      onPick(
-        data.stops.reduce((a, b) =>
-          Math.abs(a.m - m) <= Math.abs(b.m - m) ? a : b,
-        ).key,
-      );
-  };
+    drag ??
+    (preview && preview.key === selected && preview.day === day
+      ? preview.m
+      : null) ??
+    current ??
+    Math.floor((now.getTime() - data.start) / 60000);
   const gestures = useMemo(() => {
     const value = (x: number) =>
       Math.round(1439 * Math.max(0, Math.min(1, x / Math.max(1, width))));
@@ -135,12 +66,19 @@ export function CalgaryDay({
         Math.abs(g.dx) > 4 && Math.abs(g.dx) > Math.abs(g.dy) * 1.3,
       onPanResponderMove: (e) => setDrag(value(e.nativeEvent.locationX)),
       onPanResponderRelease: (e) => {
-        pick(value(e.nativeEvent.locationX));
+        const m = value(e.nativeEvent.locationX);
+        if (data.stops.length) {
+          const { key } = data.stops.reduce((a, b) =>
+            Math.abs(a.m - m) <= Math.abs(b.m - m) ? a : b,
+          );
+          setPreview({ key, m, day });
+          onPick(key);
+        }
         setDrag(null);
       },
       onPanResponderTerminate: () => setDrag(null),
     });
-  }, [width, data, onPick]);
+  }, [width, data, day, onPick]);
   if (!data.sunrise || !data.maghrib || !data.stops.length) return null;
   const sun = derivePrayerCelestialPosition(
     data,
@@ -150,13 +88,20 @@ export function CalgaryDay({
   return (
     <View style={{ gap: 5 }}>
       <View style={styles.row}>
-        <Text style={styles.label}>
-          {drag !== null
-            ? "Preview"
-            : selected
-              ? "Tap Now for live time"
-              : "Drag to a prayer"}
-        </Text>
+        {selected ? (
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={10}
+            onPress={() => {
+              setPreview(null);
+              onPick(null);
+            }}
+          >
+            <Text style={styles.label}>Return to now</Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.label}>Drag to explore</Text>
+        )}
         <Text style={styles.label}>Calgary · {clock}</Text>
       </View>
       <View
@@ -174,14 +119,17 @@ export function CalgaryDay({
                 .slice()
                 .reverse()
                 .find((s) => s.m < minute);
-          if (stop) onPick(stop.key);
+          if (stop) {
+            setPreview(null);
+            onPick(stop.key);
+          }
         }}
         onLayout={(e) => resize(e.nativeEvent.layout.width)}
-        style={{ height: 98 }}
+        style={{ height: 116 }}
       >
         <View
           pointerEvents="none"
-          style={{ height: 88, overflow: "hidden", borderRadius: 12 }}
+          style={{ height: 106, overflow: "hidden", borderRadius: 12 }}
         >
           <LinearGradient
             colors={[
@@ -195,7 +143,7 @@ export function CalgaryDay({
             style={{
               position: "absolute",
               left: Math.max(0, ((width - 20) * minute) / 1439),
-              bottom: 36 + 30 * sun.altitude,
+              bottom: sun.visibility ? 37 + 47 * sun.altitude : 81,
             }}
           >
             {sun.visibility > 0 ? (
@@ -212,7 +160,20 @@ export function CalgaryDay({
               <Ionicons name="moon" size={18} color="#ffe4a4" />
             )}
           </View>
-          <Downtown night={sun.visibility < 0.5} />
+          <View
+            style={[styles.city, { height: Math.min((width * 78) / 420, 90) }]}
+          >
+            <Image
+              source={require("../../assets/calgary/day.png")}
+              resizeMode="stretch"
+              style={styles.layer}
+            />
+            <Image
+              source={require("../../assets/calgary/night.png")}
+              resizeMode="stretch"
+              style={[styles.layer, { opacity: 1 - sun.visibility }]}
+            />
+          </View>
         </View>
         <View
           pointerEvents="none"
@@ -259,10 +220,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: 0,
     width: "100%",
-    flexDirection: "row",
-    alignItems: "flex-end",
-    gap: 1,
   },
+  layer: { position: "absolute", width: "100%", height: "100%" },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",

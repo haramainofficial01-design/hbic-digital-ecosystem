@@ -43,34 +43,7 @@
   .prayer a:hover svg { transform: translateX(4px); }
 }
 @keyframes settle { from { opacity: .72; transform: translateY(6px); } }
-.track {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin: 0 0 16px;
-}
-.track button {
-  flex: 1 0 auto;
-  min-width: 45px;
-  min-height: 54px;
-  padding: 6px 4px;
-  border: 0;
-  border-radius: 12px;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 5px;
-  font: inherit;
-  font-size: .84rem;
-  font-weight: 600;
-  color: white;
-  background: transparent;
-  cursor: pointer;
-}
-.track button:hover { background: #ffffff1f; }
-.track button:focus-visible { outline: 2px solid #ffe1a1; outline-offset: -2px; }
-.track button[aria-pressed="true"] { background: #fff2d6; color: #092b40; }
+
 :global(.hero-panel):has(.prayer[data-sky="fajr"]) { --sky: #51337963; }
 :global(.hero-panel):has(.prayer[data-sky="dhuhr"]) { --sky: #3183a624; }
 :global(.hero-panel):has(.prayer[data-sky="asr"]) { --sky: #ecb35c38; }
@@ -85,14 +58,8 @@
   background-color: var(--sky);
   mask-image: linear-gradient(black, transparent 75%);
 }
-@media (max-width: 480px) {
-  .track button { flex-basis: 30%; }
-}
 @media (prefers-reduced-motion: no-preference) {
   :global(.hero-panel):has(.prayer)::before { transition: background-color .65s ease; }
-  .track button { transition: color .2s, background-color .2s; }
-  .track button svg { transition: transform .25s cubic-bezier(.18,.78,.24,1); }
-  .track button[aria-pressed="true"] svg { transform: translateY(-2px); }
 }
 
 .sky { display: block; position: relative; margin-bottom: 18px; }
@@ -138,7 +105,7 @@
   appearance: none;
   width: 20px;
   height: 20px;
-  transform: translateY(50px);
+  transform: translateY(66px);
   border: 3px solid #fff2d6;
   border-radius: 50%;
   background: #065460;
@@ -149,7 +116,7 @@
   border: 3px solid #fff2d6;
   border-radius: 50%;
   background: #065460;
-  transform: translateY(50px);
+  transform: translateY(66px);
 }
 @media (prefers-reduced-motion: no-preference) {
   .sky:not(:active) .sun { transition: left .3s ease-out, bottom .3s ease-out, opacity .2s; }
@@ -158,7 +125,7 @@
 
 .sky { display: grid; grid-template-rows: auto 54px auto; margin-bottom: 12px; }
 .plot, .sky input { grid-area: 2 / 1; }
-.sky input { position: relative; inset: auto; align-self: start; transform: translateY(15px); }
+.sky input { position: relative; inset: auto; align-self: start; transform: translateY(0); }
 .moon { position: absolute; bottom: 16px; transform: translateX(-50%); color: #fff2d6; }
 .horizon {
   display: flex;
@@ -184,20 +151,30 @@
     }
   }
 }
-.track button[aria-pressed="true"] {
-  background: #ffefca;
-  box-shadow: inset 0 1px 1px white, 0 3px 8px #00122455;
-}
 @media (max-width: 600px) {
   .prayer { margin-inline: -10px; }
   .pair div { flex-basis: 7rem; }
 }
 
-.sky { grid-template-rows: auto 102px auto; }
-.plot { height: 102px; border-radius: 12px 12px 0 0; }
-.city, .arc { position: absolute; left: 0; width: 100%; }
-.city { bottom: 0; height: 73px; z-index: 1; }
-.arc { bottom: 28px; }
+.sky { grid-template-rows: auto 132px auto; }
+.plot { height: 132px; border-radius: 12px 12px 0 0; }
+.city { position: absolute; left: 0; width: 100%; }
+.city { bottom: 0; height: 100%; max-height: 110px; background: url("/calgary/day.webp") center bottom / contain no-repeat; z-index: 1; }
+.city span { position: absolute; inset: 0; background: url("/calgary/night.webp") center bottom / contain no-repeat; }
 .plot i { z-index: 2; }
-.moon { bottom: 60px; }
-.sky input { z-index: 3; height: 102px; }
+.moon { bottom: 103px; }
+.sky input { z-index: 3; height: 132px; }
+
+.readout button { color: #ffe4ac; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.plot { overflow: hidden; }
+.city, .city span { background-size: 100% 100%; }
+.city { height: auto; aspect-ratio: 32 / 9; }
+.plot i { bottom: 3px; }
+.readout { padding-bottom: 10px; }
+.city::after {
+  content: "";
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, #071e32ed);
+}
+.sky input:focus-visible { border-radius: 12px; outline-offset: 3px; }

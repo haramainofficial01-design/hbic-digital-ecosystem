@@ -27,24 +27,21 @@ plugins:[{name:"explicit-prayer-native-layout-adapter",setup(b){
   b.onLoad({filter:/.*/,namespace:"fixture"},args=>({contents:args.path==="gradient"?`export{View as LinearGradient}from'react-native';`:args.path==="storage"?`export default {getItem:async()=>null,setItem:async()=>{}};`:args.path==="native"?native:args.path==="safe"?`export{View as SafeAreaView}from'react-native';`:args.path==="text"?`export{Text,Image}from'react-native';`:args.path==="language"?`import{english}from'${path.join(root,"packages/shared/src/i18n/en.ts")}';export const useAppLanguage=()=>({language:'en',isRtl:!!window.qaRtl,translate:x=>x,t:x=>({fajr:'Fajr',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha',sunrise:'Sunrise',nextPrayer:'Next Prayer',prayerTimes:'Prayer Times',todaySchedule:'Today’s Schedule',adhan:'Adhan',iqamah:'Iqamah',noIqamah:'No Iqamah',prayer:'Prayer'}[x]||x)});`:args.path==="theme"?`import{lightTheme,darkTheme}from'${path.join(root,"apps/mobile/src/theme/theme.ts")}';export const useAppTheme=()=>({theme:window.qaDark?darkTheme:lightTheme});`:args.path==="content"?`import{defaultContent}from'@hbic/shared';export const usePublishedContent=()=>({content:{...defaultContent,prayerTime:{...defaultContent.prayerTime,date:'2026-10-13'},featureFlags:{...defaultContent.featureFlags,hijriDateEnabled:false}},source:'api',loading:false,refresh:()=>{}});`:args.path==="clock"?`export const useVisibleClock=()=>new Date('2026-10-13T15:00:00Z');`:args.path==="mac"?`export const isMacQuranHost=window.qaMac;`:args.path==="router"?`export const usePathname=()=>'/prayer';export const useRouter=()=>({navigate:href=>window.qaNavigation=href});`:args.path==="companion"?`export const BilalLauncher=()=>null;`:args.path==="glass"?`export{View as NativeGlassSurface}from'react-native';`:`import React from'react';export const Ionicons=()=>null;export const MaterialCommunityIcons=()=>null;`,loader:"tsx",resolveDir:root}));
 }}]});return result.outputFiles[0].text;}
 
-test("Mac prayer controls fill their card; headings have pane spacing and selection still works",async()=>{
+test("Prayer timeline replaces the button row and fits phone and Mac panes",async()=>{
   const script=await bundle(),browser=await chromium.launch({headless:true});
   const out=path.resolve(root,"output/quran-development/mac-prayer-layout-20261013");mkdirSync(out,{recursive:true});
   try{for(const width of[390,640,900,1280,1792])for(const dark of[false,true]){
     const page=await browser.newPage({viewport:{width,height:1000}});
     try{await page.setContent(`<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui}button{font:inherit;background:none;cursor:pointer}span{min-width:0}</style><div id='root'></div><script>window.qaMac=${width!==390};window.qaDark=${dark};${script}</script>`);
-      const selector=page.getByLabel("Prayer selector");await selector.waitFor();
+      const selector=page.getByLabel("Calgary prayer timeline");await selector.waitFor();
       await page.waitForTimeout(60);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`Overflow ${width}/${dark}`);
       const heading=await page.getByText("Prayer & Iqamah",{exact:true}).boundingBox();assert.ok(heading);
       if(width!==390)assert.ok(heading.y>=28,"Heading must retain Mac content-pane spacing");
       const selectorBox=await selector.boundingBox();assert.ok(selectorBox&&selectorBox.y<550,"Prayer card must remain compact, without oversized text-line gaps");
-      const buttons=selector.getByRole("button");assert.equal(await buttons.count(),6);
-      if(width>=640){const box=await selector.boundingBox(),first=await buttons.first().boundingBox(),last=await buttons.last().boundingBox();assert.ok(box&&first&&last);assert.ok(first.width>=60&&first.height>=44);assert.ok(last.x+last.width>box.x+box.width-20,"Last prayer must reach the right edge, not bunch left");}
-      await selector.getByRole("button",{name:"Show Maghrib prayer times"}).click();
-      await selector.locator('[aria-label="Show Maghrib prayer times"][aria-selected="true"]').waitFor();
-      await selector.getByRole("button",{name:"Show Now prayer times"}).click();
-      await selector.locator('[aria-label="Show Now prayer times"][aria-selected="true"]').waitFor();
+      assert.ok(selectorBox.width >= 220 && selectorBox.height >= 100);
+      assert.equal(await page.getByLabel("Prayer selector").count(),0);
+      await page.getByText("Drag to explore").waitFor();
       if(width===1280||width===390)await page.screenshot({path:path.join(out,`component-layout-${width}-${dark?"dark":"light"}.png`),fullPage:true});
     }finally{await page.close();}
   }}finally{await browser.close();}

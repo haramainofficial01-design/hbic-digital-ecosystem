@@ -1,5 +1,4 @@
 import {
-  congregationalPrayerOrder,
   dateStringInTimeZone,
   formatCountdown,
   timetableIqamah,
@@ -9,7 +8,7 @@ import {
   type PrayerName
 } from "@hbic/shared";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Animated, Easing, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Text, Image } from "../i18n/LocalizedText";
 
 import { useVisibleClock } from "../services/useVisibleClock";
@@ -91,13 +90,6 @@ export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: Congre
   }
 
   const isLiveNext = selectedPrayer === null;
-  const selectorButtons = <>
-    <PrayerSelectorButton label={language === "ur" ? "اب" : "Now"} selected={selectedPrayer === null}
-      accent={palette.accent} onPress={() => setSelectedPrayer(null)} desktop={isMacQuranHost || Boolean(homeBackdrop)} />
-    {congregationalPrayerOrder.map(name=><PrayerSelectorButton key={name} label={t(name)}
-      selected={selectedPrayer === name} accent={prayerPalettes[name].accent}
-      onPress={()=>setSelectedPrayer(name)} desktop={isMacQuranHost || Boolean(homeBackdrop)} />)}
-  </>;
 
   return (
     <GlassCard tone="navy" style={[styles.card,isMacQuranHost&&styles.desktopCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
@@ -174,17 +166,6 @@ export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: Congre
         </View>
       )}
 
-      {isMacQuranHost || homeBackdrop ? <View style={[styles.selector,styles.desktopSelector]} accessibilityLabel="Prayer selector">
-        {selectorButtons}
-      </View> : <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.selectorContent}
-        style={styles.selector}
-        accessibilityLabel="Prayer selector"
-      >
-        {selectorButtons}
-      </ScrollView>}
       <CalgaryDay prayer={content.prayerTime} now={now} selected={selectedPrayer} onPick={setSelectedPrayer} />
       {!homeBackdrop && <ArrivalPlan prayer={focusedPrayer} day={selectedPrayer ? dateStringInTimeZone(now) : next.scheduleDate}
         iqamah={focusedIqamah} now={now} select={setSelectedPrayer} />}
@@ -232,38 +213,6 @@ function HomeFocus({ children, identity }: { children: ReactNode; identity: stri
   );
 }
 
-function PrayerSelectorButton({
-  label,
-  selected,
-  accent,
-  onPress,
-  desktop = false
-}: {
-  label: string;
-  selected: boolean;
-  accent: string;
-  onPress: () => void;
-  desktop?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      accessibilityLabel={`Show ${label} prayer times`}
-      onPress={onPress}
-      onAccessibilityTap={desktop ? onPress : undefined}
-      style={({ pressed }) => [
-        styles.selectorButton,
-        desktop&&styles.desktopSelectorButton,
-        selected && { backgroundColor: "rgba(255,255,255,0.18)", borderColor: accent },
-        pressed && styles.selectorPressed
-      ]}
-    >
-      <Text style={[styles.selectorLabel, selected && { color: accent }]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   homeTitle: { fontWeight: "600", fontSize: 42, letterSpacing: -1 },
   friday: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 6 },
@@ -278,8 +227,6 @@ const styles = StyleSheet.create({
   desktopFocusContent:{flexDirection:"row",alignItems:"center",gap:32,paddingVertical:4},
   desktopPrayerHeading:{flex:1,minWidth:0},
   desktopTimePanel:{flex:1,minWidth:0,paddingVertical:24},
-  desktopSelector:{flexDirection:"row",flexWrap:"wrap",justifyContent:"center",padding:6,gap:4,marginHorizontal:0},
-  desktopSelectorButton:{flexGrow:1,flexBasis:68,minHeight:48,minWidth:60,paddingHorizontal:4},
   card: {
     gap: spacing.lg,
     paddingTop: spacing.lg
@@ -465,34 +412,4 @@ const styles = StyleSheet.create({
     width: StyleSheet.hairlineWidth,
     backgroundColor: "rgba(255,255,255,0.2)"
   },
-  selector: {
-    marginHorizontal: -4,
-    borderRadius: 18,
-    backgroundColor: "rgba(3,24,39,0.3)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.16)"
-  },
-  selectorContent: {
-    padding: 5,
-    gap: 3
-  },
-  selectorButton: {
-    minWidth: 52,
-    minHeight: 48,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "transparent",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 10
-  },
-  selectorPressed: {
-    opacity: 0.76,
-    transform: [{ scale: 0.98 }]
-  },
-  selectorLabel: {
-    color: "#deeaea",
-    fontSize: 13,
-    fontWeight: "900"
-  }
 });

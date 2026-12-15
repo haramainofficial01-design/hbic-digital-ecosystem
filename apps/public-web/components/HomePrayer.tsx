@@ -6,14 +6,13 @@ import {
   timetableIqamah, getNextPrayerFocus, prayerLabels,
   type IqamahTime, type JumuahSchedule, type PrayerName, type PrayerTime
 } from "@hbic/shared";
-import { ArrowRight, CloudMoon, CloudSun, MoonStar, Sun, Sunset } from "lucide-react";
+import { ArrowRight, MoonStar } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { startVisibleMinuteClock } from "../lib/visibleMinuteClock";
 import { Downtown } from "./Downtown";
 import styles from "./HomePrayer.module.css";
 
-const symbols = { fajr: CloudMoon, dhuhr: Sun, asr: CloudSun, maghrib: Sunset, isha: MoonStar };
 
 type HomePrayerProps = {
   prayer: PrayerTime;
@@ -79,23 +78,18 @@ export function HomePrayer({ prayer, iqamah, friday, initialNow }: HomePrayerPro
             </div>
           </div>
           {daylight && (
-            <label className={styles.sky}>
+            <div className={styles.sky}>
               <span className={styles.readout}>
-                <span>{preview === null ? "Drag to explore" : "Preview"}</span>
+                {preview === null ? <span>Drag to explore</span> : <button type="button" onClick={() => setPreview(null)}>Return to now</button>}
                 <strong>Calgary · {clock}</strong>
               </span>
               <span className={styles.plot} aria-hidden="true" style={{
-                background: `linear-gradient(transparent, rgba(64,178,210,${sun.altitude * .7})), radial-gradient(ellipse at ${rise + width * sun.progress}% 88%, rgba(255,170,93,${sun.visibility * sun.warmth}), transparent 68%)`
+                background: `linear-gradient(rgba(21,112,179,${sun.altitude}), rgba(192,230,247,${sun.altitude}) 75%, transparent), radial-gradient(ellipse at ${rise + width * sun.progress}% 50%, rgba(255,170,93,${sun.visibility * sun.warmth}), transparent 68%)`
               }}>
                 <Downtown light={sun.visibility} />
-                <svg className={styles.arc} viewBox="0 0 100 60" preserveAspectRatio="none" width="100%" height="60">
-                  <path d={Array.from({ length: 61 }, (_, i) =>
-                    `${i ? "L" : "M"}${rise + width * i / 60} ${53 - 43 * Math.sin(Math.PI * i / 60)}`).join(" ")}
-                    fill="none" stroke="#ffe4ac" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
-                </svg>
                 {!sun.visibility && <MoonStar className={styles.moon} size={16} style={{ left: `${minute / 1439 * 100}%` }} />}
                 <span className={styles.sun} style={{ left: `${rise + width * sun.progress}%`,
-                  bottom: 35 + 43 * sun.altitude, opacity: sun.visibility,
+                  bottom: 52 + 54 * sun.altitude, opacity: sun.visibility,
                   backgroundColor: `hsl(${35 + sun.altitude * 15} 100% ${65 + sun.altitude * 21}%)` }} />
                 {times.stops.map(stop => <i key={stop.key} style={{ left: `${stop.minute / 1439 * 100}%` }} />)}
               </span>
@@ -106,21 +100,8 @@ export function HomePrayer({ prayer, iqamah, friday, initialNow }: HomePrayerPro
                 aria-label="Explore Calgary prayer times" aria-valuetext={clock}
                 onChange={event => setPreview(event.currentTarget.valueAsNumber)}
                 onKeyDown={event => { if (event.key === "Escape") setPreview(null); }} />
-            </label>
+            </div>
           )}
-          <div className={styles.track} role="group" aria-label="Choose a prayer">
-            <button type="button" aria-pressed={!selected} onClick={() => setPreview(null)}>Now</button>
-            {times.stops.map(({ key, minute }) => {
-              const Icon = symbols[key];
-              return (
-                <button key={key} type="button" aria-pressed={selected === key}
-                  onClick={() => setPreview(minute)}>
-                  <Icon size={20} strokeWidth={1.6} aria-hidden />
-                  {prayerLabels[key]}
-                </button>
-              );
-            })}
-          </div>
         </>
       ) : <p>Prayer times are temporarily unavailable.</p>}
       <div className={styles.friday}>
