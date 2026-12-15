@@ -4,7 +4,6 @@ import {
   formatCountdown,
   timetableIqamah,
   getNextPrayerFocus,
-  getPrayerCelestialPosition,
   isJumuahWindow,
   resolveHijriDate,
   type PrayerName
@@ -19,6 +18,8 @@ import { useAppLanguage } from "../i18n/LanguageProvider";
 import { usePublishedContent } from "../services/content";
 import { spacing } from "../theme/theme";
 import { useAppTheme } from "../theme/ThemeProvider";
+import { CalgaryDay } from "./CalgaryDay";
+import { ArrivalPlan } from "./ArrivalPlan";
 import { GlassCard } from "./GlassCard";
 import { isMacQuranHost } from "../quran/macRuntime";
 
@@ -62,9 +63,6 @@ export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: Congre
   const palette = jumuahActive
     ? { ...basePalette, surface: "#142B55", border: "rgba(228,196,112,0.42)", accent: "#E4C470", softAccent: "#F2E5BD" }
     : basePalette;
-  const celestial = getPrayerCelestialPosition(content.prayerTime, now);
-  const sunLeft = `${6 + celestial.progress * 88}%` as `${number}%`;
-  const sunTop = `${64 - celestial.altitude * 40}%` as `${number}%`;
   const dateLabel = new Intl.DateTimeFormat(language === "ur" ? "ur-PK" : language === "en" ? "en-CA" : language, {
     timeZone: "America/Edmonton",
     weekday: "long",
@@ -109,13 +107,6 @@ export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: Congre
         const width = Math.round(event.nativeEvent.layout.width);
         setCardWidth(old => old === width ? old : width);
       }} />
-      {!homeBackdrop && !isMacQuranHost ? <View
-        pointerEvents="none"
-        style={[styles.celestial, { left: sunLeft, top: sunTop, opacity: celestial.visibility * 0.68 }]}
-      >
-        <View style={styles.sunAura} />
-        <View style={styles.sunCore}><View style={styles.sunHighlight} /></View>
-      </View> : null}
       <View style={[styles.accentLine, { backgroundColor: palette.accent }]} />
       {jumuahActive ? (
         <View style={styles.jumuahBadge} accessibilityLabel={translate("Yawm al-Jumu’ah")}>
@@ -194,6 +185,9 @@ export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: Congre
       >
         {selectorButtons}
       </ScrollView>}
+      <CalgaryDay prayer={content.prayerTime} now={now} selected={selectedPrayer} onPick={setSelectedPrayer} />
+      {!homeBackdrop && <ArrivalPlan prayer={focusedPrayer} day={selectedPrayer ? dateStringInTimeZone(now) : next.scheduleDate}
+        iqamah={focusedIqamah} now={now} select={setSelectedPrayer} />}
     </GlassCard>
   );
 }

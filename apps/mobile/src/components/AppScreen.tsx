@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Animated, RefreshControl, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Text } from "../i18n/LocalizedText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAppLanguage } from "../i18n/LanguageProvider";
@@ -12,9 +12,10 @@ import { desktopAppLayout } from "./desktopLayout";
 import { useAppViewport } from "./AppViewport";
 import { BilalLauncher } from "../companion/BilalCompanion";
 
-export function AppScreen({ children, style, onReady, onInteraction, companionInContent }: PropsWithChildren<{
+export function AppScreen({ children, style, onReady, scrollOffset, onInteraction, companionInContent }: PropsWithChildren<{
   style?: StyleProp<ViewStyle>;
   companionInContent?: boolean;
+  scrollOffset?: Animated.Value;
   onReady?: () => void;
   onInteraction?: () => void;
 }>) {
@@ -33,7 +34,9 @@ export function AppScreen({ children, style, onReady, onInteraction, companionIn
   return (
     <View style={[styles.gradient, { backgroundColor: theme.colors.background }]}>
       <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
-        <ScrollView
+        <Animated.ScrollView
+          scrollEventThrottle={scrollOffset?16:undefined}
+          onScroll={scrollOffset?Animated.event([{nativeEvent:{contentOffset:{y:scrollOffset}}}],{useNativeDriver:true}):undefined}
           onLayout={onReady}
           onTouchStart={onInteraction}
           onScrollBeginDrag={onInteraction}
@@ -76,7 +79,7 @@ export function AppScreen({ children, style, onReady, onInteraction, companionIn
             {!companionInContent && inlineBilal ? <BilalLauncher inline /> : null}
             {children}
           </View>
-        </ScrollView>
+        </Animated.ScrollView>
       </SafeAreaView>
       {!companionInContent && !inlineBilal ? <BilalLauncher /> : null}
     </View>

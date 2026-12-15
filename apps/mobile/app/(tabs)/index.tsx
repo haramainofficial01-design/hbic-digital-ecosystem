@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Animated, AccessibilityInfo, Pressable, StyleSheet, View } from "react-native";
 import { Text, Image } from "../../src/i18n/LocalizedText";
 
 import { getPublicEvents, isVisibleItem } from "@hbic/shared";
@@ -26,6 +26,14 @@ import { noteRatingHomeInteraction } from "../../src/rating/homeActivity";
 const etransferEmail = "bilalislamiccentrecalgary@gmail.com";
 
 export default function HomeScreen() {
+  const scroll = useRef(new Animated.Value(0)).current;
+  const [academyTop, measureAcademy]=useState(0);
+  const [reduce, setReduce]=useState(true);
+  useEffect(()=>{
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduce).catch(()=>{});
+    const sub=AccessibilityInfo.addEventListener("reduceMotionChanged",setReduce);
+    return ()=>sub.remove();
+  },[]);
   const router = useRouter();
   const { theme } = useAppTheme();
   const { content } = usePublishedContent();
@@ -42,7 +50,7 @@ export default function HomeScreen() {
   const featuredMedia = mediaItems.find((item) => item.visible && item.featured) ?? mediaItems.find((item) => item.visible);
 
   return (
-    <AppScreen companionInContent onReady={() => setHomeLaidOut(true)} onInteraction={() => noteRatingHomeInteraction()}>
+    <AppScreen scrollOffset={reduce?undefined:scroll} companionInContent onReady={() => setHomeLaidOut(true)} onInteraction={() => noteRatingHomeInteraction()}>
       <RatingCampaignHost homeReady={homeLaidOut && heroLoaded} />
       <DesktopColumns>
         <PrayerHero homeBackdrop={
@@ -70,7 +78,11 @@ export default function HomeScreen() {
       </DesktopColumns>
       <WhiteDaysNotice />
       <AppButton label="Hijri Calendar" icon="calendar-outline" variant="ghost" onPress={() => router.push("/hijri-calendar" as never)} />
-      {academyEnabled && <AcademyStars months={content.academyStars ?? []} onRegister={() => router.push({ pathname: "/quran-academy", params: { entry: "register" } } as never)} />}
+      {academyEnabled && <Animated.View onLayout={e=>measureAcademy(e.nativeEvent.layout.y)}
+        style={!reduce&&academyTop>0?{
+          opacity:scroll.interpolate({inputRange:[academyTop-740,academyTop-320],outputRange:[.68,1],extrapolate:"clamp"}),
+          transform:[{translateY:scroll.interpolate({inputRange:[academyTop-740,academyTop-320],outputRange:[24,0],extrapolate:"clamp"})}]
+        }:undefined}><AcademyStars months={content.academyStars ?? []} onRegister={() => router.push({ pathname: "/quran-academy", params: { entry: "register" } } as never)} /></Animated.View>}
       {announcement ? (
         <GlassCard compact tone={announcement.urgent ? "gold" : "light"}>
           <Text style={[styles.cardKicker, { color: announcement.urgent ? theme.colors.navy : theme.colors.teal }]}>

@@ -1,4 +1,5 @@
 import { dateStringInTimeZone, resolveHijriDate } from "@hbic/shared";
+import { MoonWeek } from "../src/components/MoonWeek";
 import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -44,6 +45,12 @@ export default function HijriCalendarScreen() {
       }
   });
   const today = dateStringInTimeZone(now, timeZone);
+  const [selection, setSelection] = useState<string|null>(null);
+  const choose = (date:string) => {
+    const [year,month]=date.split("-").map(Number);
+    setViewedMonth({year,month:month-1});
+    setSelection(date===today?null:date);
+  };
   const days = useMemo(() => calendarDays(viewedMonth.year, viewedMonth.month), [viewedMonth]);
   const hijriDates = days.map((day) => day === null ? null : resolveHijriDate(
     new Date(Date.UTC(viewedMonth.year, viewedMonth.month, day, 12)),
@@ -60,6 +67,7 @@ export default function HijriCalendarScreen() {
 
   function shiftMonth(delta: number) {
     const next = new Date(Date.UTC(viewedMonth.year, viewedMonth.month + delta, 1));
+    setSelection(next.toISOString().slice(0,10));
     setViewedMonth({ year: next.getUTCFullYear(), month: next.getUTCMonth() });
   }
 
@@ -67,6 +75,7 @@ export default function HijriCalendarScreen() {
     <AppScreen>
       <AppButton label="Back" icon="chevron-back" variant="ghost" onPress={() => router.back()} />
       <SectionHeader title="Hijri Calendar" subtitle="Gregorian and Hijri dates together, using Masjid Bilal’s approved calendar adjustment." />
+      <MoonWeek today={today} date={selection??today} choose={choose} settings={content.hijriSettings}/>
       <GlassCard tone="navy">
         <View style={styles.monthHeader}>
           <Pressable accessibilityRole="button" accessibilityLabel="Previous month" onPress={() => shiftMonth(-1)} style={styles.arrow}><Text style={styles.arrowText}>‹</Text></Pressable>
@@ -85,9 +94,9 @@ export default function HijriCalendarScreen() {
             const isToday = gregorianDate === today;
             const isWhiteDay = Boolean(content.featureFlags.whiteDaysEnabled && hijri?.isWhiteDay);
             return (
-              <View key={key} style={[styles.cell, styles.dateCell, isToday && { backgroundColor: theme.colors.teal }, isWhiteDay && !isToday && { backgroundColor: "rgba(231,198,107,.2)" }]} accessibilityLabel={day === null ? undefined : `${gregorianDate}, ${hijri?.label ?? "Hijri date unavailable"}${isWhiteDay ? ", White Day" : ""}`}>
+              <Pressable disabled={!day} accessibilityRole="button" onPress={()=>choose(gregorianDate)} key={key} style={[styles.cell, styles.dateCell, gregorianDate===selection && {borderWidth:1,borderColor:"#ffe2a2"}, isToday && { backgroundColor: theme.colors.teal }, isWhiteDay && !isToday && { backgroundColor: "rgba(231,198,107,.2)" }]} accessibilityLabel={day === null ? undefined : `${gregorianDate}, ${hijri?.label ?? "Hijri date unavailable"}${isWhiteDay ? ", White Day" : ""}`}>
                 {day !== null ? <><Text style={[styles.gregorianDay, isToday && { color: theme.colors.onTint }]}>{day}</Text><Text style={[styles.hijriDay, isToday && { color: theme.colors.onTint }]}>{hijri?.day ?? "—"}</Text>{isWhiteDay ? <View style={[styles.whiteDayDot, isToday && { backgroundColor: theme.colors.onTint }]} /> : null}</> : null}
-              </View>
+              </Pressable>
             );
           })}
         </View>

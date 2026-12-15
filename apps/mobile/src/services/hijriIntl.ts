@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
-import { registerHijriDateFormatter } from "@hbic/shared";
+import { dateStringInTimeZone, registerHijriDateFormatter } from "@hbic/shared";
 import { DateTimeFormat } from "@formatjs/intl-datetimeformat";
 
 // Keep the polyfill scoped to the Hijri calculation. Replacing Intl globally
@@ -20,9 +20,12 @@ try {
   intl.DateTimeFormat = nativeFormatter;
 }
 
-registerHijriDateFormatter((date, timeZone) => new DateTimeFormat("en-u-ca-islamic-umalqura", {
-  timeZone,
-  day: "numeric",
-  month: "long",
-  year: "numeric"
-}).formatToParts(date) as Intl.DateTimeFormatPart[]);
+// Resolve the local civil date before formatting. FormatJS golden zones omit
+// fixed-offset aliases used by Calgary on older ICU installations.
+const calendar = new DateTimeFormat("en-u-ca-islamic-umalqura", {
+  timeZone: "UTC", day: "numeric", month: "long", year: "numeric"
+});
+registerHijriDateFormatter((date, timeZone) => {
+  const localDay = dateStringInTimeZone(date, timeZone);
+  return calendar.formatToParts(new Date(localDay + "T12:00:00Z")) as Intl.DateTimeFormatPart[];
+});
