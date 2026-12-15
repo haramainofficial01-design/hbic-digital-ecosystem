@@ -46,17 +46,19 @@ function withSceneAppDelegate(config) {
 function withSceneSource(config) {
   return withXcodeProject(config, (mod) => {
     const projectName = mod.modRequest.projectName;
-    const sourcePath = path.join(__dirname, sceneFile);
-    const destinationPath = path.join(mod.modRequest.platformProjectRoot, projectName, sceneFile);
-    fs.copyFileSync(sourcePath, destinationPath);
+    for (const filename of [sceneFile, "BilalAnswers.swift", "BilalIntents.swift"]) {
+      const sourcePath = path.join(__dirname, filename);
+      const destinationPath = path.join(mod.modRequest.platformProjectRoot, projectName, filename);
+      fs.copyFileSync(sourcePath, destinationPath);
 
-    const project = mod.modResults;
-    IOSConfig.XcodeUtils.addBuildSourceFileToGroup({
-      filepath: path.join(projectName, sceneFile),
-      groupName: projectName,
-      project,
-      targetUuid: project.getFirstTarget().uuid
-    });
+      const project = mod.modResults;
+      IOSConfig.XcodeUtils.addBuildSourceFileToGroup({
+        filepath: path.join(projectName, filename),
+        groupName: projectName,
+        project,
+        targetUuid: project.getFirstTarget().uuid
+      });
+    }
     return mod;
   });
 }
