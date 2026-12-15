@@ -44,7 +44,7 @@ export async function SiteChrome({
             <Link href="/contact">Contact</Link>
           </div>
           <div className="footer-download"><AppDownloadLink /></div>
-          <small className="footer-bottom">© {new Date().getFullYear()} Hazrat Bilal Islamic Centre · Made for our community.</small>
+          <small className="footer-bottom">© {new Date().getFullYear()} Hazrat Bilal Islamic Centre · Made for our community.<br />Downtown skyline · Contains information licensed under the <a href="https://data.calgary.ca/stories/s/Open-Calgary-Terms-of-Use/u45n-7awa">Open Government Licence – City of Calgary</a>.</small>
         </div>
       </footer>
     </div><BilalCompanion /></>

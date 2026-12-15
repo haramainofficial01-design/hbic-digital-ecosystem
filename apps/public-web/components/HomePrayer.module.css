@@ -159,8 +159,8 @@
 .sky { grid-template-rows: auto 132px auto; }
 .plot { height: 132px; border-radius: 12px 12px 0 0; }
 .city { position: absolute; left: 0; width: 100%; }
-.city { bottom: 0; height: 100%; max-height: 110px; background: url("/calgary/day.webp") center bottom / contain no-repeat; z-index: 1; }
-.city span { position: absolute; inset: 0; background: url("/calgary/night.webp") center bottom / contain no-repeat; }
+.city { bottom: 0; height: 100%; max-height: 110px; background: url("/calgary/day.webp?v=city1") center bottom / contain no-repeat; z-index: 1; }
+.city span { position: absolute; inset: 0; background: url("/calgary/night.webp?v=city1") center bottom / contain no-repeat; }
 .plot i { z-index: 2; }
 .moon { bottom: 103px; }
 .sky input { z-index: 3; height: 132px; }
