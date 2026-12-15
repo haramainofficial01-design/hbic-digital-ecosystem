@@ -59,6 +59,7 @@
       "./plugins/withAppleTargetSchemes",
       "./plugins/withIosSceneLifecycle",
       "./plugins/withAndroidReleaseOptimization",
+      "./plugins/withBilalAssistant",
       "./plugins/withQuranRecitationRuntime",
       [
         "expo-audio",
