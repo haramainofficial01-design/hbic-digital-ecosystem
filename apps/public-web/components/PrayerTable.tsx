@@ -6,7 +6,7 @@ import {
   dateStringInTimeZone,
   formatCountdown,
   getPrayerCelestialPosition,
-  timetableIqamah,
+  timetableIqamah, timeToDate,
   getNextPrayerFocus,
   prayerLabels,
   prayerOrder,
@@ -89,7 +89,15 @@ export function PrayerTable({
   const nextDay = next && next.scheduleDate !== dateStringInTimeZone(now);
   const hijri = resolveHijriDate(now, hijriSettings);
   const visual = prayerVisuals[focusedPrayer];
-  const celestial = getPrayerCelestialPosition(prayerTime, now);
+  const today = dateStringInTimeZone(now);
+  const previewAt = selectedPrayer && dataAvailable ? timeToDate(today, focusedAdhan) : null;
+  const celestial = getPrayerCelestialPosition(prayerTime, previewAt ?? now);
+  const [travel, setTravel] = useState(10);
+  const congregation = timeToDate(live?.scheduleDate ?? today, focusedIqamah);
+  const leave = congregation && new Date(congregation.getTime() - (travel + 5) * 60000);
+  const leaveLabel = leave && new Intl.DateTimeFormat("en-CA", {
+    timeZone: resolvedMasjidTimeZone(leave), hour: "numeric", minute: "2-digit", hour12: true
+  }).format(leave);
   const style: PrayerStyle = {
     "--prayer-start": visual.start,
     "--prayer-end": visual.end,
@@ -313,6 +321,18 @@ export function PrayerTable({
         ))}
       </div>
 
+      {leave && congregation && (
+        <details className="arrival-plan">
+          <summary>When should I leave for {prayerLabels[focusedPrayer]}?</summary>
+          <label>Travel time · {travel} min
+            <input type="range" min="1" max="90" value={travel} aria-label="Travel time in minutes"
+              onChange={event => setTravel(event.currentTarget.valueAsNumber)} />
+          </label>
+          <output aria-live="polite">{congregation <= now ? "This Iqamah has passed." :
+            leave <= now ? "There’s less time left than your trip plus 5 minutes." :
+            `Leave by ${leaveLabel} ${dateStringInTimeZone(leave) === today ? "today" : "tomorrow"} to arrive 5 minutes before Iqamah.`}</output>
+        </details>
+      )}
       </>}
       <div className="prayer-schedule-heading">
         <div>
