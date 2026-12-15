@@ -3,18 +3,20 @@
 import { plazaTiles, visitDirections, visitStops } from "@hbic/shared";
 import { ArrowRight, MapPin, Pause, Play, RotateCcw } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./VisitGuide.module.css";
 
 export function VisitGuide({ address, phone }: { address: string; phone: string }) {
   const [step, setStep] = useState(0);
+  const swipe = useRef<[number, number] | null>(null);
+  const [zoom, setZoom] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
   const { google, apple } = visitDirections(address);
   const current = visitStops[step];
   const last = step === visitStops.length - 1;
-  const select = (index: number) => { setPlaying(false); setStep(index); };
+  const select = (index: number) => { setPlaying(false); setZoom(false); setStep(index); };
 
   useEffect(() => {
     if (!playing) return;
@@ -32,7 +34,16 @@ export function VisitGuide({ address, phone }: { address: string; phone: string 
 
   return <section id="visit" className={styles.guide} aria-label="Visit Masjid Bilal">
     <div className={styles.viewer}>
-      <div className={styles.scene} data-stop={step}>
+      <div className={styles.scene} data-stop={step} data-zoom={zoom}
+        onTouchStart={e => { swipe.current = [e.touches[0].clientX, e.touches[0].clientY]; }}
+        onTouchEnd={e => {
+          if (!swipe.current || e.touches.length) return;
+          const dx = e.changedTouches[0].clientX - swipe.current[0];
+          const dy = e.changedTouches[0].clientY - swipe.current[1];
+          swipe.current = null;
+          if (Math.abs(dx) > Math.max(45, Math.abs(dy)*1.5))
+            select(Math.max(0, Math.min(visitStops.length-1, step + (dx < 0 ? 1 : -1))));
+        }}>
         {step < 2 && failed ? <div className={styles.fallback}>
           <p>Aerial view unavailable</p>
           <button onClick={() => { setRetry(retry + 1); setFailed(false); }}>Reload map</button>
@@ -56,6 +67,8 @@ export function VisitGuide({ address, phone }: { address: string; phone: string 
           <small>© The City of Calgary · Aerial imagery</small>
         </> : <Image key={step} src={step === 2 ? "/photos/hbic-entrance.jpg" : "/photos/prayer-hall.png"}
           alt={current.alt} fill sizes="(max-width: 860px) 100vw, 680px" />}
+        {(step >= 2 || !failed) && <button className={styles.zoom} aria-pressed={zoom}
+          onClick={() => { setPlaying(false); setZoom(!zoom); }}>{zoom ? "Reset view" : "Zoom in"}</button>}
       </div>
       <div className={styles.track} role="group" aria-label="Tour stops">
         {visitStops.map(({ label }, i) => <button key={label} aria-pressed={step === i} onClick={() => select(i)}>{label}</button>)}
@@ -71,7 +84,7 @@ export function VisitGuide({ address, phone }: { address: string; phone: string 
         </div>
       </div>
       <div className={styles.controls}>
-        <button onClick={() => { if (last && !playing) setStep(0); setPlaying(!playing); }}>
+        <button onClick={() => { setZoom(false); if (last && !playing) setStep(0); setPlaying(!playing); }}>
           {playing ? <Pause size={17} /> : <Play size={17} />}{playing ? "Pause" : last ? "Replay tour" : "Play tour"}
         </button>
         <button onClick={() => select(last ? 0 : step + 1)}>

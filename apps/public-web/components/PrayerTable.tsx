@@ -18,6 +18,7 @@ import {
   type PrayerTime
 } from "@hbic/shared";
 import { startVisibleMinuteClock } from "../lib/visibleMinuteClock";
+import { MoonCalendar } from "./MoonCalendar";
 import Image from "next/image";
 import { CloudMoon, CloudSun, MoonStar, Sun, Sunrise, Sunset, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
@@ -93,8 +94,26 @@ export function PrayerTable({
   const previewAt = selectedPrayer && dataAvailable ? timeToDate(today, focusedAdhan) : null;
   const celestial = getPrayerCelestialPosition(prayerTime, previewAt ?? now);
   const [travel, setTravel] = useState(10);
+  const [buffer, setBuffer] = useState(5);
+  const [favorites, setFavorites] = useState<CongregationalPrayer[]>([]);
+  const [storage, setStorage] = useState<"loading" | "ready" | "temporary">("loading");
+  useEffect(() => {
+    if (scheduleOnly) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem("hbic.arrival.v1") || "{}");
+      if (Number.isInteger(saved.travel) && saved.travel >= 1 && saved.travel <= 90) setTravel(saved.travel);
+      if ([0,5,10,15].includes(saved.buffer)) setBuffer(saved.buffer);
+      if (Array.isArray(saved.favorites)) setFavorites(congregationalPrayerOrder.filter(key => saved.favorites.includes(key)));
+      setStorage("ready");
+    } catch { setStorage("temporary"); }
+  }, [scheduleOnly]);
+  useEffect(() => {
+    if (storage !== "ready") return;
+    try { localStorage.setItem("hbic.arrival.v1", JSON.stringify({ travel, buffer, favorites })); }
+    catch { setStorage("temporary"); }
+  }, [travel, buffer, favorites, storage]);
   const congregation = timeToDate(live?.scheduleDate ?? today, focusedIqamah);
-  const leave = congregation && new Date(congregation.getTime() - (travel + 5) * 60000);
+  const leave = congregation && new Date(congregation.getTime() - (travel + buffer) * 60000);
   const leaveLabel = leave && new Intl.DateTimeFormat("en-CA", {
     timeZone: resolvedMasjidTimeZone(leave), hour: "numeric", minute: "2-digit", hour12: true
   }).format(leave);
@@ -321,6 +340,15 @@ export function PrayerTable({
         ))}
       </div>
 
+      <div className="prayer-pins">
+        <button aria-pressed={favorites.includes(focusedPrayer)} onClick={() => setFavorites(old =>
+          old.includes(focusedPrayer) ? old.filter(key => key !== focusedPrayer) : [...old, focusedPrayer])}>
+          {favorites.includes(focusedPrayer) ? "★ Unpin" : "☆ Pin"} {prayerLabels[focusedPrayer]}
+        </button>
+        {favorites.map(key => <button key={key} onClick={() => setSelectedPrayer(key)}>
+          {prayerLabels[key]} · {timetableIqamah(key, prayerTime, iqamahTime, now) ?? "—"} today
+        </button>)}
+      </div>
       {leave && congregation && (
         <details className="arrival-plan">
           <summary>When should I leave for {prayerLabels[focusedPrayer]}?</summary>
@@ -328,9 +356,13 @@ export function PrayerTable({
             <input type="range" min="1" max="90" value={travel} aria-label="Travel time in minutes"
               onChange={event => setTravel(event.currentTarget.valueAsNumber)} />
           </label>
+          <label>Arrive <select value={buffer} onChange={event => setBuffer(Number(event.target.value))}>
+            {[0,5,10,15].map(value => <option key={value} value={value}>{value ? value + " min early" : "at Iqamah"}</option>)}
+          </select></label>
+          <small>{storage === "temporary" ? "For this visit only" : "Preferences stay on this device."}</small>
           <output aria-live="polite">{congregation <= now ? "This Iqamah has passed." :
-            leave <= now ? "There’s less time left than your trip plus 5 minutes." :
-            `Leave by ${leaveLabel} ${dateStringInTimeZone(leave) === today ? "today" : "tomorrow"} to arrive 5 minutes before Iqamah.`}</output>
+            leave <= now ? "Your planned departure time has passed." :
+            `Leave by ${leaveLabel} ${dateStringInTimeZone(leave) === today ? "today" : "tomorrow"} for ${prayerLabels[focusedPrayer]}.`}</output>
         </details>
       )}
       </>}
@@ -384,6 +416,7 @@ export function PrayerTable({
           <button type="button" onClick={testBrowserAdhan} disabled={!browserAdhanEnabled}>Test Adhan</button>
         </div>
       </div>
+      <MoonCalendar today={today} settings={hijriSettings} />
     </div>
   );
 }

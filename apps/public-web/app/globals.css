@@ -2799,3 +2799,11 @@ body:not(.tv-display-active) { background: #f8f8f4; }
   .arrival-plan[open] label { animation: arrival-in .22s ease-out; }
 }
 @keyframes arrival-in { from { opacity: 0; transform: translateY(-4px); } }
+
+.prayer-pins { position: relative; display:flex; flex-wrap:wrap; gap: 6px; margin-top: 10px; }
+.prayer-pins button, .arrival-plan select {
+  font: inherit; cursor:pointer; color:white; background:#032337c9;
+  min-height:44px; padding: 6px 12px; border-radius: 16px; border:1px solid #ffffff52;
+}
+.prayer-pins button[aria-pressed=true] { color:#ffe7ad; }
+.arrival-plan small { display:block; margin: 12px 0; color: #dbeaed; }

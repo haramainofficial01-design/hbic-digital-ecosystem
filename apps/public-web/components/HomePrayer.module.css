@@ -138,7 +138,7 @@
   appearance: none;
   width: 20px;
   height: 20px;
-  margin-top: 16px;
+  transform: translateY(50px);
   border: 3px solid #fff2d6;
   border-radius: 50%;
   background: #065460;
@@ -149,7 +149,7 @@
   border: 3px solid #fff2d6;
   border-radius: 50%;
   background: #065460;
-  transform: translateY(8px);
+  transform: translateY(50px);
 }
 @media (prefers-reduced-motion: no-preference) {
   .sky:not(:active) .sun { transition: left .3s ease-out, bottom .3s ease-out, opacity .2s; }
@@ -192,3 +192,12 @@
   .prayer { margin-inline: -10px; }
   .pair div { flex-basis: 7rem; }
 }
+
+.sky { grid-template-rows: auto 102px auto; }
+.plot { height: 102px; border-radius: 12px 12px 0 0; }
+.city, .arc { position: absolute; left: 0; width: 100%; }
+.city { bottom: 0; height: 73px; z-index: 1; }
+.arc { bottom: 28px; }
+.plot i { z-index: 2; }
+.moon { bottom: 60px; }
+.sky input { z-index: 3; height: 102px; }

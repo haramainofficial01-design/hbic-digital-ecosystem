@@ -10,6 +10,7 @@ import { ArrowRight, CloudMoon, CloudSun, MoonStar, Sun, Sunset } from "lucide-r
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { startVisibleMinuteClock } from "../lib/visibleMinuteClock";
+import { Downtown } from "./Downtown";
 import styles from "./HomePrayer.module.css";
 
 const symbols = { fajr: CloudMoon, dhuhr: Sun, asr: CloudSun, maghrib: Sunset, isha: MoonStar };
@@ -83,19 +84,18 @@ export function HomePrayer({ prayer, iqamah, friday, initialNow }: HomePrayerPro
                 <span>{preview === null ? "Drag to explore" : "Preview"}</span>
                 <strong>Calgary · {clock}</strong>
               </span>
-              <span className={styles.plot} aria-hidden="true">
-                <svg viewBox="0 0 100 60" preserveAspectRatio="none" width="100%" height="60">
-                  {Array.from({ length: 25 }, (_, i) => (
-                    <line key={i} x1={100 * i / 24} x2={100 * i / 24} y1={i % 3 ? 50 : 46} y2="53"
-                      stroke="#ffffff70" vectorEffect="non-scaling-stroke" />
-                  ))}
+              <span className={styles.plot} aria-hidden="true" style={{
+                background: `linear-gradient(transparent, rgba(64,178,210,${sun.altitude * .7})), radial-gradient(ellipse at ${rise + width * sun.progress}% 88%, rgba(255,170,93,${sun.visibility * sun.warmth}), transparent 68%)`
+              }}>
+                <Downtown light={sun.visibility} />
+                <svg className={styles.arc} viewBox="0 0 100 60" preserveAspectRatio="none" width="100%" height="60">
                   <path d={Array.from({ length: 61 }, (_, i) =>
                     `${i ? "L" : "M"}${rise + width * i / 60} ${53 - 43 * Math.sin(Math.PI * i / 60)}`).join(" ")}
                     fill="none" stroke="#ffe4ac" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
                 </svg>
                 {!sun.visibility && <MoonStar className={styles.moon} size={16} style={{ left: `${minute / 1439 * 100}%` }} />}
                 <span className={styles.sun} style={{ left: `${rise + width * sun.progress}%`,
-                  bottom: 43 * sun.altitude, opacity: sun.visibility,
+                  bottom: 35 + 43 * sun.altitude, opacity: sun.visibility,
                   backgroundColor: `hsl(${35 + sun.altitude * 15} 100% ${65 + sun.altitude * 21}%)` }} />
                 {times.stops.map(stop => <i key={stop.key} style={{ left: `${stop.minute / 1439 * 100}%` }} />)}
               </span>

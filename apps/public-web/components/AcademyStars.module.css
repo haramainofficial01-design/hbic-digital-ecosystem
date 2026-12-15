@@ -32,3 +32,21 @@
 .archive h3 { margin: 0 0 16px; font-size: 24px; }
 .archive h4 { margin: 0 0 8px; color: var(--muted); }
 .archive ul { margin: 0 0 16px; padding-inline-start: 20px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .students figure, .reel {
+      animation: unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+    .students figure:nth-child(2) { animation-range: entry 0% entry 48%; }
+    .reel { animation-range: entry 0% entry 90%; }
+  }
+  .reel .play { transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+  .reel:is(:hover,:focus-visible) .play { transform: scale(1.1); }
+}
+@keyframes unveil {
+  from { opacity: .35; transform: translateY(22px); clip-path: inset(0 0 14% round 16px); }
+  to { opacity: 1; transform: none; clip-path: inset(0 round 0); }
+}

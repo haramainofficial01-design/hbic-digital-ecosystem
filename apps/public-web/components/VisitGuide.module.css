@@ -50,3 +50,13 @@
   .story { margin-top: 16px; padding-top: 16px; min-height: 9rem; }
   .links { column-gap: 14px; font-size: .93rem; }
 }
+
+.scene { touch-action: pan-y pinch-zoom; }
+.scene .zoom {
+  position: absolute; right: 12px; top: 12px; min-height: 44px; color: white;
+  background: #042437dd; border-radius: 30px; backdrop-filter: blur(14px);
+}
+.scene[data-zoom=true] :is(img, .map) { scale: 1.48; }
+@media (prefers-reduced-motion:no-preference) {
+  .scene :is(img, .map) { transition: scale .45s cubic-bezier(.2,.75,.3,1); }
+}
