@@ -155,3 +155,40 @@
   .sky:not(:active) .sun { transition: left .3s ease-out, bottom .3s ease-out, opacity .2s; }
   .prayer:has(.sky:active) .focus { animation: none; }
 }
+
+.sky { display: grid; grid-template-rows: auto 54px auto; margin-bottom: 12px; }
+.plot, .sky input { grid-area: 2 / 1; }
+.sky input { position: relative; inset: auto; align-self: start; transform: translateY(15px); }
+.moon { position: absolute; bottom: 16px; transform: translateX(-50%); color: #fff2d6; }
+.horizon {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 14px;
+  font-size: .8rem;
+  color: #d2e6eb;
+}
+.prayer {
+  background: #031c30dc;
+  padding: clamp(16px, 2vw, 28px);
+  border-radius: 26px;
+  box-shadow: inset 0 1px 0 #ffffff48, inset 0 0 0 1px #ffffff24, 0 12px 30px #00101c30;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) {
+    .prayer {
+      background: linear-gradient(145deg, #183646aa, #041f35db);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      backdrop-filter: blur(22px) saturate(135%);
+    }
+  }
+}
+.track button[aria-pressed="true"] {
+  background: #ffefca;
+  box-shadow: inset 0 1px 1px white, 0 3px 8px #00122455;
+}
+@media (max-width: 600px) {
+  .prayer { margin-inline: -10px; }
+  .pair div { flex-basis: 7rem; }
+}
