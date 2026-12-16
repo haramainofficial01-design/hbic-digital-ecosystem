@@ -8,7 +8,7 @@ import {
   type PrayerName
 } from "@hbic/shared";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Text, Image } from "../i18n/LocalizedText";
 
 import { useVisibleClock } from "../services/useVisibleClock";
@@ -32,13 +32,6 @@ const prayerPalettes: Record<CongregationalPrayer, { surface: string; border: st
   isha: { surface: "#071D31", border: "rgba(184,215,233,0.3)", accent: "#BBD8E9", softAccent: "#D5E7F1" }
 };
 
-const prayerMoments: Record<CongregationalPrayer, { en: string; ur: string }> = {
-  fajr: { en: "A quiet beginning", ur: "ایک پُرسکون آغاز" },
-  dhuhr: { en: "Pause and return", ur: "توقف کریں اور لوٹ آئیں" },
-  asr: { en: "Carry the day with care", ur: "دن کو خیر کے ساتھ آگے بڑھائیں" },
-  maghrib: { en: "Close the day with gratitude", ur: "دن کا اختتام شکر کے ساتھ" },
-  isha: { en: "End the day in peace", ur: "دن کا اختتام سکون کے ساتھ" }
-};
 
 export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: CongregationalPrayer; homeBackdrop?: ReactNode }) {
   const { theme } = useAppTheme();
@@ -94,7 +87,7 @@ export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: Congre
   return (
     <GlassCard tone="navy" style={[styles.card,isMacQuranHost&&styles.desktopCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
       {homeBackdrop}
-      {homeBackdrop && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.surface, opacity: 0.3 }]} />}
+      {homeBackdrop && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.surface, opacity: 0.82 }]} />}
       <View pointerEvents="none" style={styles.measure} onLayout={event => {
         const width = Math.round(event.nativeEvent.layout.width);
         setCardWidth(old => old === width ? old : width);
@@ -135,13 +128,11 @@ export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: Congre
       ) : null}
 
       <PrayerFocus animate={Boolean(homeBackdrop)} identity={focusedPrayer + (selectedPrayer ? "selected" : next.kind)} desktopRow={desktopRow}>
-      <View style={[styles.prayerHeading,desktopRow&&styles.desktopPrayerHeading]}>
-        <Text style={[styles.kicker, { color: palette.softAccent }]}>{nextDay ? translate("Tomorrow") : isLiveNext ? t("nextPrayer") : t("prayerTimes")}</Text>
-        <Text accessibilityRole="header" style={[styles.title, homeBackdrop ? styles.homeTitle : null]}>{t(focusedPrayer)}</Text>
-        <Text style={[styles.countdown, { color: homeBackdrop ? "#ffe1a1" : palette.accent }]}>
-          {isLiveNext ? `${formatCountdown(next.date, now)} to ${t(next.kind)}` : dateLabel}
+      <View style={styles.skyHeading}>
+        <Text accessibilityRole="header" style={styles.skyTitle}>{t(focusedPrayer)}</Text>
+        <Text style={styles.skyStatus}>
+          {isLiveNext ? `${nextDay ? translate("Tomorrow") + " · " : ""}${formatCountdown(next.date, now)} to ${t(next.kind)}` : language === "en" ? "Closest adhan today" : dateLabel}
         </Text>
-        {!homeBackdrop && <Text style={styles.prayerMoment}>{prayerMoments[focusedPrayer][language === "ur" ? "ur" : "en"]}</Text>}
       </View>
 
       <View
@@ -152,13 +143,15 @@ export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: Congre
           <Text style={styles.timeLabel}>{t("adhan")}</Text>
           <Text style={styles.timeValue}>{focusedAdhan}</Text>
         </View>
-        {!stackTimes && <View style={styles.timeDivider} />}
+
         <View style={[styles.timeBlock, stackTimes && styles.auto]}>
           <Text style={styles.timeLabel}>{t("iqamah")}</Text>
-          <Text style={[styles.timeValue, { color: homeBackdrop ? "#ffe1a1" : palette.accent }]}>{focusedIqamah ?? "--"}</Text>
+          <Text style={[styles.timeValue, { color: "#ffe1a1" }]}>{focusedIqamah ?? "--"}</Text>
         </View>
       </View>
       </PrayerFocus>
+      <CalgaryDay prayer={content.prayerTime} now={now} selected={selectedPrayer} onPick={setSelectedPrayer} />
+
       {homeBackdrop && (
         <View style={styles.friday}>
           <Text style={styles.fridayLabel}>Friday khutbahs</Text>
@@ -166,7 +159,6 @@ export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: Congre
         </View>
       )}
 
-      <CalgaryDay prayer={content.prayerTime} now={now} selected={selectedPrayer} onPick={setSelectedPrayer} />
       {!homeBackdrop && <ArrivalPlan prayer={focusedPrayer} day={selectedPrayer ? dateStringInTimeZone(now) : next.scheduleDate}
         iqamah={focusedIqamah} now={now} select={setSelectedPrayer} />}
     </GlassCard>
@@ -214,8 +206,10 @@ function HomeFocus({ children, identity }: { children: ReactNode; identity: stri
 }
 
 const styles = StyleSheet.create({
-  homeTitle: { fontWeight: "600", fontSize: 42, letterSpacing: -1 },
-  friday: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 6 },
+  skyHeading: {flexDirection:"row", flexWrap:"wrap", alignItems:"baseline", justifyContent:"space-between", gap:6},
+  skyTitle: {fontFamily:Platform.OS === "ios" ? "Georgia" : "serif",fontWeight:"700", fontSize:40, color:"white",flexShrink:1},
+  skyStatus: {fontSize:14,fontWeight:"700",color:"#ffe1a1",flexShrink:1},
+  friday: {borderTopWidth:StyleSheet.hairlineWidth,borderColor:"#ffffff55",paddingTop:12, flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 6 },
   fridayLabel: { color: "#e0eeed", fontSize: 15 },
   fridayTimes: { color: "#fff", fontSize: 15, fontWeight: "600", fontVariant: ["tabular-nums"] },
   stack: { flexDirection: "column", gap: 10 },
@@ -225,7 +219,6 @@ const styles = StyleSheet.create({
   desktopCard:{padding:24,borderRadius:26,gap:20},
   focusContent:{gap:spacing.lg},
   desktopFocusContent:{flexDirection:"row",alignItems:"center",gap:32,paddingVertical:4},
-  desktopPrayerHeading:{flex:1,minWidth:0},
   desktopTimePanel:{flex:1,minWidth:0,paddingVertical:24},
   card: {
     gap: spacing.lg,
@@ -342,31 +335,11 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: -8
   },
-  prayerHeading: {
-    alignItems: "center"
-  },
   kicker: {
     color: "rgba(255,255,255,0.72)",
     fontWeight: "900",
     fontSize: 12,
     textTransform: "uppercase"
-  },
-  title: {
-    color: "#FFFFFF",
-    fontSize: 35,
-    fontWeight: "900",
-    marginTop: 4
-  },
-  countdown: {
-    fontSize: 21,
-    fontWeight: "900",
-    marginTop: 4
-  },
-  prayerMoment: {
-    color: "rgba(255,255,255,0.72)",
-    fontSize: 12,
-    fontWeight: "700",
-    marginTop: 5
   },
   flex: {
     flex: 1
@@ -384,22 +357,17 @@ const styles = StyleSheet.create({
   timePanel: {
     flexDirection: "row",
     alignItems: "stretch",
-    borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.09)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.18)",
-    paddingVertical: 14
+    paddingVertical: 2
   },
   timeBlock: {
     flex: 1,
-    alignItems: "center",
-    paddingHorizontal: 8
+    alignItems: "flex-start",
+    paddingHorizontal: 0
   },
   timeLabel: {
     color: "#deeaea",
     fontSize: 13,
-    fontWeight: "900",
-    textTransform: "uppercase"
+    fontWeight: "500"
   },
   timeValue: {
     color: "#FFFFFF",
@@ -407,9 +375,5 @@ const styles = StyleSheet.create({
     fontSize: 23,
     fontWeight: "900",
     marginTop: 4
-  },
-  timeDivider: {
-    width: StyleSheet.hairlineWidth,
-    backgroundColor: "rgba(255,255,255,0.2)"
   },
 });

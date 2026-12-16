@@ -125,28 +125,29 @@ export function CalgaryDay({
           }
         }}
         onLayout={(e) => resize(e.nativeEvent.layout.width)}
-        style={{ height: 116 }}
+        style={{ height: 144 }}
       >
         <View
           pointerEvents="none"
-          style={{ height: 106, overflow: "hidden", borderRadius: 12 }}
+          style={{ height: 132, overflow: "hidden", borderRadius: 12 }}
         >
           <LinearGradient
             colors={[
-              "#031a3522",
-              `rgba(61,170,205,${(sun.altitude * 0.85).toFixed(3)})`,
-              `rgba(255,165,90,${(sun.warmth * sun.visibility).toFixed(3)})`,
+              `rgba(21,112,179,${sun.altitude})`,
+              `rgba(192,230,247,${sun.altitude.toFixed(3)})`,
+              `rgba(255,170,93,${sun.visibility * sun.warmth})`,
             ]}
+            locations={[0, 0.62, 1]}
             style={StyleSheet.absoluteFill}
           />
           <View
             style={{
               position: "absolute",
               left: Math.max(0, ((width - 20) * minute) / 1439),
-              bottom: sun.visibility ? 37 + 47 * sun.altitude : 81,
+              bottom: sun.visibility >= .7 ? Math.min(width * 0.245, 94) + 15 * sun.altitude : 104,
             }}
           >
-            {sun.visibility > 0 ? (
+            {sun.visibility >= .7 ? (
               <View
                 style={{
                   width: 18,
@@ -161,18 +162,21 @@ export function CalgaryDay({
             )}
           </View>
           <View
-            style={[styles.city, { height: Math.min((width * 78) / 420, 90) }]}
+            style={[styles.city, { height: Math.min(width * 9 / 32, 108) }]}
           >
             <Image
               source={require("../../assets/calgary/day.png")}
+              fadeDuration={0}
               resizeMode="stretch"
               style={styles.layer}
             />
             <Image
               source={require("../../assets/calgary/night.png")}
+              fadeDuration={0}
               resizeMode="stretch"
               style={[styles.layer, { opacity: 1 - sun.visibility }]}
             />
+            <LinearGradient colors={["transparent", "#061c32ee"]} style={{ position: "absolute", bottom: 0, width: "100%", height: "45%" }} />
           </View>
         </View>
         <View
@@ -196,11 +200,11 @@ export function CalgaryDay({
           <View
             style={{
               position: "absolute",
-              left: Math.max(0, ((width - 16) * minute) / 1439),
-              top: -8,
-              width: 16,
-              height: 16,
-              borderRadius: 8,
+              left: Math.max(0, ((width - 20) * minute) / 1439),
+              top: -10,
+              width: 20,
+              height: 20,
+              borderRadius: 10,
               borderWidth: 3,
               borderColor: "#ffedc8",
               backgroundColor: "#064358",
