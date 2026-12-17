@@ -1,3 +1,4 @@
+import { displayFace } from "../theme/display";
 import { StyleSheet, View } from "react-native";
 import { Text } from "../i18n/LocalizedText";
 import { useAppTheme } from "../theme/ThemeProvider";
@@ -17,7 +18,7 @@ const styles = StyleSheet.create({
   wrap: {
     gap: 5
   },
-  title: {
+  title: { fontFamily: displayFace,
     fontSize: 24,
     fontWeight: "700",
     letterSpacing: -0.4

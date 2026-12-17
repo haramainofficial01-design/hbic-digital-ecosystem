@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import type { PropsWithChildren } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Animated, RefreshControl, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
@@ -33,6 +34,12 @@ export function AppScreen({ children, style, onReady, scrollOffset, onInteractio
 
   return (
     <View style={[styles.gradient, { backgroundColor: theme.colors.background }]}>
+      <LinearGradient
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+        start={{x:0,y:0}} end={{x:0.8,y:1}}
+        colors={theme.mode === "dark" ? ["#0B3745","#031827","#062538"] : ["#E0F2F1","#FAF9F4","#EFF7F8"]}
+      />
       <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
         <Animated.ScrollView
           scrollEventThrottle={scrollOffset?16:undefined}

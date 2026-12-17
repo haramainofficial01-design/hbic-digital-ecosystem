@@ -1,3 +1,4 @@
+import { displayFace } from "../theme/display";
 import { useEffect, useState } from "react";
 import { AppState, Linking, StyleSheet, View, useWindowDimensions } from "react-native";
 import { academyCelebrationPresentation, academyStarMonthLabel, academyStarCategories, type AcademyStarMonth } from "@hbic/shared";
@@ -44,9 +45,9 @@ export function AcademyStars({ months, onRegister }: { months: AcademyStarMonth[
   </View>;
 }
 const styles = StyleSheet.create({
-  section: { gap: 8, paddingVertical: 16 }, title: { fontSize: 30, lineHeight: 37, fontWeight: "800" },
+  section: { gap: 8, paddingVertical: 16 }, title: { fontFamily: displayFace, fontSize: 30, lineHeight: 37, fontWeight: "800" },
   academy: { fontSize: 15, lineHeight: 22 }, month: { gap: 16, marginTop: 12, marginBottom: 16 },
-  monthTitle: { fontSize: 20, lineHeight: 27, fontWeight: "700" }, students: { gap: 24 }, wide: { flexDirection: "row" },
+  monthTitle: { fontFamily: displayFace, fontSize: 20, lineHeight: 27, fontWeight: "700" }, students: { gap: 24 }, wide: { flexDirection: "row" },
   student: { flex: 1, minWidth: 0, gap: 10 }, name: { fontSize: 23, lineHeight: 30, fontWeight: "700" },
   photo: { width: "100%", aspectRatio: 6 / 7, borderRadius: 16 }
 });

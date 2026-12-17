@@ -28,7 +28,7 @@ export function GlassCard({ children, style, tone = "light", compact = false }: 
             ? theme.mode === "dark"
               ? "#40242C"
               : "#FFF2F2"
-            : theme.colors.card;
+            : theme.mode === "dark" ? "rgba(12,40,55,0.91)" : "rgba(255,255,255,0.84)";
 
   return (
     <View
@@ -37,7 +37,8 @@ export function GlassCard({ children, style, tone = "light", compact = false }: 
         compact && styles.compact,
         {
           backgroundColor,
-          borderColor: theme.colors.border
+          borderColor: theme.colors.border,
+          borderTopColor: theme.mode === "dark" ? "#ffffff38" : "#ffffff"
         },
         style
       ]}

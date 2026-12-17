@@ -1,3 +1,6 @@
+import { useAppViewport } from "../../src/components/AppViewport";
+import { HomeMoon } from "../../src/components/HomeMoon";
+import { displayFace } from "../../src/theme/display";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -26,6 +29,8 @@ import { noteRatingHomeInteraction } from "../../src/rating/homeActivity";
 const etransferEmail = "bilalislamiccentrecalgary@gmail.com";
 
 export default function HomeScreen() {
+  // Remount native text measurements when Android changes system font scale.
+  const { fontScale } = useAppViewport();
   const scroll = useRef(new Animated.Value(0)).current;
   const [academyTop, measureAcademy]=useState(0);
   const [reduce, setReduce]=useState(true);
@@ -52,7 +57,7 @@ export default function HomeScreen() {
   return (
     <AppScreen scrollOffset={reduce?undefined:scroll} companionInContent onReady={() => setHomeLaidOut(true)} onInteraction={() => noteRatingHomeInteraction()}>
       <RatingCampaignHost homeReady={homeLaidOut && heroLoaded} />
-      <DesktopColumns>
+      <DesktopColumns key={fontScale}>
         <PrayerHero homeBackdrop={
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
             <Image source={photoAssets.prayerHall} onLoadEnd={() => setHeroLoaded(true)} resizeMode="cover" style={styles.exterior} />
@@ -61,6 +66,7 @@ export default function HomeScreen() {
         } />
         <View style={styles.destinations}>
           <AppButton label="Full prayer schedule" icon="time-outline" variant="secondary" onPress={() => router.push("/prayer" as never)} />
+          <HomeMoon settings={content.hijriSettings} />
           {quranReaderAvailable && <AppButton label="Read the Qur’an" icon="book-outline" onPress={() => router.push("/quran" as never)} />}
           <AppButton label="Plaza tour & parking" icon="navigate-outline" variant="secondary" onPress={() => router.push("/contact" as never)} />
           <BilalLauncher inline />
@@ -150,19 +156,19 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   exterior: { width: "100%", height: "78%" },
   destinations: { gap: spacing.sm },
-  academyTitle: { fontSize: 22, fontWeight: "700", marginTop: spacing.md, marginBottom: 4 },
+  academyTitle: { fontFamily: displayFace, fontSize: 22, fontWeight: "700", marginTop: spacing.md, marginBottom: 4 },
   parentActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   parentButton: { flexGrow: 1, flexBasis: 190 },
   cardKicker: {
     fontWeight: "700",
     marginBottom: 6
   },
-  cardTitle: {
+  cardTitle: { fontFamily: displayFace,
     fontSize: 20,
     fontWeight: "700",
     marginBottom: 6
   },
-  spotlightTitle: {
+  spotlightTitle: { fontFamily: displayFace,
     fontSize: 26,
     fontWeight: "700",
     marginBottom: 8

@@ -38,6 +38,7 @@ window.notificationListeners=()=>received.size+responses.size;`;
 const modules: Record<string, string> = {
   "react-native": native,
   "react-native-safe-area-context": "export{View as SafeAreaView}from'react-native'",
+  "expo-glass-effect": "export const isGlassEffectAPIAvailable=()=>false,isLiquidGlassAvailable=()=>false;export{View as GlassView}from'react-native'",
   "expo-linear-gradient": "import React from'react';import{View}from'react-native';export const LinearGradient=({colors,style,children})=><View style={[style,{backgroundColor:colors[0]}]}>{children}</View>",
   "expo-notifications": notifications,
   "expo-modules-core": "export const requireOptionalNativeModule=()=>window.nativeAvailable===false?{}:{requestAppReview:async()=>{window.nativeRequests++;return window.nativeDecline!==true}}",

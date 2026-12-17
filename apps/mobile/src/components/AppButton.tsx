@@ -1,3 +1,4 @@
+import { NativeGlassSurface } from "./NativeGlassSurface";
 import { Ionicons } from "@expo/vector-icons";
 import type { PropsWithChildren } from "react";
 import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
@@ -26,7 +27,7 @@ export function AppButton({ label, onPress, variant = "primary", icon, style, di
     variant === "danger"
       ? theme.colors.danger
       : variant === "secondary"
-        ? theme.colors.tintSoft
+        ? "transparent"
         : variant === "ghost"
           ? "transparent"
           : theme.colors.tint;
@@ -51,6 +52,7 @@ export function AppButton({ label, onPress, variant = "primary", icon, style, di
         style
       ]}
     >
+      {variant === "secondary" && <View pointerEvents="none" style={StyleSheet.absoluteFill}><NativeGlassSurface style={{flex:1,borderRadius:radii.lg}} /></View>}
       <View style={styles.content}>
         {icon ? <Ionicons name={icon} size={18} color={labelColor} /> : null}
         <Text style={[styles.label, { color: labelColor }]}>
@@ -64,7 +66,8 @@ export function AppButton({ label, onPress, variant = "primary", icon, style, di
 const styles = StyleSheet.create({
   button: {
     minHeight: 52,
-    borderRadius: radii.md,
+    borderRadius: radii.lg,
+    overflow: "hidden",
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",

@@ -1,3 +1,4 @@
+import { displayFace } from "../theme/display";
 import { publicEventImagePath, type EventItem } from "@hbic/shared";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -96,7 +97,7 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     fontSize: 12
   },
-  title: {
+  title: { fontFamily: displayFace,
     fontWeight: "900",
     fontSize: 18
   },
