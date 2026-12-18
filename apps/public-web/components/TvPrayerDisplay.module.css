@@ -1170,7 +1170,7 @@
 }
 .display[data-fajr="true"]::before {
   opacity:1;
-  background:linear-gradient(180deg,#031e37eb 0%,#03253d91 40%,#03243bc9 65%,#051c32fa 92%),url("/media/images/rijal-al-fajr.png") center 61% / cover no-repeat;
+  background:linear-gradient(180deg,#031e37eb 0%,#03253d91 40%,#03243bc9 65%,#051c32fa 92%),url("/media/images/rijal-al-fajr.png") center 63% / 130% auto no-repeat;
 }
 .display[data-fajr="true"] .brand span {color:var(--gold);font-weight:700}
 .display[data-fajr="true"] .celestialField,

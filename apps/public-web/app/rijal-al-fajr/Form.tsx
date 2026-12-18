@@ -7,15 +7,17 @@ type Booking=FajrPass & {token:string};
 export default function Form({date}:{date:string}){
  const [ids,setIds]=useState([0]),seq=useRef(1),key=useRef("");
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[booking,setBooking]=useState<Booking>();
+ const [hasLog,setHasLog]=useState(false);
  const [previous,setPrevious]=useState<Booking[]>([]);
  const [family,remember]=useState<{email:string;phone:string;children:{name:string;age:string}[]}>();
  useEffect(()=>{try{const saved=JSON.parse(localStorage.fajrFamily||"null");if(saved?.children?.length&&!localStorage.getItem("fajr:"+date)){remember(saved);setIds(saved.children.map((_:unknown,i:number)=>i));seq.current=saved.children.length}}catch{}},[date]);
  const storage="fajr:"+date;
- useEffect(()=>{try{const saved=localStorage.getItem(storage);if(saved){const list:Booking[]=[JSON.parse(saved)].flat();setBooking(list[0]);setPrevious(list.slice(1))}}catch{}},[storage]);
+ useEffect(()=>{try{setHasLog(Object.keys(localStorage).some(k=>/^fajr:202[67]-/.test(k)));const saved=localStorage.getItem(storage);if(saved){const list:Booking[]=[JSON.parse(saved)].flat();setBooking(list[0]);setPrevious(list.slice(1))}}catch{}},[storage]);
  return <main className={s.page}><section className={s.panel}>
  <header><strong>MASJID BILAL　·　CALGARY</strong><h1>Rijal al Fajr</h1>
  <b>{formatDay(booking?.date||date)}</b><div>After Fajr · 20 Saddlestone Dr NE</div></header>
  {booking&&error&&<p role="alert">{error}</p>}
+ {(hasLog||booking)&&<button className={s.jump} onClick={()=>document.getElementById("prayer-log")?.scrollIntoView({block:"start"})}>Open prayer tracker ↓</button>}
  {booking?<article role="status"><strong>BOOKING CONFIRMED</strong><h2>{booking.count} {booking.count===1?"child":"children"} registered</h2>
  <p>Keep this number for Saturday’s breakfast and activities.</p><h2>{booking.reference}</h2>
  {["Apple","Google"].map(kind=><a key={kind} href={"/api/fajr/wallet?kind="+kind.toLowerCase()+"&token="+booking.token}>Add to {kind} Wallet</a>)}

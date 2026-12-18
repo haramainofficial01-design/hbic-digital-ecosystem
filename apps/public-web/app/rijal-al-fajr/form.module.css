@@ -26,3 +26,4 @@
 .track p[aria-live]{margin:16px 0 4px}
 .switcher{display:flex;gap:6px;flex-wrap:wrap}
 .switcher button{flex:1;justify-content:center;overflow-wrap:anywhere}
+.panel button.jump{background:#ffda85;border:0;border-radius:0;margin:0;font-weight:750}

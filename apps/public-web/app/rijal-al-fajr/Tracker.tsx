@@ -1,10 +1,11 @@
 "use client";
 import {useEffect,useState} from "react";
+import {fajrSeasonEnd} from "@hbic/shared";
 import {prayers,start,shift,totals,type Log} from "../../lib/fajrTracker";
 import s from "./form.module.css";
 type Result={today:string;names:string[];logs:Record<number,Log>};
 export default function Tracker({refresh}:{refresh:number}){
- const [profiles,setProfiles]=useState<{token:string;reference:string}[]>([]);
+ const [profiles,setProfiles]=useState<{token:string;reference:string;date:string}[]>([]);
  const [profile,pick]=useState(0),[child,choose]=useState(0),[day,date]=useState("");
  const [data,show]=useState<Result>(),[busy,wait]=useState(false),[error,fail]=useState(false);
  useEffect(()=>{
@@ -30,11 +31,11 @@ export default function Tracker({refresh}:{refresh:number}){
  const log=data?.logs[child]||{},mask=log[day]||0;
  const from=day?shift(day,-((new Date(day+"T12:00Z").getUTCDay()+1)%7)):start;
  const count=totals(log,from,shift(from,6));
- return <article className={s.track}>
+ return <article className={s.track} id="prayer-log">
  <h2>Masjid prayer tracker</h2>
- {profiles.length>1&&<label>Original booking<select disabled={busy} value={profile} onChange={e=>pick(+e.target.value)}>{profiles.map((p,i)=><option key={p.reference} value={i}>{p.reference}</option>)}</select></label>}
+ {profiles.length>1&&<label>Registration<select disabled={busy} value={profile} onChange={e=>pick(+e.target.value)}>{profiles.map((p,i)=><option key={p.reference} value={i}>{p.date} · {p.reference}</option>)}</select></label>}
  {error&&<p role="alert">Couldn’t sync. Check your connection and <button disabled={busy} onClick={()=>load()}>Reload saved prayers</button></p>}
- {data&&data.today<start?<p>Tracking opens Saturday, December 19. Come back on this device after Fajr.</p>:data&&<>
+ {data&&data.today>fajrSeasonEnd?<p>This season has ended. JazakumAllahu khairan for joining us.</p>:data&&data.today<start?<p>Tracking opens Saturday, December 19. Come back on this device after Fajr.</p>:data&&<>
  <p>Parents, tap each prayer your child prayed at the masjid. Tap again to undo. HBIC staff can see your entries for prizes.</p>
  <div className={s.switcher}>{data.names.map((name,i)=><button disabled={busy} key={i} aria-pressed={i===child} onClick={()=>choose(i)}>{name}</button>)}</div>
  <label>Prayer date<input type="date" min={start} max={data.today} value={day} disabled={busy} onChange={e=>date(e.target.value)}/></label>
