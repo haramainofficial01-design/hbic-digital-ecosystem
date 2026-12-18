@@ -64,7 +64,7 @@ export async function academyAdmin(request: Request) {
 
 function tokenHash(token: string) { return createHash("sha256").update(token).digest("hex"); }
 function reference() { return `QA-${randomBytes(5).toString("hex").toUpperCase()}`; }
-function priorEnrollmentEnded(data: Record<string, unknown> | undefined) {
+export function priorEnrollmentEnded(data: Record<string, unknown> | undefined) {
   if (!data) return false;
   if (data.enrollmentState === "withdrawn") return true;
   const children = Array.isArray(data.children) ? data.children as { cancelEffectiveAt?: string | null }[] : [];

@@ -3,7 +3,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import Stripe from "stripe";
 import { academyBillableChildCount, ACADEMY_LAST_BILLING_MONTH, ACADEMY_TERM_END_DATE, ACADEMY_TUITION_POLICY_VERSION, academyCardEnrollmentConfirmed, academyCheckoutLineItemPlan, academyCheckoutTiming, academyRegistrationOpen, academyTuitionPeriod, academyTuitionTotalCents, calgaryBillingPeriod, isCalgaryFirstOfMonth, nextCalgaryFirstBillingAnchor, timeToDate } from "@hbic/shared";
-import { activatePendingAcademyCardRegistration, academyDb, AcademyError, getAcademyFamily, getAcademyPricing } from "./academyStore";
+import { activatePendingAcademyCardRegistration, academyDb, AcademyError, getAcademyFamily, getAcademyPricing, priorEnrollmentEnded } from "./academyStore";
 import { cardReceiptEmail, queueAcademyEmail } from "./academyEmail";
 import { academyCorrectedMonthPaidCents, existingAcademyUnderchargeInvoiceStatus } from "./academyCheckoutState";
 import { academyInvoiceTuitionPeriod, findUniquePaidAcademyInvoice } from "./academyReconcile";
@@ -888,11 +888,17 @@ export async function applyAcademyStripeEvent(event: Stripe.Event) {
   } else return;
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) throw new AcademyError("Stripe event has no valid Academy family association.", 409);
   const familyRef = db.collection("academyFamilies").doc(uid);
-  if ((event.type === "invoice.paid" || event.type === "invoice.payment_failed") && !(await familyRef.get()).exists) {
+  // A returning parent still has a family document until activation archives it.
+  const invoiceEvent = event.type === "invoice.paid" || event.type === "invoice.payment_failed";
+  const existing = invoiceEvent ? (await familyRef.get()).data() : undefined;
+  if (invoiceEvent && (!existing || (existing.registrationId !== eventRegistrationId &&
+      priorEnrollmentEnded(existing) && !underchargeAdjustment))) {
     const pendingRef = db.collection("academyPendingRegistrations").doc(uid);
     const pending = await pendingRef.get();
     const pendingMatches = pending.exists && pending.data()?.paymentChoice === "card" &&
-      String(pending.data()?.registrationId ?? "") === eventRegistrationId;
+      !!eventRegistrationId && pending.data()?.registrationId === eventRegistrationId &&
+      (!pending.data()?.stripeCustomerId || pending.data()?.stripeCustomerId === customerId) &&
+      (!pending.data()?.stripeSubscriptionId || pending.data()?.stripeSubscriptionId === subscriptionId);
     if (pendingMatches && event.type === "invoice.paid" && amountCents > 0) {
       const subscription = await stripe.subscriptions.retrieve(subscriptionId);
       if (subscription.cancel_at !== academyTermBillingStop) {
