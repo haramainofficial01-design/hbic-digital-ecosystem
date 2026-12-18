@@ -2823,7 +2823,9 @@ body:not(.tv-display-active) { background: #f8f8f4; }
 .home-place .browser-prayer-alerts{display:grid;grid-template-columns:minmax(0,1fr)}
 .home-place .browser-prayer-alert-actions{flex-wrap:wrap}
 #home-academy-heading{display:flex;gap:14px;align-items:center;min-width:0}
-#home-academy-heading img{width:clamp(46px,6vw,68px);height:auto;flex-shrink:0}
+#home-academy-heading span{width:clamp(46px,6vw,68px);aspect-ratio:1;overflow:hidden;border-radius:50%;flex:none;position:relative;background:#112e3f}
+#home-academy-heading img{position:absolute;width:113.924%;height:113.924%;max-width:none;left:-8.86%;top:-9.81%}
+#home-academy-heading span::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1.5px #d5b671}
 .home-story-hero .home-feature-event{padding:0;margin:24px auto}
 @media(max-width:860px){
  .home-story-hero .hero-content{grid-template-columns:minmax(0,1fr);gap:14px}

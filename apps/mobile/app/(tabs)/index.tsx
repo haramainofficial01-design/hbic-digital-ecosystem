@@ -77,7 +77,10 @@ export default function HomeScreen() {
           {!featuredBreakfast && breakfast}
           {academyEnabled && <>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: spacing.md }}>
-              <Image source={require("../../assets/academy-logo.png")} style={{ width: 52, height: 52 }} accessible={false} />
+              <View style={{width:52,height:52,borderRadius:26,overflow:"hidden",backgroundColor:"#112e3f"}}>
+                <Image source={require("../../assets/academy-logo.png")} style={{ position:"absolute", width:59.24,height:59.24,left:-4.61,top:-5.1 }} accessible={false} />
+                <View style={{...StyleSheet.absoluteFillObject,borderRadius:26,borderWidth:1.5,borderColor:"#d5b671"}} />
+              </View>
               <Text accessibilityRole="header" style={[styles.academyTitle, { color: theme.colors.text, flex: 1, marginTop: 0 }]}>HBIC Qur’an Academy</Text>
             </View>
             <View style={styles.parentActions}>

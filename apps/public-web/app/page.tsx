@@ -80,7 +80,7 @@ export default async function HomePage() {
       {academyEnabled ? (
         <section className="section home-academy" aria-labelledby="home-academy-heading">
           <div className="home-parent">
-            <h2 id="home-academy-heading"><Image src="/brand/academy-logo.png" width={62} height={62} alt="" />HBIC Qur’an Academy</h2>
+            <h2 id="home-academy-heading"><span aria-hidden="true"><Image src="/brand/academy-logo.png" width={360} height={360} alt="" unoptimized /></span>HBIC Qur’an Academy</h2>
             <div className="actions">
               <Link className="button primary" href="/quran-academy?entry=register#academy-account">Register a child</Link>
               <Link className="button secondary" href="/quran-academy?entry=manage#academy-account">Manage enrolment</Link>
