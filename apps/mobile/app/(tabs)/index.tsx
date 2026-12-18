@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import { Animated, AccessibilityInfo, Pressable, StyleSheet, View } from "react-native";
 import { Text, Image } from "../../src/i18n/LocalizedText";
 
-import { getPublicEvents, isVisibleItem } from "@hbic/shared";
+import { useVisibleClock } from "../../src/services/useVisibleClock";
+import { featureFajrBreakfast, getPublicEvents, isVisibleItem } from "@hbic/shared";
 import { AppButton } from "../../src/components/AppButton";
 import { BilalLauncher } from "../../src/companion/BilalCompanion";
 import { AppScreen } from "../../src/components/AppScreen";
@@ -47,6 +48,8 @@ export default function HomeScreen() {
   const announcements = content.announcements.filter(isVisibleItem);
   const publicEvents = getPublicEvents(content);
   const fajr = publicEvents.find(event => event.id === "event-rijal-al-fajr");
+  const featuredBreakfast = featureFajrBreakfast(useVisibleClock(60000));
+  const breakfast = fajr && <EventCard event={fajr} onPress={() => router.push({ pathname: "/event-detail", params: { id: fajr.id } } as never)} />;
   const events = publicEvents.filter(event => event !== fajr);
   const { donationCategories, mediaItems } = content;
   const announcement = announcements.find((item) => item.pinned) ?? announcements[0];
@@ -65,14 +68,18 @@ export default function HomeScreen() {
           </View>
         } />
         <View style={styles.destinations}>
-          <AppButton label="Full prayer schedule" icon="time-outline" variant="secondary" onPress={() => router.push("/prayer" as never)} />
-          {fajr && <EventCard event={fajr} onPress={() => router.push({ pathname: "/event-detail", params: { id: fajr.id } } as never)} />}
+          {featuredBreakfast && breakfast}
           <HomeMoon settings={content.hijriSettings} />
+          <AppButton label="Full prayer schedule" icon="time-outline" variant="secondary" onPress={() => router.push("/prayer" as never)} />
           {quranReaderAvailable && <AppButton label="Read the Qur’an" icon="book-outline" onPress={() => router.push("/quran" as never)} />}
           <AppButton label="Plaza tour & parking" icon="navigate-outline" variant="secondary" onPress={() => router.push("/contact" as never)} />
           <BilalLauncher inline />
+          {!featuredBreakfast && breakfast}
           {academyEnabled && <>
-            <Text accessibilityRole="header" style={[styles.academyTitle, { color: theme.colors.text }]}>HBIC Qur’an Academy</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: spacing.md }}>
+              <Image source={require("../../assets/academy-logo.png")} style={{ width: 52, height: 52 }} accessible={false} />
+              <Text accessibilityRole="header" style={[styles.academyTitle, { color: theme.colors.text, flex: 1, marginTop: 0 }]}>HBIC Qur’an Academy</Text>
+            </View>
             <View style={styles.parentActions}>
               <AppButton label="Register a child" icon="person-add-outline" variant="secondary" style={styles.parentButton}
                 onPress={() => router.push({ pathname: "/quran-academy", params: { entry: "register" } } as never)} />

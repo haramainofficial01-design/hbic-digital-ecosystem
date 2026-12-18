@@ -282,7 +282,7 @@ export function PrayerTable({
     <div className="prayer-dashboard" style={style}>
       <div className="prayer-dashboard-topline" />
       {!scheduleOnly && <div className="prayer-celestial" aria-hidden="true"><span /></div>}
-      <div className="prayer-dashboard-meta">
+      {!scheduleOnly && <div className="prayer-dashboard-meta">
         <button
           className="prayer-brand-mark"
           type="button"
@@ -297,7 +297,7 @@ export function PrayerTable({
           <span>{dateLabel}</span>
           {hijri ? <span>{hijri.label}{showWhiteDays && hijri.isWhiteDay ? " · White Day" : ""}</span> : null}
         </div>
-      </div>
+      </div>}
 
       {showBlessing ? <p className="prayer-blessing" role="status">May your day carry barakah.</p> : null}
 
@@ -398,6 +398,7 @@ export function PrayerTable({
         })}
       </div>
       {!dataAvailable ? <p className="prayer-unavailable">Current times are temporarily unavailable. Please check again shortly.</p> : null}
+      <details open={!scheduleOnly} className="prayer-alert-options"><summary>Prayer alerts &amp; Adhan sound</summary>
       <div className="browser-prayer-alerts">
         <div>
           <span className="kicker">Prayer alerts on this browser</span>
@@ -416,7 +417,8 @@ export function PrayerTable({
           <button type="button" onClick={testBrowserAdhan} disabled={!browserAdhanEnabled}>Test Adhan</button>
         </div>
       </div>
-      <MoonCalendar today={today} settings={hijriSettings} />
+      </details>
+      {!scheduleOnly && <MoonCalendar today={today} settings={hijriSettings} />}
     </div>
   );
 }

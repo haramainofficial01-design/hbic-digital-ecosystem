@@ -540,3 +540,10 @@ export function isJumuahWindow(prayer: PrayerTime, now = new Date(), timeZone = 
   if (!maghrib) return false;
   return weekday === "Thu" ? now.getTime() >= maghrib.getTime() : now.getTime() < maghrib.getTime();
 }
+
+/** Local Thursday evening through the end of Saturday breakfast. */
+export function featureFajrBreakfast(now: Date) {
+  const {year, month, day, hour} = datePartsInTimeZone(now);
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  return (weekday === 4 && hour >= 18) || weekday === 5 || (weekday === 6 && hour < 12);
+}

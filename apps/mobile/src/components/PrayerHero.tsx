@@ -5,7 +5,7 @@ import {
   getNextPrayerFocus,
   isJumuahWindow,
   resolveHijriDate,
-  type PrayerName
+  prayerOrder, prayerLabels, type PrayerName
 } from "@hbic/shared";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -38,6 +38,7 @@ export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: Congre
   const { language, t, translate } = useAppLanguage();
   const { content, loading, source } = usePublishedContent();
   const now = useVisibleClock();
+  const [expanded, setExpanded] = useState(true);
   const { fontScale } = useWindowDimensions();
   const [cardWidth, setCardWidth] = useState(0);
   const desktopRow = isMacQuranHost && cardWidth >= 680 && fontScale <= 1.4;
@@ -152,6 +153,22 @@ export function PrayerHero({ focusPrayer, homeBackdrop }: { focusPrayer?: Congre
       </PrayerFocus>
       <CalgaryDay prayer={content.prayerTime} now={now} selected={selectedPrayer} onPick={setSelectedPrayer} />
 
+      {homeBackdrop && <>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)}
+          style={{ minHeight: 44, justifyContent: "center" }}>
+          <Text style={{color:"#FFE5AB",fontWeight:"700"}}>Today’s prayer times   {expanded ? "−" : "+"}</Text>
+        </Pressable>
+        {expanded && (["heading", ...prayerOrder] as const).map(key => {
+          const heading = key === "heading";
+          const active = !heading && key === next.name && next.scheduleDate === dateStringInTimeZone(now);
+          const cell = {flex:1, color:active ? "#ffe4a2" : heading ? "#bfdae7" : "#fff", fontVariant:["tabular-nums" as const]};
+          return <View key={key} style={{flexDirection:"row",alignItems:"center",paddingVertical:7,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:"#ffffff30"}}>
+            <Text style={cell}>{heading ? "Prayer" : prayerLabels[key]}</Text>
+            <Text style={[cell,{textAlign:"right"}]}>{heading ? "Adhan" : content.prayerTime[key]}</Text>
+            <Text style={[cell,{textAlign:"right",fontWeight:"700"}]}>{heading ? "Iqamah" : timetableIqamah(key,content.prayerTime,content.iqamahTime,now) ?? "—"}</Text>
+          </View>;
+        })}
+      </>}
       {homeBackdrop && (
         <View style={styles.friday}>
           <Text style={styles.fridayLabel}>Friday khutbahs</Text>

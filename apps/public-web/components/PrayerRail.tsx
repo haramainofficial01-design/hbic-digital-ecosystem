@@ -20,26 +20,9 @@ export function PrayerRail() {
   const path = usePathname();
   const [payload, setPayload] = useState<TvDisplayPayload | null>(null);
   const [now, setNow] = useState(() => new Date());
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
-  const [homeContentVisible, setHomeContentVisible] = useState(path === "/");
-  useEffect(() => {
-    if (path !== "/") return;
-    const sections = document.querySelectorAll(".home-story-hero, .home-prayer-first, .home-academy");
-    const visible = new Set<Element>();
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      }
-      setHomeContentVisible(visible.size > 0);
-      if (visible.size) setOpen(false);
-    });
-    sections.forEach(section => observer.observe(section));
-    return () => observer.disconnect();
-  }, [path]);
-
-  const hidden = path === "/contact" || path === "/prayer-times" || path === "/quran-academy" || path.startsWith("/display");
+  const hidden = path.startsWith("/display");
 
   useEffect(() => {
     if (!open || hidden) return;
@@ -72,7 +55,7 @@ export function PrayerRail() {
     return () => { disposed = true; clock.stop(); window.clearInterval(timer); window.removeEventListener("focus", onFocus); document.removeEventListener("visibilitychange", onFocus); };
   }, [hidden]);
 
-  if ((path === "/" && homeContentVisible) || hidden || !payload || !snapshotMatchesCalgaryDate(payload.snapshot, now) || payload.snapshot.availability !== "available") return null;
+  if (hidden || !payload || !snapshotMatchesCalgaryDate(payload.snapshot, now) || payload.snapshot.availability !== "available") return null;
   const focus = deriveDisplayFocus(payload.snapshot, now);
   if (!focus) return null;
   const CurrentPrayerIcon = prayerIcons[focus.entry.key] ?? MoonStar;

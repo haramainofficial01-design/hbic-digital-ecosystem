@@ -133,9 +133,9 @@ export function CalgaryDay({
         >
           <LinearGradient
             colors={[
-              `rgba(21,112,179,${sun.altitude})`,
+              `rgba(21,112,179,${sun.altitude.toFixed(3)})`,
               `rgba(192,230,247,${sun.altitude.toFixed(3)})`,
-              `rgba(255,170,93,${sun.visibility * sun.warmth})`,
+              `rgba(255,170,93,${(sun.visibility * sun.warmth).toFixed(3)})`,
             ]}
             locations={[0, 0.62, 1]}
             style={StyleSheet.absoluteFill}

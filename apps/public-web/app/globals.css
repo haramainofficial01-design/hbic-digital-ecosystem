@@ -2807,3 +2807,43 @@ body:not(.tv-display-active) { background: #f8f8f4; }
 }
 .prayer-pins button[aria-pressed=true] { color:#ffe7ad; }
 .arrival-plan small { display:block; margin: 12px 0; color: #dbeaed; }
+
+/* The timetable and Calgary sky share a single surface. */
+.home-story-hero .hero-content { align-items:center; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(22px,4vw,66px) }
+.home-story-hero .hero-content > [data-sky] { align-self:center }
+.home-place {min-width:0}
+.home-place .prayer-dashboard {margin:10px 0 0;padding:14px;background:#051f31aa;border:1px solid #ffffff36;border-radius:22px;box-shadow:none;backdrop-filter:blur(16px)}
+.home-place .prayer-dashboard::before,.home-place .prayer-dashboard-topline,.home-place .prayer-schedule-heading .kicker{display:none}
+.home-place .prayer-schedule-heading{flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.home-place .prayer-schedule-heading h4{font-size:1rem;margin:0}
+.home-place .prayer-freshness{font-size:.76rem}
+.home-place .prayer-schedule-row,.home-place .prayer-schedule-header{min-height:0;padding:9px 6px;grid-template-columns:1.2fr 1fr 1fr;gap:4px;font-size:.9rem}
+.home-place .prayer-schedule-row strong,.home-place .prayer-name{font-size:inherit}
+.prayer-alert-options summary{cursor:pointer;padding:12px 0 4px;color:#ffe5a7;font-weight:650}
+.home-place .browser-prayer-alerts{display:grid;grid-template-columns:minmax(0,1fr)}
+.home-place .browser-prayer-alert-actions{flex-wrap:wrap}
+#home-academy-heading{display:flex;gap:14px;align-items:center;min-width:0}
+#home-academy-heading img{width:clamp(46px,6vw,68px);height:auto;flex-shrink:0}
+.home-story-hero .home-feature-event{padding:0;margin:24px auto}
+@media(max-width:860px){
+ .home-story-hero .hero-content{grid-template-columns:minmax(0,1fr);gap:14px}
+ .home-place{display:contents}
+ .home-place .prayer-dashboard{order:2;margin:0}
+ .home-place a{padding:0}
+ .home-place .prayer-schedule-row,.home-place .prayer-schedule-header{font-size:clamp(.74rem,3.6vw,.96rem);padding:9px 2px}
+ .home-place .prayer-name{flex-wrap:wrap;gap:4px}
+ .home-place .prayer-name svg{width:14px}
+ .prayer-mobile-rail{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));transform:none;align-items:flex-end}
+ .prayer-mobile-panel{max-height:min(55dvh,420px);overflow:auto}
+}
+@media(max-width:860px){
+ .prayer-mobile-panel{display:grid;grid-template-columns:1fr auto;gap:5px;padding:12px 14px;width:min(380px,calc(100vw - 84px));max-height:38dvh}
+ .prayer-mobile-panel>strong{font-size:.9rem}
+ .prayer-mobile-panel>span{font-size:.75rem;align-self:center}
+ .prayer-mobile-panel ul{grid-column:1/-1;display:flex;overflow:auto;scroll-snap-type:x proximity;gap:12px;padding:0}
+ .prayer-mobile-panel li{display:block;flex:none;scroll-snap-align:start;min-height:0;padding:4px 0;font-size:.78rem;text-align:left}
+ .prayer-mobile-panel li span{display:grid;text-align:left;gap:1px}
+ .prayer-mobile-panel li span>time{font-size:.95rem}
+ .prayer-mobile-panel li small{font-size:.69rem;white-space:nowrap}
+ .prayer-mobile-panel>a{grid-column:1/-1;font-size:.8rem}
+}

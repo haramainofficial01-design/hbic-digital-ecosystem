@@ -1,5 +1,6 @@
 import { JumuahTimingNotice } from "../components/JumuahTimingNotice";
 import { getPublishedPageContent as getPublishedContent } from "../lib/contentStore";
+import { HomeSequence } from "../components/HomeSequence";
 import { HomePrayer } from "../components/HomePrayer";
 import { isQuranPublicEnabled } from "../lib/quranRelease";
 import { PrayerTable } from "../components/PrayerTable";
@@ -23,6 +24,7 @@ export default async function HomePage() {
   const { donationCategories, iqamahTime, jumuahSchedule, prayerTime, settings } = content;
   const announcements = content.announcements.filter(isVisibleItem);
   const events = getPublicEvents(content);
+  const breakfast = events.find(event => event.id === "event-rijal-al-fajr");
   const summerCamp = events.find((event) => event.id === "event-summer-camp-2026") ?? events.find((event) => event.featured) ?? events[0];
   const announcement = announcements.find((item) => item.pinned) ?? announcements[0];
   const featuredMedia = content.mediaItems.find((item) => item.visible && item.featured) ?? content.mediaItems.find((item) => item.visible);
@@ -42,10 +44,29 @@ export default async function HomePage() {
             <div className="home-place">
               <h1 id="home-story-heading">Masjid Bilal</h1>
               <Link href="/contact#visit">20 Saddlestone Drive NE, Calgary<br /><strong>Tour the plaza &amp; find parking →</strong></Link>
+              <PrayerTable scheduleOnly prayerTime={prayerTime} iqamahTime={iqamahTime}
+                hijriSettings={content.hijriSettings} showWhiteDays={content.featureFlags.whiteDaysEnabled} initialNow={renderedAt} />
             </div>
             <HomePrayer prayer={prayerTime} iqamah={iqamahTime} friday={jumuahSchedule} initialNow={renderedAt} />
           </div>
         </div>
+        <HomeSequence settings={content.hijriSettings} initialNow={renderedAt} event={
+          breakfast ? <section className="section home-feature-event">
+            <div className="promo-card">
+              {breakfast.image ? <Image src={eventImagePath(breakfast.image)} alt={`${breakfast.title} flyer`} width={1024} height={1280} sizes="(max-width: 800px) 100vw, 50vw" style={{ objectFit: "contain", height: "auto" }} /> : null}
+              <div>
+                <span className="kicker">FEATURED · {breakfast.category}</span>
+                <h2>{breakfast.title}</h2>
+                <p>{breakfast.summary ?? breakfast.description}</p>
+                <div className="actions">
+                  <a className="button primary" href="/rijal-al-fajr">Register for event</a>
+                  <a className="button light" href="/prayer-times">Check Fajr iqamah</a>
+                  <a className="button light" href="/events">All events</a>
+                </div>
+              </div>
+            </div>
+          </section> : null
+        }>
         <nav className="home-destinations" aria-label="Quick access">
           {isQuranPublicEnabled() ? <Link href="/quran">Read the Qur’an</Link> : null}
           {academyEnabled ? <Link href="/quran-academy">Qur’an Academy</Link> : null}
@@ -53,40 +74,13 @@ export default async function HomePage() {
           <Link href="/about">About the masjid</Link>
           <div id="home-bilal" />
         </nav>
+        </HomeSequence>
       </section>
-
       <JumuahTimingNotice announcements={content.announcements} />
-
-      <section className="section home-prayer-first" aria-label="Today’s prayer times at Masjid Bilal">
-        <PrayerTable
-          scheduleOnly
-          prayerTime={prayerTime}
-          iqamahTime={iqamahTime}
-          hijriSettings={content.hijriSettings}
-          showWhiteDays={content.featureFlags.whiteDaysEnabled}
-          initialNow={renderedAt}
-        />
-      </section>
-
-      {summerCamp?.id === "event-rijal-al-fajr" ? <section className="section home-feature-event">
-        <div className="promo-card">
-          {summerCamp.image ? <Image src={eventImagePath(summerCamp.image)} alt={`${summerCamp.title} flyer`} width={1024} height={1280} sizes="(max-width: 800px) 100vw, 50vw" style={{ objectFit: "contain", height: "auto" }} /> : null}
-          <div>
-            <span className="kicker">FEATURED · {summerCamp.category}</span>
-            <h2>{summerCamp.title}</h2>
-            <p>{summerCamp.summary ?? summerCamp.description}</p>
-            <div className="actions">
-              <a className="button primary" href="/rijal-al-fajr">Register for event</a>
-              <a className="button light" href="/prayer-times">Check Fajr iqamah</a>
-              <a className="button light" href="/events">All events</a>
-            </div>
-          </div>
-        </div>
-      </section> : null}
       {academyEnabled ? (
         <section className="section home-academy" aria-labelledby="home-academy-heading">
           <div className="home-parent">
-            <h2 id="home-academy-heading">HBIC Qur’an Academy</h2>
+            <h2 id="home-academy-heading"><Image src="/brand/academy-logo.png" width={62} height={62} alt="" />HBIC Qur’an Academy</h2>
             <div className="actions">
               <Link className="button primary" href="/quran-academy?entry=register#academy-account">Register a child</Link>
               <Link className="button secondary" href="/quran-academy?entry=manage#academy-account">Manage enrolment</Link>

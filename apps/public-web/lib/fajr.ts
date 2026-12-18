@@ -1,7 +1,8 @@
+import { datePartsInTimeZone } from "@hbic/shared";
 export function saturday(now = new Date()) {
-  const local = new Intl.DateTimeFormat("sv-SE", {timeZone:"America/Edmonton",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).format(now);
-  const day = new Date(local.slice(0,10)+"T12:00Z");
-  day.setUTCDate(day.getUTCDate() + ((6-day.getUTCDay()) || (Number(local.slice(11,13))>=12 ? 7 : 0)));
+  const {year, month, day: localDay, hour} = datePartsInTimeZone(now);
+  const day = new Date(Date.UTC(year,month-1,localDay,12));
+  day.setUTCDate(day.getUTCDate() + ((6-day.getUTCDay()) || (hour>=12 ? 7 : 0)));
   const date = day.toISOString().slice(0,10);
   return date < "2026-12-19" ? "2026-12-19" : date;
 }
