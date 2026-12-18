@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { displayFace } from "../theme/display";
 import { publicEventImagePath, type EventItem } from "@hbic/shared";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,6 +10,7 @@ import { useAppTheme } from "../theme/ThemeProvider";
 import { GlassCard } from "./GlassCard";
 
 export function EventCard({ event, onPress, compact = false }: { event: EventItem; onPress?: () => void; compact?: boolean }) {
+  const router = useRouter();
   const { theme } = useAppTheme();
   const parsedDate = new Date(event.date);
   const hasCalendarDate = !Number.isNaN(parsedDate.getTime());
@@ -27,10 +29,10 @@ export function EventCard({ event, onPress, compact = false }: { event: EventIte
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={fajr ? () => router.push("/rijal-al-fajr" as never) : onPress}
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={onPress ? `${event.title}, ${event.date}, ${timeLabel}` : undefined}
-      accessibilityHint={onPress ? "Opens event details" : undefined}
+      accessibilityHint={onPress ? fajr ? "Register for event. Required for each child." : "Opens event details" : undefined}
       disabled={!onPress}
     >
       <GlassCard tone={event.category === "Youth" ? "gold" : "light"} style={styles.card}>
@@ -50,7 +52,7 @@ export function EventCard({ event, onPress, compact = false }: { event: EventIte
             <Text style={[styles.meta, { color: theme.colors.teal }]} numberOfLines={compact ? 1 : 2}>
               {event.lifecycle === "completed" ? event.date : timeLabel} · {event.location}
             </Text>
-            {fajr && onPress ? <Text style={[styles.meta, { color: theme.colors.text }]}>Tap to learn more</Text> : null}
+            {fajr && onPress ? <Text style={{ color: "#08283b", backgroundColor: "#ffda85", borderRadius: 16, padding: 14, fontWeight: "800", textAlign: "center", overflow: "hidden" }}>Register for event →</Text> : null}
           </View>
         </View>
       </GlassCard>

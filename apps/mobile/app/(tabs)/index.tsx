@@ -66,11 +66,11 @@ export default function HomeScreen() {
         } />
         <View style={styles.destinations}>
           <AppButton label="Full prayer schedule" icon="time-outline" variant="secondary" onPress={() => router.push("/prayer" as never)} />
+          {fajr && <EventCard event={fajr} onPress={() => router.push({ pathname: "/event-detail", params: { id: fajr.id } } as never)} />}
           <HomeMoon settings={content.hijriSettings} />
           {quranReaderAvailable && <AppButton label="Read the Qur’an" icon="book-outline" onPress={() => router.push("/quran" as never)} />}
           <AppButton label="Plaza tour & parking" icon="navigate-outline" variant="secondary" onPress={() => router.push("/contact" as never)} />
           <BilalLauncher inline />
-          {fajr && <EventCard event={fajr} onPress={() => router.push({ pathname: "/event-detail", params: { id: fajr.id } } as never)} />}
           {academyEnabled && <>
             <Text accessibilityRole="header" style={[styles.academyTitle, { color: theme.colors.text }]}>HBIC Qur’an Academy</Text>
             <View style={styles.parentActions}>
