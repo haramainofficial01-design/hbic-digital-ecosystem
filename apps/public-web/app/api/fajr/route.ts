@@ -33,6 +33,7 @@ export async function POST(req:Request){
     const rate=db.collection("fajrRate").doc(hash(hour+":"+(req.headers.get("x-vercel-forwarded-for")||req.headers.get("x-forwarded-for")||"local")));
     const result=await db.runTransaction(async tx=>{
       const prior=(await tx.get(ref)).data();
+      if(prior&&(prior.date!==date||prior.email!==family.email||prior.phone!==family.phone||prior.children.length!==family.children.length||family.children.some((c,i)=>prior.children[i]?.name!==c.name||prior.children[i]?.age!==c.age)))throw new AcademyError("Your earlier submission was saved. Please contact Masjid Bilal before making changes.",409);
       if(prior)return {reference:prior.reference,date:prior.date,count:prior.children.length};
       const cms=(await tx.get(db.doc("cmsContent/published"))).data();
       if(!cms?.content?.events?.some((e:{id:string;status:string;lifecycle:string;archived?:boolean})=>e.id==="event-rijal-al-fajr"&&e.status==="published"&&e.lifecycle==="active"&&!e.archived))throw new AcademyError("Registration is closed.",409);

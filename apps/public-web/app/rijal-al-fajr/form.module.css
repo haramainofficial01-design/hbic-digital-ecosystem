@@ -1,6 +1,6 @@
 .page{min-height:100dvh;background:#08283b;padding:clamp(0px,calc(50vw - 260px),48px) 0;color:#09293b;font:1rem/1.45 system-ui}
 .panel{background:#fffcf4;max-width:520px;margin:auto;overflow:hidden;border-radius:clamp(0px,calc(50vw - 260px),26px)}
-.panel header{padding:28px 6%;color:white;background:linear-gradient(90deg,#052235 5%,#052235d9 50%,#05223522),url(/media/images/rijal-al-fajr.png) center 65%/cover}
+.panel header{padding:28px 6%;color:white;background:linear-gradient(90deg,#052235 5%,#052235d9 50%,#05223555),url(/media/images/rijal-al-fajr.png) center 65%/max(100%, 540px) auto}
 .panel strong,.panel legend{font-size:.78rem;letter-spacing:.1em;font-weight:800;color:#006965}
 .panel header strong{color:#ffda88}
 .panel h1,.panel h2{color:inherit;font: bold 1.75rem/1.12 Georgia,serif;margin:0 0 12px}

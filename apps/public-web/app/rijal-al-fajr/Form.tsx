@@ -6,15 +6,16 @@ type Booking=FajrPass & {token:string};
 export default function Form({date}:{date:string}){
  const [ids,setIds]=useState([0]),seq=useRef(1),key=useRef("");
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[booking,setBooking]=useState<Booking>();
+ const [previous,setPrevious]=useState<Booking[]>([]);
  const storage="fajr:"+date;
- useEffect(()=>{try{const saved=localStorage.getItem(storage);if(saved)setBooking(JSON.parse(saved))}catch{}},[storage]);
+ useEffect(()=>{try{const saved=localStorage.getItem(storage);if(saved){const list:Booking[]=[JSON.parse(saved)].flat();setBooking(list[0]);setPrevious(list.slice(1))}}catch{}},[storage]);
  return <main className={s.page}><section className={s.panel}>
  <header><strong>MASJID BILAL　·　CALGARY</strong><h1>Rijal al Fajr</h1>
  <b>{formatDay(booking?.date||date)}</b><div>After Fajr · 20 Saddlestone Dr NE</div></header>
  {booking?<article role="status"><strong>BOOKING CONFIRMED</strong><h2>{booking.count} {booking.count===1?"child":"children"} registered</h2>
  <p>Keep this number for Saturday’s breakfast and activities.</p><h2>{booking.reference}</h2>
  {["Apple","Google"].map(kind=><a key={kind} href={"/api/fajr/wallet?kind="+kind.toLowerCase()+"&token="+booking.token}>Add to {kind} Wallet</a>)}
- <button onClick={()=>{key.current="";setBooking(undefined);setIds([0])}}>Register another child</button></article>:
+ <button onClick={()=>{key.current="";setPrevious([booking,...previous]);setBooking(undefined);setIds([0])}}>Register another child</button></article>:
  <form onSubmit={async e=>{
    e.preventDefault();if(busy)return;
    const f=new FormData(e.currentTarget);
@@ -25,7 +26,7 @@ export default function Form({date}:{date:string}){
     const data=await res.json();
     if(!res.ok||!data.reference){setError(data.error||"Please retry.");return}
     const booked={...data,token:key.current};setBooking(booked);
-    try{localStorage.setItem(storage,JSON.stringify(booked))}catch{}
+    try{localStorage.setItem(storage,JSON.stringify([booked,...previous]))}catch{}
     window.scrollTo(0,0);
    }catch{setError("Couldn’t confirm your registration. Please retry here.")}finally{setBusy(false)}
  }}>
@@ -40,5 +41,8 @@ export default function Form({date}:{date:string}){
  <small>HBIC staff use these details to plan attendance and contact you about this event.</small>
  {error&&<p role="alert">{error}</p>}
  <button disabled={busy} type="submit">{busy?"Confirming…":"Confirm registration · "+ids.length+(ids.length===1?" child":" children")}</button>
- </form>}</section></main>
+ </form>}
+ {previous.length>0&&<article><strong>OTHER BOOKINGS FOR THIS SATURDAY</strong>
+ {previous.map(p=><button key={p.reference} onClick={()=>{setPrevious([...previous.filter(x=>x!==p),...(booking?[booking]:[])]);setBooking(p)}}>{p.reference} · {p.count} {p.count===1?"child":"children"}</button>)}</article>}
+ </section></main>
 }
