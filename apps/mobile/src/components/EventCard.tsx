@@ -32,7 +32,7 @@ export function EventCard({ event, onPress, compact = false }: { event: EventIte
       onPress={fajr ? () => router.push("/rijal-al-fajr" as never) : onPress}
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={onPress ? `${event.title}, ${event.date}, ${timeLabel}` : undefined}
-      accessibilityHint={onPress ? fajr ? "Register for event. Required for each child." : "Opens event details" : undefined}
+      accessibilityHint={onPress ? fajr ? "Register each child or open the prayer tracker." : "Opens event details" : undefined}
       disabled={!onPress}
     >
       <GlassCard tone={event.category === "Youth" ? "gold" : "light"} style={styles.card}>
@@ -52,7 +52,7 @@ export function EventCard({ event, onPress, compact = false }: { event: EventIte
             <Text style={[styles.meta, { color: theme.colors.teal }]} numberOfLines={compact ? 1 : 2}>
               {event.lifecycle === "completed" ? event.date : timeLabel} · {event.location}
             </Text>
-            {fajr && onPress ? <Text style={{ color: "#08283b", backgroundColor: "#ffda85", borderRadius: 16, padding: 14, fontWeight: "800", textAlign: "center", overflow: "hidden" }}>Register for event →</Text> : null}
+            {fajr && onPress ? <Text style={{ color: "#08283b", backgroundColor: "#ffda85", borderRadius: 16, padding: 14, fontWeight: "800", textAlign: "center", overflow: "hidden" }}>Register or track prayers →</Text> : null}
           </View>
         </View>
       </GlassCard>

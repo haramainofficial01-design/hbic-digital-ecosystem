@@ -8,7 +8,7 @@ import { Animated, AccessibilityInfo, Pressable, StyleSheet, View } from "react-
 import { Text, Image } from "../../src/i18n/LocalizedText";
 
 import { useVisibleClock } from "../../src/services/useVisibleClock";
-import { featureFajrBreakfast, getPublicEvents, isVisibleItem } from "@hbic/shared";
+import { inFajrSeason, featureFajrBreakfast, getPublicEvents, isVisibleItem } from "@hbic/shared";
 import { AppButton } from "../../src/components/AppButton";
 import { BilalLauncher } from "../../src/companion/BilalCompanion";
 import { AppScreen } from "../../src/components/AppScreen";
@@ -48,8 +48,9 @@ export default function HomeScreen() {
   const announcements = content.announcements.filter(isVisibleItem);
   const publicEvents = getPublicEvents(content);
   const fajr = publicEvents.find(event => event.id === "event-rijal-al-fajr");
-  const featuredBreakfast = featureFajrBreakfast(useVisibleClock(60000));
-  const breakfast = fajr && <EventCard event={fajr} onPress={() => router.push({ pathname: "/event-detail", params: { id: fajr.id } } as never)} />;
+  const eventClock = useVisibleClock(60000);
+  const featuredBreakfast = featureFajrBreakfast(eventClock);
+  const breakfast = inFajrSeason(eventClock) && fajr && <EventCard event={fajr} onPress={() => router.push({ pathname: "/event-detail", params: { id: fajr.id } } as never)} />;
   const events = publicEvents.filter(event => event !== fajr);
   const { donationCategories, mediaItems } = content;
   const announcement = announcements.find((item) => item.pinned) ?? announcements[0];

@@ -60,7 +60,7 @@ export default function EventDetailScreen() {
       </GlassCard>
       <View style={styles.actions}>
         {!completed ? <AppButton
-          label={event.id === "event-rijal-al-fajr" ? "Register for event" : event.id === "event-quran-academy" ? "Register Now" : event.registrationLink ? "Register / Contact" : "Email the Office"}
+          label={event.id === "event-rijal-al-fajr" ? "Register or track prayers" : event.id === "event-quran-academy" ? "Register Now" : event.registrationLink ? "Register / Contact" : "Email the Office"}
           icon="mail"
           onPress={() => event.id === "event-rijal-al-fajr" ? router.push("/rijal-al-fajr" as never) : event.id === "event-quran-academy" ? router.push("/quran-academy" as never) : Linking.openURL(event.registrationLink || `mailto:${content.settings.email}?subject=${encodeURIComponent(event.title)}`)}
           style={styles.flex}

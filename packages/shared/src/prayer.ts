@@ -543,7 +543,15 @@ export function isJumuahWindow(prayer: PrayerTime, now = new Date(), timeZone = 
 
 /** Local Thursday evening through the end of Saturday breakfast. */
 export function featureFajrBreakfast(now: Date) {
+  if(!inFajrSeason(now))return false;
   const {year, month, day, hour} = datePartsInTimeZone(now);
   const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
   return (weekday === 4 && hour >= 18) || weekday === 5 || (weekday === 6 && hour < 12);
+}
+
+// Last Saturday before the expected Ramadan start. Update if HBIC announces a change.
+export const fajrSeasonEnd = "2027-02-06";
+export function inFajrSeason(now:Date){
+  const day=dateStringInTimeZone(now);
+  return day>="2026-12-17" && day<=fajrSeasonEnd;
 }
