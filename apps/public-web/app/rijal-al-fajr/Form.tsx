@@ -1,0 +1,44 @@
+"use client";
+import {useState,useRef,useEffect} from "react";
+import {formatDay,type FajrPass} from "../../lib/fajr";
+import s from "./form.module.css";
+type Booking=FajrPass & {token:string};
+export default function Form({date}:{date:string}){
+ const [ids,setIds]=useState([0]),seq=useRef(1),key=useRef("");
+ const [busy,setBusy]=useState(false),[error,setError]=useState(""),[booking,setBooking]=useState<Booking>();
+ const storage="fajr:"+date;
+ useEffect(()=>{try{const saved=localStorage.getItem(storage);if(saved)setBooking(JSON.parse(saved))}catch{}},[storage]);
+ return <main className={s.page}><section className={s.panel}>
+ <header><strong>MASJID BILAL　·　CALGARY</strong><h1>Rijal al Fajr</h1>
+ <b>{formatDay(booking?.date||date)}</b><div>After Fajr · 20 Saddlestone Dr NE</div></header>
+ {booking?<article role="status"><strong>BOOKING CONFIRMED</strong><h2>{booking.count} {booking.count===1?"child":"children"} registered</h2>
+ <p>Keep this number for Saturday’s breakfast and activities.</p><h2>{booking.reference}</h2>
+ {["Apple","Google"].map(kind=><a key={kind} href={"/api/fajr/wallet?kind="+kind.toLowerCase()+"&token="+booking.token}>Add to {kind} Wallet</a>)}
+ <button onClick={()=>{key.current="";setBooking(undefined);setIds([0])}}>Register another child</button></article>:
+ <form onSubmit={async e=>{
+   e.preventDefault();if(busy)return;
+   const f=new FormData(e.currentTarget);
+   setBusy(true);setError("");
+   try{
+    if(!key.current)key.current=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("");
+    const res=await fetch("/api/fajr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({date,token:key.current,email:f.get("email"),phone:f.get("phone"),children:ids.map(i=>({name:f.get("name"+i),age:f.get("age"+i)}))})});
+    const data=await res.json();
+    if(!res.ok||!data.reference){setError(data.error||"Please retry.");return}
+    const booked={...data,token:key.current};setBooking(booked);
+    try{localStorage.setItem(storage,JSON.stringify(booked))}catch{}
+    window.scrollTo(0,0);
+   }catch{setError("Couldn’t confirm your registration. Please retry here.")}finally{setBusy(false)}
+ }}>
+ <h2>Register for event</h2><p>Every child must be registered for Saturday’s breakfast and activities. Please register separately each week.</p>
+ <label>Parent’s phone<input required type="tel" name="phone" autoComplete="tel" placeholder="403 555 0123"/></label>
+ <label>Email address<input required type="email" name="email" autoComplete="email"/></label>
+ {ids.map((id,i)=><fieldset key={id}><legend>Child {i+1}</legend><div>
+ <label>Full name<input required name={"name"+id} maxLength={90} autoComplete="off"/></label>
+ <label>Age<input required name={"age"+id} inputMode="numeric" pattern="[0-9]{1,2}" maxLength={2}/></label></div>
+ {ids.length>1&&<button type="button" onClick={()=>setIds(ids.filter(n=>n!==id))}>Remove child {i+1}</button>}</fieldset>)}
+ {ids.length<20&&<button type="button" onClick={()=>setIds([...ids,seq.current++])}>＋ Add another child</button>}
+ <small>HBIC staff use these details to plan attendance and contact you about this event.</small>
+ {error&&<p role="alert">{error}</p>}
+ <button disabled={busy} type="submit">{busy?"Confirming…":"Confirm registration · "+ids.length+(ids.length===1?" child":" children")}</button>
+ </form>}</section></main>
+}

@@ -461,7 +461,7 @@ export function AdminDashboard() {
         {page === "Jumu'ah" && <JumuahPanel content={content} updateContent={updateContent} />}
         {page === "Prayer Display" && <PrayerDisplayPanel />}
         {page === "Announcements" && <AnnouncementsPanel content={content} updateContent={updateContent} />}
-        {page === "Events" && <EventsPanel content={content} updateContent={updateContent} />}
+        {page === "Events" && <EventsPanel adminRequest={adminRequest} content={content} updateContent={updateContent} />}
         {page === "Programs" && <ProgramsPanel content={content} updateContent={updateContent} />}
         {page === "Quran Academy" && <AcademyPanel adminRequest={adminRequest} personalSession={adminToken?.startsWith("Bearer ") === true} />}
         {page === "Potluck" && <PotluckPanel adminRequest={adminRequest} personalSession={adminToken?.startsWith("Bearer ") === true} />}
@@ -945,7 +945,7 @@ function AnnouncementsPanel({ content, updateContent }: EditorPanelProps) {
   );
 }
 
-function EventsPanel({ content, updateContent }: EditorPanelProps) {
+function EventsPanel({ content, updateContent, adminRequest }: EditorPanelProps & {adminRequest: FajrRequest}) {
   const [archiveView, setArchiveView] = useState(false);
   function updateEvent(index: number, patch: Partial<EventItem>) {
     updateContent((current) => ({
@@ -995,6 +995,7 @@ function EventsPanel({ content, updateContent }: EditorPanelProps) {
       {content.events.map((event, index) => (Boolean(event.archived || event.lifecycle === "completed" || event.lifecycle === "discontinued") !== archiveView ? null :
         <div className="card full" key={event.id}>
           <h2>{event.title || "Event"}</h2>
+          {event.id==="event-rijal-al-fajr" && <FajrBookings request={adminRequest}/>}
           <span className="kicker">{event.lifecycle === "completed" ? "Completed" : event.lifecycle === "discontinued" ? "Discontinued" : event.status === "draft" ? "Draft" : "Current / Upcoming"}</span>
           <div className="form-grid">
             <Field label="Title" value={event.title} onChange={(value) => updateEvent(index, { title: value })} />
@@ -1877,4 +1878,24 @@ function UsersPanel() {
       ))}
     </div>
   );
+}
+
+type FajrRequest=(path:string)=>Promise<{date:string;total:number;rows:{reference:string;phone:string;email:string;children:{name:string;age:number}[]}[]}>;
+function FajrBookings({request}:{request:FajrRequest}){
+ const [date,setDate]=useState(""),[data,setData]=useState<Awaited<ReturnType<FajrRequest>>>(),[error,setError]=useState(""),[refresh,reload]=useState(0);
+ useEffect(()=>{
+   let active=true;
+   setData(undefined);setError("");
+   request("/api/fajr?date="+date).then(r=>{if(active)setData(r)}).catch(e=>{if(active)setError(e.message)});
+   return ()=>{active=false};
+ },[date,request,refresh]);
+ return <section className="card full">
+ <h3>Saturday registrations</h3>
+ <div className="actions"><label>Attendance date <input type="date" value={date||data?.date||""} onChange={e=>setDate(e.target.value)}/></label>
+ <button type="button" onClick={()=>reload(n=>n+1)}>Refresh</button></div>
+ {error||(!data?"Loading registrations…":<>
+ <h3>{data.total} children · {data.rows.length} bookings</h3>
+ {data.rows.map(r=><details key={r.reference}><summary>{r.reference} · {r.children.map(c=>c.name+" ("+c.age+")").join(", ")}</summary>
+ <p>{r.phone} · {r.email}</p></details>)}</>)}
+ </section>
 }

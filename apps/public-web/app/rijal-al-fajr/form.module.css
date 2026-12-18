@@ -1,0 +1,19 @@
+.page{min-height:100dvh;background:#08283b;padding:clamp(0px,calc(50vw - 260px),48px) 0;color:#09293b;font:1rem/1.45 system-ui}
+.panel{background:#fffcf4;max-width:520px;margin:auto;overflow:hidden;border-radius:clamp(0px,calc(50vw - 260px),26px)}
+.panel header{padding:28px 6%;color:white;background:linear-gradient(90deg,#052235 5%,#052235d9 50%,#05223522),url(/media/images/rijal-al-fajr.png) center 65%/cover}
+.panel strong,.panel legend{font-size:.78rem;letter-spacing:.1em;font-weight:800;color:#006965}
+.panel header strong{color:#ffda88}
+.panel h1,.panel h2{color:inherit;font: bold 1.75rem/1.12 Georgia,serif;margin:0 0 12px}
+.panel h1{font-size:2.7rem;margin:10px 0 20px}
+.panel form,.panel article{padding:24px 6% 36px}
+.panel p,.panel small{display:block;margin:0 0 18px;color:#385566}
+.panel label{display:block;min-width:0;font-weight:650;font-size:.94rem;margin:12px 0}
+.panel input,.panel button,.panel a{display:block;width:100%;border:1px solid #a3b7ba;background:white;border-radius:13px;padding:13px;font:1rem system-ui;color:#09293b;margin-top:5px}
+.panel fieldset{margin:22px 0 0;padding:0;border:0;border-top:1px solid #cad8d8;min-width:0}
+.panel legend{padding-right:12px}
+.panel fieldset div{display:grid;grid-template-columns:1fr 23%;gap:12px}
+.panel button,.panel a{text-align:center;font-weight:750;cursor:pointer}
+.panel button[type=button]{color:#006965;background:transparent;border:none;text-align:left;padding:10px 0;margin:0 0 12px}
+.panel button[type=submit]{background:#ffda85;border-color:#edc066}
+.panel a{background:#09293b;color:white;margin:12px 0}
+.panel p[role=alert]{color:#9d2a16}

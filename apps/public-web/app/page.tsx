@@ -76,7 +76,8 @@ export default async function HomePage() {
             <h2>{summerCamp.title}</h2>
             <p>{summerCamp.summary ?? summerCamp.description}</p>
             <div className="actions">
-              <a className="button primary" href="/prayer-times">Check Fajr iqamah</a>
+              <a className="button primary" href="/rijal-al-fajr">Register for event</a>
+              <a className="button light" href="/prayer-times">Check Fajr iqamah</a>
               <a className="button light" href="/events">All events</a>
             </div>
           </div>

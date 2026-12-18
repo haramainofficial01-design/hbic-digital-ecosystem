@@ -82,3 +82,18 @@ export async function createAppleAcademyPass(family: Pick<AcademyPublicFamily, "
 }
 
 export function appleWalletTicketSecret() { return appleCredentials().signerKey; }
+
+export async function appleFajrPass(p:import("./fajr").FajrPass) {
+  const pass=new PKPass(await images(),appleCredentials(),{
+    passTypeIdentifier, teamIdentifier, formatVersion:1, serialNumber:p.reference,
+    organizationName:"Hazrat Bilal Islamic Centre",description:"Rijal al Fajr · Family booking",
+    logoText:"Masjid Bilal   ·   HBIC",backgroundColor:"rgb(7, 36, 57)",foregroundColor:"rgb(255, 250, 230)",labelColor:"rgb(255, 210, 123)"
+  });
+  pass.type="eventTicket";
+  pass.primaryFields.push({key:"event",label:"رجال الفجر",value:"Rijal al Fajr"});
+  pass.secondaryFields.push({key:"date",label:"AFTER FAJR",value:p.date},{key:"count",label:"CHILDREN",value:p.count});
+  pass.auxiliaryFields.push({key:"location",label:"CALGARY",value:"20 Saddlestone Dr NE"});
+  pass.setBarcodes({format:"PKBarcodeFormatQR",message:p.reference,messageEncoding:"iso-8859-1",altText:p.reference});
+  pass.setExpirationDate(new Date(p.date+"T20:00:00Z"));
+  return pass.getAsBuffer();
+}
