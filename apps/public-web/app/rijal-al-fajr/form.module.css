@@ -17,3 +17,12 @@
 .panel button[type=submit]{background:#ffda85;border-color:#edc066}
 .panel a{background:#09293b;color:white;margin:12px 0}
 .panel p[role=alert]{color:#9d2a16}
+.panel .track{background:#edf5f2;padding-bottom:16px}
+.track select{display:block;width:100%;font:inherit;padding:10px}
+.track button{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:9px 14px;font-weight:650}
+.track>button:first-of-type{background:#ffdf99;border-color:#dbb465;padding-block:16px}
+.track button[aria-pressed=true],.track>button:first-of-type[aria-pressed=true]{background:#006661;color:white}
+.track button span{font-size:1.3rem}
+.track p[aria-live]{margin:16px 0 4px}
+.switcher{display:flex;gap:6px;flex-wrap:wrap}
+.switcher button{flex:1;justify-content:center;overflow-wrap:anywhere}

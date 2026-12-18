@@ -1,5 +1,6 @@
 "use client";
 
+import { fajrNight } from "../lib/tvDisplay";
 import Image from "next/image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { dateStringInTimeZone, formatCountdown, masjidTimeZone, type PrayerName, type WidgetPrayerEntry } from "@hbic/shared";
@@ -504,6 +505,7 @@ export function TvPrayerDisplay({ initialPayload }: { initialPayload: TvDisplayP
   const weatherVisual = useMemo(() => deriveWeatherVisualState(displayWeather), [displayWeather]);
   const weatherDrift = Math.sin((weatherVisual.windDirection + 180) * Math.PI / 180)
     * (8 + Math.min(18, weatherVisual.windSpeed * .35));
+  const night = fajrNight(payload.snapshot,now);
   const atmosphereStyle = {
     "--sky-top": atmosphere.skyTop,
     "--sky-middle": atmosphere.skyMiddle,
@@ -540,6 +542,7 @@ export function TvPrayerDisplay({ initialPayload }: { initialPayload: TvDisplayP
   return (
     <main
       className={styles.display}
+      data-fajr={night ? "true" : undefined}
       data-hbic-publication-revision={payload.contentVersion}
       data-atmosphere={atmosphere.phase}
       data-jumuah={jumuahTheme ? "true" : "false"}
@@ -566,7 +569,7 @@ export function TvPrayerDisplay({ initialPayload }: { initialPayload: TvDisplayP
           <div>
             <p>Hazrat Bilal Islamic Centre</p>
             <h1>{payload.display.title}</h1>
-            <span>Calgary, Alberta</span>
+            <span>{night ? "Rijal al Fajr • رجال الفجر" : "Calgary, Alberta"}</span>
           </div>
         </div>
 

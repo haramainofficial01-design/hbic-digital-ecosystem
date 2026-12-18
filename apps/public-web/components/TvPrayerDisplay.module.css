@@ -1161,3 +1161,18 @@
     transition: none !important;
   }
 }
+
+/* One still scene, cropped to the winter walk in the event artwork. */
+.display[data-fajr="true"] {
+  --gold:#ffd279;
+  --cream:#fff6dc;
+  background:#042239;
+}
+.display[data-fajr="true"]::before {
+  opacity:1;
+  background:linear-gradient(180deg,#031e37eb 0%,#03253d91 40%,#03243bc9 65%,#051c32fa 92%),url("/media/images/rijal-al-fajr.png") center 61% / cover no-repeat;
+}
+.display[data-fajr="true"] .brand span {color:var(--gold);font-weight:700}
+.display[data-fajr="true"] .celestialField,
+.display[data-fajr="true"] .daylightWash {display:none}
+.display[data-fajr="true"] .prayerGrid {background:#041e32cb;border-radius:1rem}

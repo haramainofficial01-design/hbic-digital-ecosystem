@@ -65,8 +65,10 @@ export function SiteExperience() {
     if (pathname.startsWith("/display") || pathname === "/potluck" || pathname === "/rijal-al-fajr") return;
     let disposed = false;
     let inFlight = false;
+    let lastCheck = -Infinity;
     const checkPublishedVersion = async () => {
-      if (disposed || inFlight || document.visibilityState === "hidden") return;
+      if (disposed || inFlight || document.visibilityState === "hidden" || performance.now()-lastCheck < 30000) return;
+      lastCheck = performance.now();
       inFlight = true;
       try {
         const response = await fetch("/api/content/version");
@@ -85,7 +87,7 @@ export function SiteExperience() {
       }
     };
     const onFocus = () => void checkPublishedVersion();
-    const timer = window.setInterval(checkPublishedVersion, 60_000);
+    const timer = window.setInterval(checkPublishedVersion, 300_000);
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onFocus);
     void checkPublishedVersion();

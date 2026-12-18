@@ -1,3 +1,4 @@
+import {inFajrSeason} from "@hbic/shared";
 import {
   addDays,
   dateStringInTimeZone,
@@ -360,4 +361,14 @@ export function socialHandle(url?: string) {
   } catch {
     return "";
   }
+}
+
+export function fajrNight(snapshot: WidgetPrayerSnapshot, now: Date) {
+  if (!inFajrSeason(now) || !snapshotMatchesCalgaryDate(snapshot,now)) return false;
+  const weekday=new Date(snapshot.serviceDate+"T12:00Z").getUTCDay();
+  if(weekday!==5 && weekday!==6)return false;
+  const edge=snapshot.prayers.find(p=>p.key===(weekday===5?"maghrib":"sunrise"));
+  if(!edge)return false;
+  const time=Date.parse(edge.adhanDate);
+  return weekday===5 ? now.getTime()>=time : now.getTime()<time;
 }

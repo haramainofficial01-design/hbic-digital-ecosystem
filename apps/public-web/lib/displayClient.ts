@@ -16,7 +16,7 @@ const display = createReadCache(async () => {
   const data = await response.json() as TvDisplayPayload;
   if (!data.ok) throw new Error("Display data unavailable");
   return data;
-}, 15_000);
+}, 45_000);
 
 export function fetchPublicDisplay() {
   return display.get(dateStringInTimeZone(new Date(), masjidTimeZone));

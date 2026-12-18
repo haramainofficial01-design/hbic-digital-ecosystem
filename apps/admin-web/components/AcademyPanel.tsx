@@ -94,8 +94,13 @@ export function AcademyPanel({ adminRequest, personalSession }: { adminRequest: 
   useEffect(() => { if (personalSession) void load(); }, [personalSession, load]);
   useEffect(() => {
     if (!personalSession) return;
-    const refresh = () => { if (document.visibilityState === "visible") void load(true); };
-    const timer = window.setInterval(refresh, 60_000);
+    let last = performance.now();
+    const refresh = () => {
+      if (document.visibilityState !== "visible" || performance.now() - last < 15000) return;
+      last = performance.now();
+      void load(true);
+    };
+    const timer = window.setInterval(refresh, 180_000);
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
     return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };

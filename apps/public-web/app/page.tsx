@@ -59,7 +59,7 @@ export default async function HomePage() {
                 <h2>{breakfast.title}</h2>
                 <p>{breakfast.summary ?? breakfast.description}</p>
                 <div className="actions">
-                  <a className="button primary" href="/rijal-al-fajr">Register for event</a>
+                  <a className="button primary" href="/rijal-al-fajr">Register or track prayers</a>
                   <a className="button light" href="/prayer-times">Check Fajr iqamah</a>
                   <a className="button light" href="/events">All events</a>
                 </div>

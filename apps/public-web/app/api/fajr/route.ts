@@ -1,3 +1,5 @@
+import {fajrSeasonEnd} from "@hbic/shared";
+import {shift,totals,start,localDay,type Log} from "../../../lib/fajrTracker";
 import { randomBytes } from "node:crypto";
 import { academyDb, academyAdmin, AcademyError } from "../../../lib/academyStore";
 import { saturday, parseFamily } from "../../../lib/fajr";
@@ -14,17 +16,35 @@ export async function GET(req:Request){
     const date=new URL(req.url).searchParams.get("date")||saturday();
     if(!/^\d{4}-\d\d-\d\d$/.test(date))return reply({error:"Invalid date"},400);
     const docs=await academyDb().collection("fajrBookings").where("date","==",date).get();
-    const rows=docs.docs.map(d=>d.data());
-    return reply({date,rows,total:rows.reduce((n,r)=>n+r.children.length,0)});
+    const rows=docs.docs.map(d=>{const {phone,email,reference,children}=d.data();return {phone,email,reference,children}});
+    const db=academyDb();
+    const records=await db.collection("fajrPrayerLogs").get();
+    const families=records.empty?[]:await db.getAll(...records.docs.map(d=>db.collection("fajrBookings").doc(d.id)));
+    const merged=new Map<string,{name:string;reference:string;log:Log}>();
+    records.docs.forEach((record,i)=>{
+      const family=families[i]?.data();
+      family?.children.forEach((child:{name:string},index:number)=>{
+        const entries=record.data().logs[index];
+        if(!entries)return;
+        const key=JSON.stringify([family.phone,child.name.toLowerCase()]);
+        const row=merged.get(key)||{name:child.name,reference:family.reference,log:{} as Log};
+        for(const day of Object.keys(entries))row.log[day]=(row.log[day]||0)|entries[day];
+        merged.set(key,row);
+      })
+    });
+    const weekStart=shift(date,-7);
+    const scores=Array.from(merged.values(),({name,reference,log})=>({name,reference,week:totals(log,weekStart,shift(date,-1)),overall:totals(log,start,localDay())}));
+    return reply({date,rows,scores,total:rows.reduce((n,r)=>n+r.children.length,0)});
   }catch(e){return reply({error:e instanceof AcademyError?e.message:"Unable to load registrations."},e instanceof AcademyError?e.status:503)}
 }
 export async function POST(req:Request){
   let body;
-  try{sameOrigin(req); body=await potluckBody(req) as unknown as {date:string;token:string}}
+  try{sameOrigin(req); body=await potluckBody(req) as unknown as {date:string;token:string;owner?:string}}
   catch{return reply({error:"Please reopen registration."},400)}
   const family=parseFamily(body);
   if(!family||typeof body.token!=="string"||!/^([a-f0-9]{64})$/.test(body.token))return reply({error:"Check your phone, email and each child’s full name and age. Use a different name for each child."},400);
   const date=saturday();
+  if(date>fajrSeasonEnd)return reply({error:"Registration has ended for this season."},409);
   if(body.date!==date)return reply({error:"The Saturday has changed. Refresh before registering."},409);
   try{
     const db=academyDb(), ref=db.collection("fajrBookings").doc(hash(body.token));
@@ -43,7 +63,7 @@ export async function POST(req:Request){
       tx.set(rate,{count:n+1,expiresAt:new Date((hour+2)*3600000)});
       if(taken)return null;
       const reference="RF-"+randomBytes(6).toString("hex").toUpperCase();
-      tx.create(ref,{...family,date,reference,createdAt:new Date().toISOString()});
+      tx.create(ref,{...family,date,reference,...(body.owner&&/^[a-f0-9]{64}$/.test(body.owner)?{owner:hash(body.owner)}:{}),createdAt:new Date().toISOString()});
       for(const lock of locks)tx.create(lock,{reference});
       return {reference,date,count:family.children.length};
     });

@@ -1880,7 +1880,7 @@ function UsersPanel() {
   );
 }
 
-type FajrRequest=(path:string)=>Promise<{date:string;total:number;rows:{reference:string;phone:string;email:string;children:{name:string;age:number}[]}[]}>;
+type FajrRequest=(path:string)=>Promise<{date:string;total:number;scores?:{name:string;reference:string;week:{total:number;fajr:number};overall:{total:number;fajr:number}}[];rows:{reference:string;phone:string;email:string;children:{name:string;age:number}[]}[]}>;
 function FajrBookings({request}:{request:FajrRequest}){
  const [date,setDate]=useState(""),[data,setData]=useState<Awaited<ReturnType<FajrRequest>>>(),[error,setError]=useState(""),[refresh,reload]=useState(0);
  useEffect(()=>{
@@ -1896,6 +1896,11 @@ function FajrBookings({request}:{request:FajrRequest}){
  {error||(!data?"Loading registrations…":<>
  <h3>{data.total} children · {data.rows.length} bookings</h3>
  {data.rows.map(r=><details key={r.reference}><summary>{r.reference} · {r.children.map(c=>c.name+" ("+c.age+")").join(", ")}</summary>
- <p>{r.phone} · {r.email}</p></details>)}</>)}
+ <p>{r.phone} · {r.email}</p></details>)}
+ <h3>Masjid prayers · parent reports</h3>
+ <p>Select the award Saturday to see the preceding Saturday through Friday. Check tied scores with families before awarding prizes.</p>
+ {(["week","overall"] as const).map(period=><details key={period} open><summary>{period==="week"?"Weekly tokens":"Program total"}</summary>
+ {data.scores?.filter(r=>r[period].total).sort((a,b)=>b[period].total-a[period].total).map(r=><p key={r.reference+r.name}>{r.name} ({r.reference}) · {r[period].total} prayers including {r[period].fajr} Fajr</p>)}
+ </details>)}</>)}
  </section>
 }

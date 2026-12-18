@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, type ReactNode } from "react";
-import { dateStringInTimeZone, featureFajrBreakfast, type HijriSettings } from "@hbic/shared";
+import { dateStringInTimeZone, inFajrSeason, featureFajrBreakfast, type HijriSettings } from "@hbic/shared";
 import { startVisibleMinuteClock } from "../lib/visibleMinuteClock";
 import { MoonCalendar } from "./MoonCalendar";
 
@@ -18,6 +18,6 @@ export function HomeSequence({ initialNow, settings, event, children }: {
     {featured && event}
     <MoonCalendar today={dateStringInTimeZone(now)} settings={settings} />
     {children}
-    {!featured && event}
+    {!featured && inFajrSeason(now) && event}
   </>;
 }
