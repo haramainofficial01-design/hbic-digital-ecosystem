@@ -17,23 +17,27 @@ const flat=s=>Array.isArray(s)?Object.assign({},...s.map(flat)):s||{};
 export const View=({children,style})=><div data-dir={flat(style).flexDirection}>{children}</div>;
 export const Text=({children,style})=><span data-dir={flat(style).flexDirection}>{children}</span>;
 export const Image=()=><img/>;
-export const Pressable=({children,onPress,accessibilityLabel,style})=>{globalThis.presses[accessibilityLabel]=onPress;
-  return <div role="button" aria-label={accessibilityLabel} data-style={JSON.stringify(typeof style==='function'?style({pressed:false}):style)}>{children}</div>};
+export const Pressable=({children,onPress,accessibilityLabel,accessibilityHint,style})=>{globalThis.presses[accessibilityLabel]=onPress;
+  return <div role="button" aria-label={accessibilityLabel} aria-description={accessibilityHint} data-style={JSON.stringify(typeof style==='function'?style({pressed:false}):style)}>{children}</div>};
 export const StyleSheet={create:x=>x,absoluteFill:{},absoluteFillObject:{}};
 export const useWindowDimensions=()=>globalThis.dims;
 class Value{constructor(v){this.v=v}interpolate(){return this}}
 export const Animated={Value,View:({children})=><div>{children}</div>};
+export const TextInput=()=>null;export const Alert={alert(){}};
 export const AccessibilityInfo={isReduceMotionEnabled:async()=>true,addEventListener:()=>({remove(){}})};`;
 const marker = (name: string) => `export const ${name}=()=><i data-marker="${name}"/>;`;
 const stubs: Record<string, string> = {
   "react-native": native,
   "expo-linear-gradient": "export const LinearGradient=({children,style})=>{const s=Array.isArray(style)?Object.assign({},...style.filter(Boolean)):style;return <div data-gradient data-dir={s&&s.flexDirection}>{children}</div>}",
   "expo-router": "export const useRouter=()=>({push:to=>globalThis.routes.push(to)})",
-  "@hbic/shared": "export const inFajrSeason=()=>globalThis.season;export const featureFajrBreakfast=()=>globalThis.featured;export const getPublicEvents=()=>globalThis.events;export const isVisibleItem=()=>true;",
-  "src/components/AppViewport": "export const useAppViewport=()=>({fontScale:1})",
+  "@hbic/shared": `export const inFajrSeason=()=>globalThis.season;export const featureFajrBreakfast=()=>globalThis.featured;export const getPublicEvents=()=>globalThis.events;export const isVisibleItem=()=>true;export{translateUi}from'${root}/packages/shared/src/i18n/ui';`,
+  "src/components/AppViewport": "export const useAppViewport=()=>globalThis.dims",
+  "src/quran/macRuntime": "export const isMacQuranHost=false",
   "src/components/HomeMoon": marker("HomeMoon"),
   "src/theme/display": "export const displayFace='serif'",
-  "src/i18n/LocalizedText": "export{Text,Image}from'react-native'",
+  // Real LocalizedText + real translateUi; only the language choice is injected.
+  "src/i18n/LanguageProvider": `import{translateUi}from'${root}/packages/shared/src/i18n/ui';export const useAppLanguage=()=>({language:globalThis.lang,isRtl:globalThis.lang!=='en',translate:x=>translateUi(globalThis.lang,x)})`,
+  "src/i18n/dialogLanguage": "export const getDialogLanguage=()=>globalThis.lang",
   "src/services/useVisibleClock": "export const useVisibleClock=()=>new Date('2026-12-19T19:00:00Z')",
   "src/components/AppButton": "export const AppButton=({label,onPress})=>{globalThis.presses[label]=onPress;return <i data-marker=\"button\" data-label={label}/>}",
   "src/companion/BilalCompanion": marker("BilalLauncher"),
@@ -48,23 +52,24 @@ const stubs: Record<string, string> = {
   "src/components/SectionHeader": marker("SectionHeader"),
   "src/constants/assets": "export const photoAssets={}",
   "src/services/content": "export const usePublishedContent=()=>({content:{announcements:[],donationCategories:[],mediaItems:[],hijriSettings:{}}})",
-  "src/theme/theme": "export const spacing={sm:8,md:16}",
+  "src/theme/theme": "export const spacing={sm:8,md:16,lg:24}",
   "src/theme/ThemeProvider": "export const useAppTheme=()=>({theme:{colors:{}}})",
   "src/rating/RatingCampaignHost": marker("RatingCampaignHost"),
   "src/rating/homeActivity": "export const noteRatingHomeInteraction=()=>{}"
 };
 
-let bundled: Promise<{ home: () => string; poster: () => string; wide: (w: number, s: number) => boolean }> | undefined;
+let bundled: Promise<{ home: () => string; poster: () => string; wide: (w: number, s: number) => boolean; estimate: (w: number, s: number, mac: boolean) => number }> | undefined;
 function load() {
   return bundled ??= build({
     bundle: true, write: false, platform: "node", format: "cjs", jsx: "automatic", outdir: "out",
     external: ["react", "react-dom/server"], loader: { ".png": "empty" },
     stdin: { resolveDir: root, loader: "tsx", contents: `import React from'react';import{renderToStaticMarkup}from'react-dom/server';
-import Home from'./apps/mobile/app/(tabs)/index';import{ReceiptPoster,receiptPosterWide}from'./apps/mobile/src/components/ReceiptPoster';export const wide=receiptPosterWide;
+import Home from'./apps/mobile/app/(tabs)/index';import{ReceiptPoster,receiptPosterWide,estimatedPosterWidth}from'./apps/mobile/src/components/ReceiptPoster';export const wide=receiptPosterWide;export const estimate=estimatedPosterWidth;
 export const home=()=>renderToStaticMarkup(<Home/>);export const poster=()=>renderToStaticMarkup(<ReceiptPoster onPress={()=>globalThis.routes.push('poster')}/>);` },
     plugins: [{ name: "home-markers", setup(b) {
       b.onResolve({ filter: /.*/ }, args => {
-        const key = Object.keys(stubs).find(k => args.path === k || args.path.endsWith("/" + k) || (k.startsWith("src/") && args.path.endsWith(k.slice(3))));
+        const absolute = args.path.startsWith(".") ? path.join(args.resolveDir, args.path) : args.path;
+        const key = Object.keys(stubs).find(k => k.startsWith("src/") ? absolute === path.join(mobile, k) : args.path === k);
         return key ? { path: key, namespace: "stub" } : undefined;
       });
       b.onLoad({ filter: /.*/, namespace: "stub" }, args => ({ loader: "tsx", contents: `import React from'react';${stubs[args.path]}`, resolveDir: root }));
@@ -78,7 +83,7 @@ export const home=()=>renderToStaticMarkup(<Home/>);export const poster=()=>rend
 }
 
 function reset(featured: boolean, season = true) {
-  Object.assign(g, { presses: {}, routes: [], featured, season, dims: { width: 390, height: 844, fontScale: 1 },
+  Object.assign(g, { lang: "en", presses: {}, routes: [], featured, season, dims: { width: 390, height: 844, fontScale: 1 },
     events: [{ id: "event-rijal-al-fajr", title: "Rijal al Fajr" }] });
 }
 const sequence = (html: string) => [...html.matchAll(/data-marker="(\w+)"(?: data-(?:label|id)="([^"]+)")?|aria-label="(Request your 2026 donation tax receipt)"/g)]
@@ -109,7 +114,7 @@ test("tapping the home poster opens the tax receipt form directly", async () => 
   assert.ok(existsSync(path.join(mobile, "app/tax-receipt.tsx")), "form route exists");
 });
 
-test("in-app poster keeps the artwork, offers no download/save/share, and stacks at large text", async () => {
+test("in-app poster keeps the artwork, offers no download/save/share, and picks its first-frame layout", async () => {
   const { poster } = await load();
   reset(false);
   const html = poster();
@@ -120,14 +125,21 @@ test("in-app poster keeps the artwork, offers no download/save/share, and stacks
   const source = readFileSync(path.join(mobile, "src/components/ReceiptPoster.tsx"), "utf8");
   assert.doesNotMatch(source, /expo-(media-library|sharing|file-system)|Share\b|Linking/, "no download/share plumbing");
 
-  // Before layout is measured the poster renders stacked, so phones never flash a row layout.
-  g.dims = { width: 1440, height: 900, fontScale: 1 };
-  assert.doesNotMatch(poster(), /data-gradient="true" data-dir="row"/, "first render is stacked");
-  assert.match(source, /onLayout=\{event => setPosterWidth\(/, "layout follows the poster's own width");
+  // First frame already matches the device: side-by-side on a wide tablet, stacked on phones and at large text.
+  for (const [width, fontScale, row] of [[390, 1, false], [820, 1, true], [820, 1.6, false]] as const) {
+    g.dims = { width, height: 1180, fontScale };
+    assert.equal(/data-gradient="true" data-dir="row"/.test(poster()), row, `${width}pt @${fontScale}x`);
+  }
+  assert.match(source, /onLayout=\{event => setPosterWidth\(/, "layout then follows the poster's own width");
 });
 
 test("poster goes side-by-side only when its own width allows, including Mac two-column home", async () => {
-  const { wide } = await load();
+  const { wide, estimate } = await load();
+  // Mac panes of 960–1440pt use two ~450–530pt columns, so the first-frame guess is stacked; a narrower Mac pane is one column.
+  for (const pane of [960, 1120, 1440]) assert.equal(wide(estimate(pane, 1, true), 1), false, `Mac ${pane}pt`);
+  assert.equal(wide(estimate(900, 1, true), 1), true, "Mac single-column pane");
+  assert.equal(wide(estimate(768, 1, false), 1), true, "iPad portrait");
+  assert.equal(wide(estimate(390, 1, false), 1), false, "phone");
   // Phone (~358pt), Mac column at a 960–1120pt pane (~460–530pt), iPad portrait (~736pt), large text.
   assert.equal(wide(358, 1), false);
   assert.equal(wide(460, 1), false);
@@ -135,4 +147,16 @@ test("poster goes side-by-side only when its own width allows, including Mac two
   assert.equal(wide(736, 1), true);
   assert.equal(wide(736, 1.25), true);
   assert.equal(wide(736, 1.6), false);
+});
+
+test("poster reads fully in Urdu, Dari and Arabic, including its screen-reader label", async () => {
+  const { poster } = await load();
+  for (const [lang, heading] of [["ur", "اپنی 2026 کی ٹیکس رسید کی درخواست کریں"], ["fa-AF", "رسید مالیاتی 2026 خود را درخواست کنید"], ["ar", "اطلب إيصالك الضريبي لعام 2026"]]) {
+    reset(false);
+    g.lang = lang;
+    const html = poster();
+    assert.ok(html.includes(heading), `${lang} heading`);
+    assert.doesNotMatch(html.replace(/\(Send\)/g, ""), /[A-Za-z]{3,}(?![^<]*>)/, `${lang}: no untranslated English text`);
+    assert.doesNotMatch(html, /aria-(label|description)="[^"]*[A-Za-z]{3,}/, `${lang}: screen-reader label and hint translated`);
+  }
 });
