@@ -33,7 +33,8 @@ export default function TaxReceipt() {
       <TextInput accessibilityLabel={label} value={d[k]} editable={!busy} placeholder={placeholder}
         placeholderTextColor={c.muted} maxLength={k==="year"?4:250}
         autoCapitalize={k==="email"?"none":"words"} autoCorrect={false}
-        keyboardType={k==="phone"?"phone-pad":k==="amount"?"decimal-pad":k==="year"?"number-pad":k==="email"?"email-address":"default"}
+        keyboardType={k==="phone"?"phone-pad":k==="amount"?"decimal-pad":k==="year"?"number-pad":k==="email"?"email-address":
+          k==="digits"&&Platform.OS==="ios"?"numbers-and-punctuation":"default"}
         onChangeText={v=>{set({...d,[k]:v});warn("")}}
         style={{fontSize:17,minHeight:52,padding:13,color:c.text,backgroundColor:c.cardStrong,borderRadius:14,borderColor:c.border,borderWidth:1}}/>
     </View>
