@@ -1,3 +1,4 @@
+import { ReceiptNotice } from "../components/ReceiptNotice";
 import { JumuahTimingNotice } from "../components/JumuahTimingNotice";
 import { getPublishedPageContent as getPublishedContent } from "../lib/contentStore";
 import { HomeSequence } from "../components/HomeSequence";
@@ -77,6 +78,7 @@ export default async function HomePage() {
         </HomeSequence>
       </section>
       <JumuahTimingNotice announcements={content.announcements} />
+      <ReceiptNotice />
       {academyEnabled ? (
         <section className="section home-academy" aria-labelledby="home-academy-heading">
           <div className="home-parent">

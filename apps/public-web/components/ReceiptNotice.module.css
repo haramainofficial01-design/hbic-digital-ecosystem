@@ -1,0 +1,88 @@
+.notice {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 2%;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  border-radius: 28px;
+  color: #fff8e4;
+  background: radial-gradient(ellipse at 22% 50%, #0a515c, #032436 80%);
+  overflow-wrap: anywhere;
+}
+
+.art {
+  width: 100%;
+  height: auto;
+}
+
+.notice h2 {
+  margin: 0;
+  color: inherit;
+  font: 500 clamp(2.25rem, 4.5vw, 3.75rem)/1.05 Georgia, serif;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.notice em {
+  color: #f4cd80;
+}
+
+.notice p {
+  margin: 1rem 0 0;
+  color: #fff;
+  max-width: 49ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.notice p + p {
+  margin-top: .6rem;
+  color: #d1e8e9;
+  font-size: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.4rem;
+  margin-top: 1.35rem;
+}
+
+.actions a {
+  padding-block: .85rem;
+  color: #fff8e4;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.actions a:first-child {
+  padding-inline: 1.4rem;
+  border-radius: 2rem;
+  background: #f4cd80;
+  color: #032436;
+  text-decoration: none;
+}
+
+.actions a:hover {
+  text-decoration: underline;
+}
+
+.actions a:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+
+@media (max-width: 47rem) {
+  .notice {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    background: radial-gradient(ellipse at 50% 18%, #0a515c, #032436 80%);
+  }
+
+  .art {
+    width: min(100%, 14rem);
+    justify-self: center;
+  }
+}
