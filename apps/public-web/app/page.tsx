@@ -68,6 +68,7 @@ export default async function HomePage() {
             </div>
           </section> : null
         }>
+        <ReceiptNotice />
         <nav className="home-destinations" aria-label="Quick access">
           {isQuranPublicEnabled() ? <Link href="/quran">Read the Qur’an</Link> : null}
           {academyEnabled ? <Link href="/quran-academy">Qur’an Academy</Link> : null}
@@ -78,7 +79,6 @@ export default async function HomePage() {
         </HomeSequence>
       </section>
       <JumuahTimingNotice announcements={content.announcements} />
-      <ReceiptNotice />
       {academyEnabled ? (
         <section className="section home-academy" aria-labelledby="home-academy-heading">
           <div className="home-parent">

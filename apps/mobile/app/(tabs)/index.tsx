@@ -1,4 +1,5 @@
 import { useAppViewport } from "../../src/components/AppViewport";
+import { ReceiptPoster } from "../../src/components/ReceiptPoster";
 import { HomeMoon } from "../../src/components/HomeMoon";
 import { displayFace } from "../../src/theme/display";
 import { LinearGradient } from "expo-linear-gradient";
@@ -71,6 +72,7 @@ export default function HomeScreen() {
         <View style={styles.destinations}>
           {featuredBreakfast && breakfast}
           <HomeMoon settings={content.hijriSettings} />
+          <ReceiptPoster onPress={() => router.push("/tax-receipt" as never)} />
           <AppButton label="Full prayer schedule" icon="time-outline" variant="secondary" onPress={() => router.push("/prayer" as never)} />
           {quranReaderAvailable && <AppButton label="Read the Qur’an" icon="book-outline" onPress={() => router.push("/quran" as never)} />}
           <AppButton label="Plaza tour & parking" icon="navigate-outline" variant="secondary" onPress={() => router.push("/contact" as never)} />
