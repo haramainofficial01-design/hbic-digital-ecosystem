@@ -36,7 +36,7 @@ export function EventCard({ event, onPress, compact = false }: { event: EventIte
       disabled={!onPress}
     >
       <GlassCard tone={event.category === "Youth" ? "gold" : "light"} style={styles.card}>
-        {image && (academy || fajr || event.lifecycle === "completed") ? <Image source={image} resizeMode="contain" style={{ width: "100%", height: undefined, aspectRatio: academy || fajr ? 4 / 5 : 1090 / 1600, borderRadius: 16, marginBottom: 14 }} /> : null}
+        {image && (academy || fajr || event.lifecycle === "completed") ? <View style={{ width: "100%", maxWidth: 480, alignSelf: "center" }}><Image source={image} resizeMode="contain" style={{ width: "100%", height: undefined, aspectRatio: academy || fajr ? 4 / 5 : 1090 / 1600, borderRadius: 16, marginBottom: 14 }} /></View> : null}
         <View style={styles.row}>
           <View style={[styles.datePill, { backgroundColor: theme.colors.navy }]}>
             <Text style={[styles.month, { color: theme.colors.gold }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{dateLabel}</Text>

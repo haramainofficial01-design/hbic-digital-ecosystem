@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Platform } from "react-native";
 import {
   Icon,
   Label,
@@ -9,6 +10,7 @@ import { useAppLanguage } from "../../src/i18n/LanguageProvider";
 import { useAppTheme } from "../../src/theme/ThemeProvider";
 import { Tabs } from "expo-router";
 import { isMacQuranHost } from "../../src/quran/macRuntime";
+import { TabRootContext } from "../../src/components/AppScreen";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -64,8 +66,12 @@ export default function TabLayout() {
   </Tabs>;
 
   return (
+    <TabRootContext.Provider value>
     <NativeTabs
-      backgroundColor={null}
+      // iOS keeps the system glass bar; Android gets the app surface instead of Material's default lavender.
+      backgroundColor={Platform.OS === "android" ? theme.colors.surface : null}
+      indicatorColor={theme.colors.tintSoft}
+      labelVisibilityMode="labeled"
       blurEffect="systemDefault"
       minimizeBehavior="onScrollDown"
       tintColor={theme.colors.teal}
@@ -94,5 +100,6 @@ export default function TabLayout() {
         </NativeTabs.Trigger>
       ))}
     </NativeTabs>
+    </TabRootContext.Provider>
   );
 }

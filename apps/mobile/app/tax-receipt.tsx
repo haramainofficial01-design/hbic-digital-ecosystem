@@ -1,7 +1,7 @@
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { View, Pressable, KeyboardAvoidingView, Platform, Linking } from "react-native";
+import { View, Pressable, Keyboard, KeyboardAvoidingView, Platform, Linking } from "react-native";
 import { receiptProblem, methodsForReceipt, receiptMethodLabel, receiptText, type ReceiptMethod, type TaxRequest } from "@hbic/shared";
 import { AppScreen } from "../src/components/AppScreen";
 import { AppButton } from "../src/components/AppButton";
@@ -9,7 +9,20 @@ import { SectionHeader } from "../src/components/SectionHeader";
 import { Text, TextInput } from "../src/i18n/LocalizedText";
 import { useAppTheme } from "../src/theme/ThemeProvider";
 
+/** Android (edge-to-edge) leaves a navigation-bar-sized gap if KeyboardAvoidingView stays enabled after the keyboard hides. */
+function useAndroidKeyboardOpen() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const shown = Keyboard.addListener("keyboardDidShow", () => setOpen(true));
+    const hidden = Keyboard.addListener("keyboardDidHide", () => setOpen(false));
+    return () => { shown.remove(); hidden.remove(); };
+  }, []);
+  return open;
+}
+
 export default function TaxReceipt() {
+  const androidKeyboardOpen = useAndroidKeyboardOpen();
   const router = useRouter();
   const { theme: { colors: c, ...theme } } = useAppTheme();
   const [d,set] = useState<TaxRequest>({name:"",address:"",phone:"",email:"",amount:"",methods:[],digits:"",other:"",year:"2026"});
@@ -27,10 +40,12 @@ export default function TaxReceipt() {
     });
     warn("");
   }
-  function field(k:Exclude<keyof TaxRequest,"methods">,label:string,placeholder="") {
+  function field(k:Exclude<keyof TaxRequest,"methods">,label:string,placeholder="",hint="") {
     return <View style={{gap:6}}>
       <Text style={{color:c.text,fontWeight:"600",fontSize:16}}>{label}</Text>
-      <TextInput accessibilityLabel={label} value={d[k]} editable={!busy} placeholder={placeholder}
+      {/* A visible hint, not a long placeholder: Android clips a placeholder that wraps in a single-line field. */}
+      {hint?<Text style={{color:c.muted}}>{hint}</Text>:null}
+      <TextInput accessibilityLabel={label} accessibilityHint={hint||undefined} value={d[k]} editable={!busy} placeholder={placeholder}
         placeholderTextColor={c.muted} maxLength={k==="year"?4:250}
         autoCapitalize={k==="email"?"none":"words"} autoCorrect={false}
         keyboardType={k==="phone"?"phone-pad":k==="amount"?"decimal-pad":k==="year"?"number-pad":k==="email"?"email-address":
@@ -59,13 +74,13 @@ export default function TaxReceipt() {
     }catch{warn("We couldn’t confirm submission. Check your connection and try again.")}
     finally{clearTimeout(timer);lock.current=false;wait(false)}
   }
-  return <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==="ios"?"padding":undefined}><AppScreen>
+  return <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==="ios"?"padding":"height"} enabled={Platform.OS==="ios"||androidKeyboardOpen}><AppScreen>
     <AppButton variant="ghost" label={done?"Done":"Back"} onPress={back} disabled={busy}/>
     {done?<SectionHeader title="Request sent" subtitle="Thank you. Our team will review your donation details and email your receipt in January or February."/>:
     <View style={{gap:18,width:"100%",maxWidth:620,alignSelf:"center",paddingBottom:40}}>
       <SectionHeader title="Donation tax receipt" subtitle="Use the name and mailing address you want on your receipt. This request won’t charge you."/>
       {field("name","Full legal name")}
-      {field("address","Full mailing address","Street, city, province, postal code, country")}
+      {field("address","Full mailing address","","Street, city, province, postal code and country")}
       {field("email","Email address")}
       {field("phone","Phone number")}
       <SectionHeader title="Your donations" subtitle="Enter the total for all payment methods combined."/>
