@@ -58,13 +58,13 @@ const stubs: Record<string, string> = {
   "src/rating/homeActivity": "export const noteRatingHomeInteraction=()=>{}"
 };
 
-let bundled: Promise<{ home: () => string; poster: () => string; wide: (w: number, s: number) => boolean; estimate: (w: number, s: number, mac: boolean) => number }> | undefined;
+let bundled: Promise<{ home: () => string; poster: () => string; wide: (w: number, s: number) => boolean; estimate: (w: number, s: number, mac: boolean) => number; art: (w: number, wide: boolean) => number }> | undefined;
 function load() {
   return bundled ??= build({
     bundle: true, write: false, platform: "node", format: "cjs", jsx: "automatic", outdir: "out",
     external: ["react", "react-dom/server"], loader: { ".png": "empty" },
     stdin: { resolveDir: root, loader: "tsx", contents: `import React from'react';import{renderToStaticMarkup}from'react-dom/server';
-import Home from'./apps/mobile/app/(tabs)/index';import{ReceiptPoster,receiptPosterWide,estimatedPosterWidth}from'./apps/mobile/src/components/ReceiptPoster';export const wide=receiptPosterWide;export const estimate=estimatedPosterWidth;
+import Home from'./apps/mobile/app/(tabs)/index';import{ReceiptPoster,receiptPosterWide,estimatedPosterWidth,receiptPosterArtWidth}from'./apps/mobile/src/components/ReceiptPoster';export const wide=receiptPosterWide;export const estimate=estimatedPosterWidth;export const art=receiptPosterArtWidth;
 export const home=()=>renderToStaticMarkup(<Home/>);export const poster=()=>renderToStaticMarkup(<ReceiptPoster onPress={()=>globalThis.routes.push('poster')}/>);` },
     plugins: [{ name: "home-markers", setup(b) {
       b.onResolve({ filter: /.*/ }, args => {
@@ -147,6 +147,18 @@ test("poster goes side-by-side only when its own width allows, including Mac two
   assert.equal(wide(736, 1), true);
   assert.equal(wide(736, 1.25), true);
   assert.equal(wide(736, 1.6), false);
+});
+
+test("poster art stays compact: 200pt max when stacked (phone, Mac column), about a third of a wide poster", async () => {
+  const { wide, estimate, art } = await load();
+  const size = (pane: number, mac: boolean) => { const w = estimate(pane, 1, mac); return art(w, wide(w, 1)); };
+  assert.equal(size(390, false), 200, "phone");
+  assert.equal(size(320, false), 200, "small phone");
+  assert.equal(art(150, false), 110, "never wider than the card's inside");
+  for (const pane of [960, 1120, 1440]) assert.equal(size(pane, true), 200, `Mac ${pane}pt column`);
+  const ipad = size(820, false);
+  assert.ok(ipad > 200 && ipad <= 280, `iPad art ${ipad}`);
+  assert.equal(art(1200, true), 280, "capped at 280");
 });
 
 test("poster reads fully in Urdu, Dari and Arabic, including its screen-reader label", async () => {

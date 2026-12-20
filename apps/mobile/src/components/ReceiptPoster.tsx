@@ -21,11 +21,19 @@ export function estimatedPosterWidth(viewportWidth: number, fontScale: number, m
   return layout.columns === 2 ? (content - spacing.md) / 2 : content;
 }
 
+/** Artwork width: about a third of a wide poster (max 280), otherwise up to 200 inside the card's padding. */
+export function receiptPosterArtWidth(posterWidth: number, wide: boolean) {
+  return Math.max(0, wide ? Math.min(280, Math.round(posterWidth * 0.32)) : Math.min(200, posterWidth - 40));
+}
+
 export function ReceiptPoster({ onPress }: { onPress: () => void }) {
   const { width, fontScale } = useAppViewport();
   const [posterWidth, setPosterWidth] = useState(() => estimatedPosterWidth(width, fontScale));
   const wide = receiptPosterWide(posterWidth, fontScale);
   const { language, translate } = useAppLanguage();
+  // Explicit sizes: aspectRatio with a percentage maxWidth let the art fill the card on phones.
+  // Sized from the poster's own width (less its 20pt padding) so a Mac column gets the compact art too.
+  const art = receiptPosterArtWidth(posterWidth, wide);
   return (
     <Pressable onPress={onPress} accessibilityRole="button"
       onLayout={event => setPosterWidth(Math.round(event.nativeEvent.layout.width))}
@@ -36,7 +44,7 @@ export function ReceiptPoster({ onPress }: { onPress: () => void }) {
         start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
         style={[styles.poster, wide && styles.wide]}>
         <Image source={require("../../assets/brand/receipt-2026.png")} accessible={false}
-          resizeMode="contain" style={[styles.art, wide && styles.largeArt]} />
+          resizeMode="contain" style={{ width: art, height: art / 1.25 }} />
         <View style={[styles.copy, wide && styles.flex]}>
           {/* The two-tone split is English word order; other languages get one translated line. */}
           <Text style={styles.heading}>{language === "en"
@@ -55,8 +63,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   poster: { alignItems: "center", gap: 12, padding: 20, borderRadius: 24 },
   wide: { flexDirection: "row", gap: 20 },
-  art: { width: 160, maxWidth: "100%", aspectRatio: 1.25 },
-  largeArt: { width: "35%", maxWidth: 280 },
   flex: { flex: 1 },
   copy: { alignItems: "center", gap: 12 },
   heading: { fontFamily: displayFace, fontSize: 30, color: "#fff8e4", textAlign: "center" },

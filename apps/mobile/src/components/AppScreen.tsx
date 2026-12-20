@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
-import type { PropsWithChildren } from "react";
+import { createContext, useContext, type PropsWithChildren } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Animated, RefreshControl, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Animated, Platform, RefreshControl, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Text } from "../i18n/LocalizedText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAppLanguage } from "../i18n/LanguageProvider";
@@ -12,6 +12,10 @@ import { isMacQuranHost } from "../quran/macRuntime";
 import { desktopAppLayout } from "./desktopLayout";
 import { useAppViewport } from "./AppViewport";
 import { BilalLauncher } from "../companion/BilalCompanion";
+
+/** True for screens hosted by the native tab bar, which floats over content at the top on iPad. */
+export const TabRootContext = createContext(false);
+const iPadTopTabBarClearance = 32;
 
 export function AppScreen({ children, style, onReady, scrollOffset, onInteraction, companionInContent }: PropsWithChildren<{
   style?: StyleProp<ViewStyle>;
@@ -27,6 +31,7 @@ export function AppScreen({ children, style, onReady, scrollOffset, onInteractio
   const inlineBilal = fontScale >= 1.5;
   const isWide = width >= 768;
   const desktop = desktopAppLayout(width, isMacQuranHost, fontScale);
+  const clearTopTabBar = useContext(TabRootContext) && Platform.OS === "ios" && Platform.isPad && isWide && !desktop.desktop;
   const cachedAt = lastUpdatedAt
     ? new Date(lastUpdatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
     : null;
@@ -50,6 +55,7 @@ export function AppScreen({ children, style, onReady, scrollOffset, onInteractio
           contentContainerStyle={[
             styles.content,
             isWide && styles.wideContent,
+            clearTopTabBar && { paddingTop: spacing.lg + iPadTopTabBarClearance },
             desktop.desktop && { maxWidth: desktop.maxWidth, paddingTop: desktop.topPadding, paddingBottom: 40 },
             style
           ]}

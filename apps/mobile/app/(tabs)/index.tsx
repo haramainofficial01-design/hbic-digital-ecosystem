@@ -119,7 +119,7 @@ export default function HomeScreen() {
       {quranReaderAvailable && <AppButton label="Community Challenges" icon="trophy-outline" variant="ghost" onPress={() => router.push({ pathname: "/quran", params: { view: "challenges" } } as never)} />}
 
       {featuredEvent ? <GlassCard tone="gold">
-        {featuredEvent.id === "event-quran-academy" ? <Image source={photoAssets.quranAcademy} resizeMode="contain" style={{ width: "100%", aspectRatio: 4 / 5, borderRadius: 20, marginBottom: 14 }} /> : null}
+        {featuredEvent.id === "event-quran-academy" ? <View style={styles.posterFrame}><Image source={photoAssets.quranAcademy} resizeMode="contain" style={{ width: "100%", aspectRatio: 4 / 5, borderRadius: 20, marginBottom: 14 }} /></View> : null}
         <Text style={[styles.cardKicker, { color: theme.colors.navy }]}>Current Program</Text>
         <Text style={[styles.spotlightTitle, { color: theme.colors.text }]}>{featuredEvent.title}</Text>
         <Text style={[styles.body, { color: theme.colors.muted }]} numberOfLines={4}>
@@ -169,6 +169,9 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   exterior: { width: "100%", height: "78%" },
   destinations: { gap: spacing.sm },
+  // Portrait posters stay readable without filling a tablet screen; the cap sits on a wrapper because
+  // aspectRatio sizes an Image from its unclamped width.
+  posterFrame: { width: "100%", maxWidth: 480, alignSelf: "center" },
   academyTitle: { fontFamily: displayFace, fontSize: 22, fontWeight: "700", marginTop: spacing.md, marginBottom: 4 },
   parentActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   parentButton: { flexGrow: 1, flexBasis: 190 },
