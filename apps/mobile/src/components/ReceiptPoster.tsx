@@ -1,13 +1,21 @@
 import { LinearGradient } from "expo-linear-gradient";
+import { useState } from "react";
 import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Image, Text } from "../i18n/LocalizedText";
 import { displayFace } from "../theme/display";
 
+/** Side-by-side only when the poster itself has room (e.g. not inside a Mac column). */
+export function receiptPosterWide(posterWidth: number, fontScale: number) {
+  return posterWidth >= 600 && fontScale <= 1.25;
+}
+
 export function ReceiptPoster({ onPress }: { onPress: () => void }) {
-  const { width, fontScale } = useWindowDimensions();
-  const wide = width >= 660 && fontScale <= 1.25;
+  const { fontScale } = useWindowDimensions();
+  const [posterWidth, setPosterWidth] = useState(0);
+  const wide = receiptPosterWide(posterWidth, fontScale);
   return (
     <Pressable onPress={onPress} accessibilityRole="button"
+      onLayout={event => setPosterWidth(Math.round(event.nativeEvent.layout.width))}
       accessibilityLabel="Request your 2026 donation tax receipt"
       accessibilityHint="Opens the tax receipt form"
       style={({ pressed }) => pressed && styles.pressed}>

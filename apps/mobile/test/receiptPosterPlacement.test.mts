@@ -54,13 +54,13 @@ const stubs: Record<string, string> = {
   "src/rating/homeActivity": "export const noteRatingHomeInteraction=()=>{}"
 };
 
-let bundled: Promise<{ home: () => string; poster: () => string}> | undefined;
+let bundled: Promise<{ home: () => string; poster: () => string; wide: (w: number, s: number) => boolean }> | undefined;
 function load() {
   return bundled ??= build({
     bundle: true, write: false, platform: "node", format: "cjs", jsx: "automatic", outdir: "out",
     external: ["react", "react-dom/server"], loader: { ".png": "empty" },
     stdin: { resolveDir: root, loader: "tsx", contents: `import React from'react';import{renderToStaticMarkup}from'react-dom/server';
-import Home from'./apps/mobile/app/(tabs)/index';import{ReceiptPoster}from'./apps/mobile/src/components/ReceiptPoster';
+import Home from'./apps/mobile/app/(tabs)/index';import{ReceiptPoster,receiptPosterWide}from'./apps/mobile/src/components/ReceiptPoster';export const wide=receiptPosterWide;
 export const home=()=>renderToStaticMarkup(<Home/>);export const poster=()=>renderToStaticMarkup(<ReceiptPoster onPress={()=>globalThis.routes.push('poster')}/>);` },
     plugins: [{ name: "home-markers", setup(b) {
       b.onResolve({ filter: /.*/ }, args => {
@@ -120,8 +120,19 @@ test("in-app poster keeps the artwork, offers no download/save/share, and stacks
   const source = readFileSync(path.join(mobile, "src/components/ReceiptPoster.tsx"), "utf8");
   assert.doesNotMatch(source, /expo-(media-library|sharing|file-system)|Share\b|Linking/, "no download/share plumbing");
 
-  g.dims = { width: 820, height: 1180, fontScale: 1 };
-  assert.match(poster(), /data-gradient="true" data-dir="row"/, "wide layout side-by-side");
-  g.dims = { width: 820, height: 1180, fontScale: 1.6 };
-  assert.doesNotMatch(poster(), /data-gradient="true" data-dir="row"/, "large text stacks vertically");
+  // Before layout is measured the poster renders stacked, so phones never flash a row layout.
+  g.dims = { width: 1440, height: 900, fontScale: 1 };
+  assert.doesNotMatch(poster(), /data-gradient="true" data-dir="row"/, "first render is stacked");
+  assert.match(source, /onLayout=\{event => setPosterWidth\(/, "layout follows the poster's own width");
+});
+
+test("poster goes side-by-side only when its own width allows, including Mac two-column home", async () => {
+  const { wide } = await load();
+  // Phone (~358pt), Mac column at a 960–1120pt pane (~460–530pt), iPad portrait (~736pt), large text.
+  assert.equal(wide(358, 1), false);
+  assert.equal(wide(460, 1), false);
+  assert.equal(wide(530, 1), false);
+  assert.equal(wide(736, 1), true);
+  assert.equal(wide(736, 1.25), true);
+  assert.equal(wide(736, 1.6), false);
 });
