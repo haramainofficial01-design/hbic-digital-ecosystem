@@ -1,4 +1,10 @@
 const nextConfig = {
+  async rewrites() {
+    return [{ source: "/jeopardy", destination: "/jeopardy.html" }];
+  },
+  async redirects() {
+    return [{ source: "/jeapordy", destination: "/jeopardy", permanent: true }];
+  },
   transpilePackages: ["@hbic/shared"],
   // Runtime configuration comes from Vercel's encrypted environment variables.
   // Do not trace local development env files into deployed functions.
